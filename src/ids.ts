@@ -4,7 +4,7 @@ import type { RandomBytes } from './deps.ts'
 const BASE32_ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
 const ID_LENGTH = 8
 
-export type IdPrefix = 'm' | 't' | 'a'
+export type IdPrefix = 'm' | 'p' | 'l' | 'f' | 'a'
 
 export type IdGenerator = (prefix: IdPrefix) => string
 

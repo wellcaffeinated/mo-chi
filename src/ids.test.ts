@@ -6,7 +6,7 @@ describe('createIdGenerator', () => {
   it('makes prefixed 8-character base32 ids', () => {
     const newId = createIdGenerator(createSeededRandomBytes(1))
     expect(newId('m')).toMatch(/^m_[a-z2-7]{8}$/)
-    expect(newId('t')).toMatch(/^t_[a-z2-7]{8}$/)
+    expect(newId('p')).toMatch(/^p_[a-z2-7]{8}$/)
   })
 
   it('is deterministic for a seed', () => {

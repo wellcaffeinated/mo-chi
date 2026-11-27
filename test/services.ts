@@ -13,7 +13,17 @@ export const TEST_UPLOAD_TOKEN_TTL_SECONDS = 900
 /** The test clock's first instant; ids and times are the same in every test. */
 export const TEST_START = '2026-11-28T12:00:00.000Z'
 
-const TABLES_CHILD_FIRST = ['moment_tags', 'attachments', 'moments', 'tags']
+const TABLES_CHILD_FIRST = [
+  'moment_people',
+  'moment_moods',
+  'moment_tags',
+  'attachments',
+  'moments',
+  'people',
+  'places',
+  'moods',
+  'tags',
+]
 
 /** Empties the tables and the photo bucket: seeded ids repeat, so old files would linger. */
 export async function resetDatabase() {

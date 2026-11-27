@@ -11,6 +11,10 @@ export const VALENCE_MIN = -5
 export const VALENCE_MAX = 5
 export type Valence = -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5
 
+/** The things a moment can name: one place, and any number of people, moods and tags. */
+export const NAMED_KINDS = ['person', 'place', 'mood', 'tag'] as const
+export type NamedKind = (typeof NAMED_KINDS)[number]
+
 export interface Moment {
   id: string
   title: string
