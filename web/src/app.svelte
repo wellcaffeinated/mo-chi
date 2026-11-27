@@ -15,13 +15,19 @@
     }
     return null
   })
+
+  // Each loaded screen keeps the params it was matched with, so the outgoing screen never
+  // sees the next route's params while the next screen is still loading.
+  const loaded = $derived(
+    matched?.screen.load().then((module) => ({ Screen: module.default, params: matched.params })),
+  )
 </script>
 
 <svelte:document onclick={handleLinkClick} />
 
-{#if matched}
-  {#await matched.screen.load() then module}
-    <module.default {api} params={matched.params} />
+{#if loaded}
+  {#await loaded then { Screen, params }}
+    <Screen {api} {params} />
   {/await}
 {:else}
   <NotFound />
