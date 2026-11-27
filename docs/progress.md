@@ -45,8 +45,8 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 2.1 `upload_attachment` + `PUT /u/<token>` + tests | doing (Sonnet, `feat/upload`) | | |
-| 2.3 Pending-upload cleanup cron | doing (Sonnet, `feat/upload`) | | |
+| 2.1 `upload_attachment` + `PUT /u/<token>` + tests | done | a9cb578 | tests for expiry, reuse, type, length, size, unknown token, success, `/u/*` without identity; live `pnpm mcp upload_attachment` + curl PUT 201, replay 404 |
+| 2.3 Pending-upload cleanup cron | done | a9cb578 | daily `0 3 * * *`; cleanup test |
 | 2.4 End-to-end upload from Claude Code / claude.ai | blocked: track D | | |
 
 ## Phase 3: web app core
@@ -60,7 +60,7 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 | 3.3c Detail, tag story, people (screens 4-6) | done | d92348c | screenshots of a 10-photo moment and a person story; "from" badge only for others' moments (`/api/me`) |
 | 3.4 Photo picker with resize | done | 647f83b | resize maths unit-tested; real-phone HEIC check waits for 4.4 |
 | 3.5 Manifest and icons (placeholder art) | done | 4c0e8f1 | manifest in `web/dist`, linked from index.html |
-| 3.6 Playwright smoke test | doing (Sonnet, `feat/smoke`) | | |
+| 3.6 Playwright smoke test | done | 802ee52 | `pnpm smoke`: 5 steps pass, no console errors (found and fixed a router bug) |
 
 ## Phase 4: mochi theme and polish
 
@@ -75,9 +75,9 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 5.1 Export zip | doing (Sonnet, `feat/export`) | | |
-| 5.2 Import | doing (Sonnet, `feat/export`) | | |
-| 5.3 Round-trip test | doing (Sonnet, `feat/export`) | | |
+| 5.1 Export zip | done | d18146f | demo export: 402 files, 2.6 MB |
+| 5.2 Import | done | 0c59c3d | refuses a non-empty database; bulk JSON inserts (a few statements per import) |
+| 5.3 Round-trip test | done | d18146f | every row of all four tables and every photo hash equal after export, reset, import |
 | 5.4 Download button | todo | | |
 
 ## Log
@@ -97,4 +97,8 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
   done. Remaining screens handed to two Sonnet workers.
 - 2026-11-27: Screens 2-6, photo resize and manifest merged and checked with four
   screenshots. Phase 2 upload, the smoke test and Phase 5 export/import handed to three
-  Sonnet workers.
+  Sonnet workers.- 2026-11-27: Phase 2 (local part), the smoke test and Phase 5 tasks 1-3 merged. The smoke
+  test found that the app shell handed a new route's params to the outgoing screen; fixed in
+  `web/src/app.svelte`. Import switched to bulk JSON inserts to stay under the Workers
+  per-request query limit. Next: Phase 4 theme (waiting on Jasper: sketches or default),
+  5.4 download button.
