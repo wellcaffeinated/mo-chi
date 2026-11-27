@@ -3,7 +3,7 @@
 import { createSubscriber } from 'svelte/reactivity'
 
 // pushState and replaceState do not fire popstate, so navigate() announces itself.
-const NAVIGATE_EVENT = 'mochi:navigate'
+const NAVIGATE_EVENT = 'mo-chi:navigate'
 
 const subscribe = createSubscriber((update) => {
   window.addEventListener('popstate', update)

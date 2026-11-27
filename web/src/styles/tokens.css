@@ -1,4 +1,4 @@
-/* Mochi design tokens (plan section 8). Phase 4 refines the values; components only use
+/* mo-chi design tokens (plan section 8). Phase 4 refines the values; components only use
    these variables, so a palette change is a change to this file alone. */
 :root {
   --color-rice: #fbf7f0;

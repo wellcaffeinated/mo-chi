@@ -75,7 +75,7 @@ the app.
 Use the default unless Jasper says otherwise. Each is cheap to change later.
 
 1. **OPEN: hostname.** Default: a subdomain of a domain Jasper already has on Cloudflare,
-   for example `mochi.<domain>`. **[Jasper]** chooses. Written as `HOST` below.
+   for example `mo-chi.<domain>`. **[Jasper]** chooses. Written as `HOST` below.
 2. **OPEN: frontend framework.** Default: **Svelte 5 + Vite**, built to static files served
    by Workers Static Assets. Jasper has used both Svelte and Vue; his Satchel code-style
    memories include Svelte 5 rules. No SvelteKit: a plain single-page app is enough.

@@ -6,6 +6,9 @@ MCP tools, the routes and the phase order. Work one phase at a time and check it
 
 ## Rules
 
+- The app is always **mo-chi**, with the dash, in prose, titles, code and identifiers.
+  "mochi" without the dash only means the food: the pun where a moment is "a mochi"
+  ("Add a mochi") and the mochi-shaped mood faces.
 - Items marked **OPEN** in the plan: use the stated default and keep the choice easy to
   change. Items marked **[Jasper]** need his Cloudflare account or decision: stop and ask.
 - The schema in `docs/plan.md` section 5 is frozen once gate G1 passes. Any change after

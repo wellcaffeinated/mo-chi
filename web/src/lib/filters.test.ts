@@ -7,7 +7,7 @@ import {
   toggleMoodPath,
 } from './filters.ts'
 
-const url = (path: string) => new URL(path, 'https://mochi.test')
+const url = (path: string) => new URL(path, 'https://mo-chi.test')
 
 describe('filters', () => {
   it('reads repeated tag filters and a valid mood from the URL', () => {
