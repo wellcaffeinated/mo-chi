@@ -98,7 +98,7 @@ export function createNamedService<Item extends Named, Input extends RenameOrMer
   async function findByName(name: string): Promise<Item> {
     const [found] = await store.findBySlugs([slugify(name)])
     if (!found) {
-      throw new NotFoundError(`No ${kind} named "${name}". Call list_tags to see the names in use.`)
+      throw new NotFoundError(`No ${kind} named "${name}". Call list_names to see the names in use.`)
     }
     return found
   }

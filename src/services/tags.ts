@@ -25,7 +25,7 @@ export function createTagService(deps: { store: Store }) {
   async function findByName(name: string): Promise<Tag> {
     const tag = await store.tags.get(normalizeTag(name))
     if (!tag) {
-      throw new NotFoundError(`No tag "${name}". Call list_tags to see the names in use.`)
+      throw new NotFoundError(`No tag "${name}". Call list_names to see the names in use.`)
     }
     return tag
   }

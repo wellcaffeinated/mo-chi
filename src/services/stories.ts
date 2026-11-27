@@ -35,7 +35,7 @@ export function createStoryService(deps: {
     ).filter((subject) => subject !== null)
     const [only, ...others] = found
     if (!only) {
-      throw new NotFoundError(`Nothing is named "${name}". Call list_tags to see the names in use.`)
+      throw new NotFoundError(`Nothing is named "${name}". Call list_names to see the names in use.`)
     }
     if (others.length > 0) {
       const kinds = found.map((subject) => subject.kind).join(', ')
