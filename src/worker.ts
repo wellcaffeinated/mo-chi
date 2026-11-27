@@ -17,7 +17,7 @@ export function createAppFromEnv(env: AppEnv) {
     }),
     runtime: createRuntimeDeps(),
     logger: consoleLogger,
-    config: { publicUrl: env.PUBLIC_URL },
+    config: { publicUrl: env.PUBLIC_URL, maxUploadBytes: Number(env.MAX_UPLOAD_BYTES) },
   })
 }
 

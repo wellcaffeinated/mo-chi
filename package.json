@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "wrangler dev",
+    "seed:demo": "node scripts/seed-demo.ts",
     "db:migrate": "wrangler d1 migrations apply mo-chi --local",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
