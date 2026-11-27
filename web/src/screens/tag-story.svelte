@@ -103,7 +103,7 @@
       {/if}
 
       <p class="facts">
-        {#if story.first}since {displayDate(story.first.occurredOn)} · {/if}{story.count} mochi
+        {#if story.first}since {displayDate(story.first.occurredOn)}{' · '}{/if}{story.count} mochi
       </p>
     </header>
 

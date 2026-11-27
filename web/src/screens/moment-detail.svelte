@@ -106,7 +106,7 @@
       <section class="card info">
         <p class="date">{displaySpan(moment.occurredOn, moment.endsOn)}</p>
         <p class="soft">
-          {yearsAgo(moment.occurredOn, new Date())}{#if days !== null} · {durationLabel(days)}{/if}
+          {yearsAgo(moment.occurredOn, new Date())}{#if days !== null}{' · '}{durationLabel(days)}{/if}
         </p>
       </section>
 
