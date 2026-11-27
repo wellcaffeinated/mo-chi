@@ -21,8 +21,10 @@
   let photoIndex = $state(0)
   let viewerEmail = $state<string | null>(null)
 
-  api.me().then((viewer) => {
-    viewerEmail = viewer.email
+  $effect(() => {
+    api.me().then((viewer) => {
+      viewerEmail = viewer.email
+    })
   })
 
   const placeLine = $derived(moment?.places.map((place) => place.name).join(' · ') ?? '')
