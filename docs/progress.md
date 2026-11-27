@@ -7,7 +7,7 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 On 2026-11-27 Jasper and the coordinator revised the data model before G1 (plan section 5,
 commit 01a80f4). The code still runs the old schema (one `tags` table with a `kind`,
-`mood` 1-5, `ends_on`). Waiting on Jasper's approval of the new schema as gate G1, then:
+`mood` 1-5, `ends_on`). Jasper approved the new schema as gate G1 on 2026-11-27; section 5 is now frozen.
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
@@ -36,14 +36,13 @@ Decisions from that conversation, for whoever picks this up:
 
 Not yet done anywhere: the starter moods (plan section 5: happy +4, excited +4, content +2,
 calm +1, tired -1, anxious -2, sad -3). Default: insert them in `0001_init.sql` with fixed
-ids, since the migration is still being rewritten before G1.
+ids. This adds rows, not schema, and no database is deployed yet.
 
 ## Open questions for Jasper
 
-1. Approve the revised schema as gate G1?
-2. Create a private GitHub repo `wellcaffeinated/mo-chi` and push? (No remote yet.)
-3. Phase 4 look: 2-3 sketch variants first, or go straight to the default pastel theme?
-4. Track D: hostname, `wrangler login`, Access apps (including the `/u/` bypass).
+1. Create a private GitHub repo `wellcaffeinated/mo-chi` and push? (No remote yet.)
+2. Phase 4 look: 2-3 sketch variants first, or go straight to the default pastel theme?
+3. Track D: hostname, `wrangler login`, Access apps (including the `/u/` bypass).
 
 How to run workers, merge their branches and avoid this machine's process limits:
 [agents/workers.md](agents/workers.md).
@@ -84,7 +83,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| G1 Jasper reviews schema after demo data and first screens | revised, awaiting approval | 01a80f4 | see "Next: schema rebuild" above |
+| G1 Jasper reviews schema after demo data and first screens | done: approved by Jasper 2026-11-27 | 01a80f4 | see "Next: schema rebuild" above |
 
 ## Phase 2: image upload
 
