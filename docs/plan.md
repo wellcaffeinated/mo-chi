@@ -284,8 +284,8 @@ Notes:
   the database, make merges a single UPDATE, and keep "moments with Maya" and "often with"
   indexed queries.
 - Moods: one moment may have several ("excited", "nervous"). The app starts with a small
-  set (happy +4, excited +4, content +2, calm +1, tired -1, anxious -2, sad -3); more are
-  created like people. The timeline's mochi face shows the average valence of a moment's
+  set (happy +4, excited +4, content +2, calm +1, tired -1, anxious -2, sad -3), inserted
+  with fixed ids and emoji by `0001_init.sql`; more are created like people. The timeline's mochi face shows the average valence of a moment's
   moods, bucketed into five faces; moods without a valence do not count, and a moment
   with none shows the plain face. Still no mood statistics per person (decision 7).
 - Dates keep the precision Sarah remembers ("2019", "March 2019", "14 March 2019"). The

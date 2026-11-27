@@ -86,3 +86,13 @@ CREATE TABLE attachments (
   created_at        TEXT NOT NULL
 );
 CREATE INDEX attachments_by_moment ON attachments (moment_id, position);
+
+-- The starter moods (plan section 5). Fixed ids so every database has the same ones.
+INSERT INTO moods (id, name, slug, emoji, valence, created_at) VALUES
+  ('f_happyaaa', 'happy', 'happy', '😊', 4, '2026-11-27T00:00:00.000Z'),
+  ('f_excitedx', 'excited', 'excited', '🤩', 4, '2026-11-27T00:00:00.000Z'),
+  ('f_contenta', 'content', 'content', '😌', 2, '2026-11-27T00:00:00.000Z'),
+  ('f_calmaaaa', 'calm', 'calm', '🙂', 1, '2026-11-27T00:00:00.000Z'),
+  ('f_tiredaaa', 'tired', 'tired', '😴', -1, '2026-11-27T00:00:00.000Z'),
+  ('f_anxiousa', 'anxious', 'anxious', '😟', -2, '2026-11-27T00:00:00.000Z'),
+  ('f_sadaaaaa', 'sad', 'sad', '😢', -3, '2026-11-27T00:00:00.000Z');
