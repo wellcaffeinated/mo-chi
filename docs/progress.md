@@ -7,10 +7,10 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 0.1 Scaffold, `pnpm check` | done | PHASE0 | `pnpm check`: 12 tests pass |
-| 0.2 Migration 0001, applied locally | done | PHASE0 | `pnpm db:migrate` applied 0001_init.sql |
-| 0.3 `auth.ts` + tests, dev auth path | done | PHASE0 | 8 auth tests (valid, missing, aud, iss, expired, no email, dev, prod refusal) |
-| 0.4 `worker.ts`, `app.ts`, `/healthz` | done | PHASE0 | `pnpm dev`: `/healthz` gives `{"ok":true,"email":"dev@example.com"}`, unknown route 404 |
+| 0.1 Scaffold, `pnpm check` | done | c18262d | `pnpm check`: 12 tests pass |
+| 0.2 Migration 0001, applied locally | done | c18262d | `pnpm db:migrate` applied 0001_init.sql |
+| 0.3 `auth.ts` + tests, dev auth path | done | c18262d | 8 auth tests (valid, missing, aud, iss, expired, no email, dev, prod refusal) |
+| 0.4 `worker.ts`, `app.ts`, `/healthz` | done | c18262d | `pnpm dev`: `/healthz` gives `{"ok":true,"email":"dev@example.com"}`, unknown route 404 |
 
 ## Track D: deployment [Jasper]
 
