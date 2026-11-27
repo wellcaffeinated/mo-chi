@@ -173,45 +173,84 @@ Configuration (`wrangler.jsonc`):
 ## 5. Data model
 
 Freeze this schema **before seeding starts** (gate G1). Once real moments exist, every
-change is a data migration. Fields that later features need (`ends_on`, `lat`/`lng`,
-`highlight`) are in the schema now for that reason, even where the UI ignores them.
+change is a data migration. Revised with Jasper on 2026-11-27, before G1 (see the log in
+`docs/progress.md`): people, places, moods and tags are separate tables; a moment has one
+optional place, any number of people, moods and tags, and a single date (no end date;
+spans and chapters are a later feature).
 
 ```sql
 -- migrations/0001_init.sql
+CREATE TABLE places (
+  id          TEXT PRIMARY KEY,                 -- 'l_' + 8 lowercase base32 chars
+  name        TEXT NOT NULL,                    -- display name, e.g. 'Joe Rockheads'
+  slug        TEXT NOT NULL UNIQUE,             -- lowercase, accents stripped, spaces to '-'
+  description TEXT NOT NULL DEFAULT '',
+  emoji       TEXT,
+  lat         REAL CHECK (lat BETWEEN -90 AND 90),   -- optional, often added later
+  lng         REAL CHECK (lng BETWEEN -180 AND 180),
+  created_at  TEXT NOT NULL,                    -- ISO 8601 UTC
+  CHECK ((lat IS NULL) = (lng IS NULL))
+);
+
+CREATE TABLE people (
+  id          TEXT PRIMARY KEY,                 -- 'p_' + 8 chars
+  name        TEXT NOT NULL,                    -- e.g. 'Maya Chen'
+  slug        TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT '',         -- e.g. 'friend from the climbing gym'
+  emoji       TEXT,
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE moods (
+  id          TEXT PRIMARY KEY,                 -- 'f_' + 8 chars (feeling)
+  name        TEXT NOT NULL,                    -- e.g. 'excited'
+  slug        TEXT NOT NULL UNIQUE,
+  emoji       TEXT,
+  valence     INTEGER CHECK (valence BETWEEN -5 AND 5),  -- -5 very negative .. +5 very
+                                                -- positive; optional, may be set later
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE tags (
+  name        TEXT PRIMARY KEY,                 -- normalized: trimmed, lowercase
+  emoji       TEXT
+);
+
 CREATE TABLE moments (
-  id          TEXT PRIMARY KEY,                 -- 'm_' + 8 lowercase base32 chars
+  id          TEXT PRIMARY KEY,                 -- 'm_' + 8 chars
   title       TEXT NOT NULL,
   occurred_on TEXT NOT NULL,                    -- 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD'
-  ends_on     TEXT,                             -- same format; for trips and other spans
   note        TEXT NOT NULL DEFAULT '',         -- markdown
-  mood        INTEGER CHECK (mood BETWEEN 1 AND 5),
   highlight   INTEGER NOT NULL DEFAULT 0 CHECK (highlight IN (0, 1)),
+  place_id    TEXT REFERENCES places (id) ON DELETE SET NULL,
   author      TEXT NOT NULL,                    -- email from the Access JWT
   source      TEXT NOT NULL CHECK (source IN ('web', 'mcp', 'import')),
-  created_at  TEXT NOT NULL,                    -- ISO 8601 UTC
+  created_at  TEXT NOT NULL,
   updated_at  TEXT NOT NULL
 );
 CREATE INDEX moments_by_date ON moments (occurred_on DESC);
+CREATE INDEX moments_by_place ON moments (place_id);
 
-CREATE TABLE tags (
-  id          TEXT PRIMARY KEY,                 -- 't_' + 8 chars
-  kind        TEXT NOT NULL CHECK (kind IN ('person', 'place', 'theme')),
-  name        TEXT NOT NULL,                    -- display name, e.g. 'Maya'
-  slug        TEXT NOT NULL,                    -- lowercase, accents stripped, spaces to '-'
-  description TEXT NOT NULL DEFAULT '',         -- e.g. 'friend from the climbing gym'
-  emoji       TEXT,                             -- optional icon
-  lat         REAL,                             -- places only, optional
-  lng         REAL,
-  created_at  TEXT NOT NULL,
-  UNIQUE (kind, slug)
+CREATE TABLE moment_people (
+  moment_id TEXT NOT NULL REFERENCES moments (id) ON DELETE CASCADE,
+  person_id TEXT NOT NULL REFERENCES people (id) ON DELETE CASCADE,
+  PRIMARY KEY (moment_id, person_id)
 );
+CREATE INDEX moment_people_by_person ON moment_people (person_id);
+
+CREATE TABLE moment_moods (
+  moment_id TEXT NOT NULL REFERENCES moments (id) ON DELETE CASCADE,
+  mood_id   TEXT NOT NULL REFERENCES moods (id) ON DELETE CASCADE,
+  PRIMARY KEY (moment_id, mood_id)
+);
+CREATE INDEX moment_moods_by_mood ON moment_moods (mood_id);
 
 CREATE TABLE moment_tags (
   moment_id TEXT NOT NULL REFERENCES moments (id) ON DELETE CASCADE,
-  tag_id    TEXT NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
-  PRIMARY KEY (moment_id, tag_id)
+  tag       TEXT NOT NULL REFERENCES tags (name) ON DELETE CASCADE ON UPDATE CASCADE,
+  PRIMARY KEY (moment_id, tag)
 );
-CREATE INDEX moment_tags_by_tag ON moment_tags (tag_id);
+CREATE INDEX moment_tags_by_tag ON moment_tags (tag);
 
 CREATE TABLE attachments (
   id                TEXT PRIMARY KEY,           -- 'a_' + 8 chars
@@ -233,16 +272,26 @@ CREATE INDEX attachments_by_moment ON attachments (moment_id, position);
 
 Notes:
 
-- People, places and themes are all tags with a `kind`. Filtering, stories and counts work
-  the same way for all three, and "who is often with whom" is a self-join on
-  `moment_tags`.
+- People, places and moods are created automatically when a moment names one that does not
+  exist yet, and the write result lists what was created so a misspelling is visible.
+  Details (description, emoji, coordinates, valence) can be added later. Names match by
+  `slug`, so "Maya" and "maya" are the same person; the first spelling is the display name.
+- Tags are keyed by their normalized text, so a moment's tags need no lookup. Renaming or
+  merging a tag updates the key and `ON UPDATE CASCADE` carries every link along.
+- Place and the many-to-many links: a moment has at most one place (a column), and any
+  number of people, moods and tags (link tables). Link tables keep the links checked by
+  the database, make merges a single UPDATE, and keep "moments with Maya" and "often with"
+  indexed queries.
+- Moods: one moment may have several ("excited", "nervous"). The app starts with a small
+  set (happy +4, excited +4, content +2, calm +1, tired -1, anxious -2, sad -3); more are
+  created like people. The timeline's mochi face shows the average valence of a moment's
+  moods, bucketed into five faces; moods without a valence do not count, and a moment
+  with none shows the plain face. Still no mood statistics per person (decision 7).
 - Dates keep the precision Sarah remembers ("2019", "March 2019", "14 March 2019"). The
   three string forms sort correctly as text. Display: "2019", "March 2019",
   "Thu 14 Mar 2019".
-- Tag names are matched by `(kind, slug)`, so "Maya" and "maya" are the same tag. The first
-  spelling wins as the display name.
 - Pending attachments older than a day are deleted (row and any R2 object) by a scheduled
-  Worker trigger, or lazily on the next upload if a cron is not set up.
+  Worker trigger.
 - D1 supports FTS5, but `LIKE` over title and note is enough for a few thousand moments.
   Add FTS5 only if search gets slow.
 
