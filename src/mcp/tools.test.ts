@@ -1,0 +1,168 @@
+// biome-ignore-all lint/style/useNamingConvention: MCP argument names are snake_case
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createTestServices, resetDatabase, TEST_AUTHOR } from '../../test/services.ts'
+import { silentLogger } from '../log.ts'
+import { createTools } from './tools.ts'
+
+let services: ReturnType<typeof createTestServices>
+
+beforeEach(async () => {
+  await resetDatabase()
+  services = createTestServices()
+})
+
+async function callTool(name: string, args: unknown) {
+  const tools = createTools({ services, author: TEST_AUTHOR, logger: silentLogger })
+  const tool = tools.find((candidate) => candidate.name === name)
+  if (!tool) throw new Error(`no tool ${name}`)
+  const result = await tool.handle(args)
+  const [content] = result.content
+  return { text: content?.type === 'text' ? content.text : '', isError: result.isError === true }
+}
+
+async function addMaya() {
+  return callTool('add_moment', {
+    title: 'Met Maya at the gym',
+    date: '2019-03-14',
+    people: ['Maya'],
+    themes: ['climbing'],
+  })
+}
+
+describe('add_moment', () => {
+  it('saves the moment, writes as the caller via mcp, and names created tags', async () => {
+    const { text, isError } = await addMaya()
+    expect(isError).toBe(false)
+    expect(text).toContain('title: Met Maya at the gym')
+    expect(text).toContain('date: 2019-03-14')
+    expect(text).toContain('author: sarah@example.com')
+    expect(text).toContain('source: mcp')
+    expect(text).toContain('Created new tags: person "Maya", theme "climbing".')
+  })
+
+  it('maps ends_on and place coordinates', async () => {
+    const { text } = await callTool('add_moment', {
+      title: 'Cottage weekend',
+      date: '2020-07-03',
+      ends_on: '2020-07-05',
+      places: [{ name: "Grandma's cottage", lat: 44.5, lng: -79.9 }],
+    })
+    expect(text).toContain('ends_on: 2020-07-05')
+    expect(text).toContain("places: [Grandma's cottage]")
+  })
+
+  it('reports a bad date as an error result that says how to fix it', async () => {
+    const { text, isError } = await callTool('add_moment', { title: 'x', date: '14/03/2019' })
+    expect(isError).toBe(true)
+    expect(text).toContain('Use YYYY, YYYY-MM or YYYY-MM-DD')
+  })
+
+  it('reports missing arguments', async () => {
+    const { text, isError } = await callTool('add_moment', { title: 'x' })
+    expect(isError).toBe(true)
+    expect(text).toContain('Invalid arguments. date:')
+  })
+
+  it('says to add only when asked', async () => {
+    const tools = createTools({ services, author: TEST_AUTHOR, logger: silentLogger })
+    const add = tools.find((tool) => tool.name === 'add_moment')
+    expect(add?.description).toContain('only when the person asks you to record it')
+  })
+})
+
+describe('update_moment', () => {
+  it('changes fields and tags by snake_case arguments', async () => {
+    const [{ moment }] = [await services.moments.add({ title: 'Gym', date: '2019' }, TEST_AUTHOR)]
+    const { text, isError } = await callTool('update_moment', {
+      id: moment.id,
+      title: 'Gym night',
+      mood: 5,
+      add_tags: [{ kind: 'person', name: 'Maya' }],
+    })
+    expect(isError).toBe(false)
+    expect(text).toContain('title: Gym night')
+    expect(text).toContain('mood: 5')
+    expect(text).toContain('people: [Maya]')
+    expect(text).toContain('Created new tags: person "Maya".')
+  })
+
+  it('answers an unknown id with an error pointing at find_moments', async () => {
+    const { text, isError } = await callTool('update_moment', { id: 'm_nope0000' })
+    expect(isError).toBe(true)
+    expect(text).toContain('find_moments')
+  })
+})
+
+describe('find_moments', () => {
+  it('lists matching moments with a header', async () => {
+    await addMaya()
+    const { text } = await callTool('find_moments', { people: ['maya'] })
+    expect(text).toContain('Showing 1–1 of 1 moments.')
+    expect(text).toContain('- 2019-03-14 · **Met Maya at the gym**')
+    expect(text).toContain('Maya · #climbing')
+  })
+
+  it('renders full moments when asked', async () => {
+    await addMaya()
+    const { text } = await callTool('find_moments', { query: 'gym', detail: 'full' })
+    expect(text).toContain('---\nid: m_')
+  })
+
+  it('says so when nothing matches', async () => {
+    const { text } = await callTool('find_moments', { query: 'zzz' })
+    expect(text).toBe('No moments found.')
+  })
+
+  it('tells an unknown person apart from no moments', async () => {
+    const { text, isError } = await callTool('find_moments', { people: ['Nobody'] })
+    expect(isError).toBe(true)
+    expect(text).toContain('list_tags')
+  })
+})
+
+describe('get_story', () => {
+  it('tells the story of a tag', async () => {
+    await addMaya()
+    const { text } = await callTool('get_story', { name: 'Maya' })
+    expect(text).toContain('# Maya (person)')
+    expect(text).toContain('- 1 moment')
+    expect(text).toContain('- First: Thu 14 Mar 2019, Met Maya at the gym')
+  })
+})
+
+describe('list_tags', () => {
+  it('groups tags by kind', async () => {
+    await addMaya()
+    const { text } = await callTool('list_tags', {})
+    expect(text).toBe('## People\n- Maya (1 moment)\n\n## Themes\n- climbing (1 moment)')
+    expect((await callTool('list_tags', { kind: 'theme' })).text).toBe(
+      '## Themes\n- climbing (1 moment)',
+    )
+  })
+})
+
+describe('update_tag', () => {
+  it('describes a tag', async () => {
+    await addMaya()
+    const { text } = await callTool('update_tag', {
+      kind: 'person',
+      name: 'Maya',
+      description: 'Climbing partner',
+    })
+    expect(text).toBe('**Maya** (person)\ndescription: Climbing partner')
+  })
+
+  it('merges a misspelling into the right tag', async () => {
+    await addMaya()
+    await callTool('add_moment', { title: 'Again', date: '2019-04', people: ['Mya'] })
+    const { text } = await callTool('update_tag', {
+      kind: 'person',
+      name: 'Mya',
+      merge_into: 'Maya',
+    })
+    expect(text).toContain('Merged person "Mya" into "Maya"')
+    expect((await callTool('list_tags', { kind: 'person' })).text).toBe(
+      '## People\n- Maya (2 moments)',
+    )
+  })
+})

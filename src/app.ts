@@ -35,7 +35,7 @@ export function createApp(deps: AppDeps): App {
       json({ ok: true, email: identity.email }),
     ),
     ...createApiRoutes(services),
-    ...createMcpRoutes(services, { publicUrl: deps.config.publicUrl }),
+    ...createMcpRoutes(services, { publicUrl: deps.config.publicUrl, logger: deps.logger }),
   ]
 
   return {
