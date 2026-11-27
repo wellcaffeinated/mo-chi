@@ -74,8 +74,8 @@ const findMomentsSchema = z.object({
   mood: z.number().int().min(1).max(5).optional().describe('Only moments with this mood.'),
   highlight: z.boolean().optional().describe('true: only highlights.'),
   detail: z.enum(['list', 'full']).optional().describe('"list" (default) or "full" text.'),
-  limit: z.number().int().optional().describe('Default 20, at most 100.'),
-  offset: z.number().int().optional().describe('Skip this many, to see the next page.'),
+  limit: z.number().int().min(1).max(100).optional().describe('Default 20, at most 100.'),
+  offset: z.number().int().min(0).optional().describe('Skip this many, to see the next page.'),
 })
 
 const getStorySchema = z.object({
