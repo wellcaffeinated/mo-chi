@@ -1,0 +1,85 @@
+# mo-chi progress
+
+Status board for [plan.md](plan.md). One line per task. Update it in the same commit as
+the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that proved it.
+
+## Phase 0: local foundations
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| 0.1 Scaffold, `pnpm check` | doing | | |
+| 0.2 Migration 0001, applied locally | todo | | |
+| 0.3 `auth.ts` + tests, dev auth path | todo | | |
+| 0.4 `worker.ts`, `app.ts`, `/healthz` | todo | | |
+
+## Track D: deployment [Jasper]
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| D.1 HOST, login, D1 and R2 created | blocked: Jasper | | |
+| D.2 Deploy + Access app + Managed OAuth | blocked: D.1 | | |
+| D.3 Access spike (browser + MCP on one app) | blocked: D.2 | | |
+| D.4 `/u/` Bypass app | blocked: D.2 | | |
+
+## Phase 1: data layer and MCP
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| 1.1 `store/` | todo | | |
+| 1.2 `services/` | todo | | |
+| 1.3 `render/` | todo | | |
+| 1.4 `mcp/` tools (no upload) | todo | | |
+| 1.5 Tests | todo | | |
+| 1.6 Demo fixture `fixtures/demo-life.json` | doing (Haiku worker) | | |
+| 1.6 `pnpm seed:demo` | todo | | |
+| 1.7 `pnpm mcp` inspection | todo | | |
+| 1.8 Connect Claude Code to deployed MCP | blocked: track D | | |
+
+## Gate G1: schema review [Jasper]
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| G1 Jasper reviews schema after demo data and first screens | todo | | |
+
+## Phase 2: image upload
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| 2.1 `upload_attachment` + `PUT /u/<token>` + tests | todo | | |
+| 2.3 Pending-upload cleanup cron | todo | | |
+| 2.4 End-to-end upload from Claude Code / claude.ai | blocked: track D | | |
+
+## Phase 3: web app core
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| 3.1 `api/` | todo | | |
+| 3.2 `web/` scaffold, router, API client | todo | | |
+| 3.3 Screens 1-6 | todo | | |
+| 3.4 Photo picker with resize | todo | | |
+| 3.5 Manifest and icons | todo | | |
+| 3.6 Playwright smoke test | todo | | |
+
+## Phase 4: mochi theme and polish
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| 4.1 Sketch variants (if Jasper wants them) | todo | | |
+| 4.2 Design tokens | todo | | |
+| 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
+| 4.4 iPhone Safari check | blocked: track D | | |
+
+## Phase 5: export and import
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| 5.1 Export zip | todo | | |
+| 5.2 Import | todo | | |
+| 5.3 Round-trip test | todo | | |
+| 5.4 Download button | todo | | |
+
+## Log
+
+- 2026-11-27: plan updated for local-first work, decision 11 (moments recorded on
+  purpose), orchestration and model choice (section 14). Demo fixture handed to a Haiku
+  worker.
