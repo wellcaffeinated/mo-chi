@@ -25,14 +25,14 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 1.1 `store/` | todo | | |
-| 1.2 `services/` | todo | | |
-| 1.3 `render/` | todo | | |
-| 1.4 `mcp/` tools (no upload) | todo | | |
-| 1.5 Tests | todo | | |
-| 1.6 Demo fixture `fixtures/demo-life.json` | doing (Haiku worker) | | |
-| 1.6 `pnpm seed:demo` | todo | | |
-| 1.7 `pnpm mcp` inspection | todo | | |
+| 1.1 `store/` moments, tags | done | c90ae24 | store tests via services; attachments store: Sonnet worker `feat/seed` |
+| 1.2 `services/` moments, tags, stories | done | c90ae24 | 27 service tests against local D1 |
+| 1.3 `render/` | doing (Sonnet, `feat/mcp`) | | |
+| 1.4 `mcp/` tools (no upload) | doing (Sonnet, `feat/mcp`) | | |
+| 1.5 Tests | doing (with each task) | | |
+| 1.6 Demo fixture `fixtures/demo-life.json` | done | 0a0d262 | 190 moments, 61 tags, 150 notes; validator prints ok |
+| 1.6 `pnpm seed:demo` + attachment service | doing (Sonnet, `feat/seed`) | | |
+| 1.7 `pnpm mcp` inspection | doing (Sonnet, `feat/mcp`) | | |
 | 1.8 Connect Claude Code to deployed MCP | blocked: track D | | |
 
 ## Gate G1: schema review [Jasper]
@@ -53,8 +53,8 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 3.1 `api/` | todo | | |
-| 3.2 `web/` scaffold, router, API client | todo | | |
+| 3.1 `api/` (no attachments yet) | doing (Sonnet, `feat/api`) | | |
+| 3.2 `web/` scaffold, router, API client | doing (coordinator) | | |
 | 3.3 Screens 1-6 | todo | | |
 | 3.4 Photo picker with resize | todo | | |
 | 3.5 Manifest and icons | todo | | |
@@ -86,3 +86,5 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 - 2026-11-27: Phase 0 done locally. Test package switched to `@cloudflare/vitest-plugin`
   (the old pool package is deprecated). Wrangler pinned to 4.166.0, a week old, to stay
   clear of same-day releases.
+- 2026-11-27: Phase 1 core (store, services) done by the coordinator. Three Sonnet
+  workers started in `.worktrees/{mcp,seed,api}`.
