@@ -16,6 +16,8 @@ export interface LinkedTable<Row extends { id: string; slug: string }, Item> {
 // json_each keeps a list as one bound parameter, clear of D1's 100-parameter limit.
 const IN_JSON = 'IN (SELECT value FROM json_each(?))'
 
+const FIXED_COLUMNS = new Set(['id', 'created_at'])
+
 export function createLinkedStore<Row extends { id: string; slug: string }, Item>(
   db: D1Database,
   spec: LinkedTable<Row, Item>,
@@ -121,26 +123,24 @@ export function createLinkedStore<Row extends { id: string; slug: string }, Item
       return db.prepare(`DELETE FROM ${linkTable} WHERE moment_id = ?`).bind(momentId)
     },
 
-    /** Other rows that share moments with `id`, most shared first ("often with"). */
-    async coOccurring(options: {
-      id: string
-      limit: number
-    }): Promise<{ item: Item; count: number }[]> {
-      const { results } = await db
+    unlinkBySlugStatement(options: { momentId: string; slug: string }): D1PreparedStatement {
+      return db
         .prepare(
-          `SELECT t.*, COUNT(*) AS shared
-           FROM ${linkTable} mine
-           JOIN ${linkTable} other
-             ON other.moment_id = mine.moment_id AND other.${linkColumn} != mine.${linkColumn}
-           JOIN ${table} t ON t.id = other.${linkColumn}
-           WHERE mine.${linkColumn} = ?
-           GROUP BY t.id
-           ORDER BY shared DESC, t.name COLLATE NOCASE
-           LIMIT ?`,
+          `DELETE FROM ${linkTable}
+           WHERE moment_id = ? AND ${linkColumn} = (SELECT id FROM ${table} WHERE slug = ?)`,
         )
-        .bind(options.id, options.limit)
-        .all<Row & { shared: number }>()
-      return results.map((row) => ({ item: fromRow(row), count: row.shared }))
+        .bind(options.momentId, options.slug)
+    },
+
+    /** Writes every column but id and created_at from `item`. */
+    updateStatement(item: Item): D1PreparedStatement {
+      const row = toRow(item)
+      const changed = columns.filter((column) => !FIXED_COLUMNS.has(column))
+      return db
+        .prepare(
+          `UPDATE ${table} SET ${changed.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`,
+        )
+        .bind(...changed.map((column) => row[column]), row.id)
     },
 
     /** Moves every moment from one row to another, then deletes the old row. */

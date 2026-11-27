@@ -13,6 +13,14 @@ export function createTagStore(db: D1Database) {
       return row ? tagFromRow(row) : null
     },
 
+    async findByNames(names: string[]): Promise<Tag[]> {
+      const { results } = await db
+        .prepare(`SELECT * FROM tags WHERE name ${IN_JSON}`)
+        .bind(JSON.stringify(names))
+        .all<TagRow>()
+      return results.map(tagFromRow)
+    },
+
     /** Inserts unless the tag exists. */
     insertStatement(name: string): D1PreparedStatement {
       return db
@@ -84,6 +92,12 @@ export function createTagStore(db: D1Database) {
 
     unlinkAllStatement(momentId: string): D1PreparedStatement {
       return db.prepare('DELETE FROM moment_tags WHERE moment_id = ?').bind(momentId)
+    },
+
+    unlinkStatement(options: { momentId: string; tag: string }): D1PreparedStatement {
+      return db
+        .prepare('DELETE FROM moment_tags WHERE moment_id = ? AND tag = ?')
+        .bind(options.momentId, options.tag)
     },
 
     setEmojiStatement(options: { name: string; emoji: string | null }): D1PreparedStatement {

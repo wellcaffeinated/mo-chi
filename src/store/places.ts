@@ -43,6 +43,17 @@ export function createPlaceStore(db: D1Database) {
         .bind(...PLACE_COLUMNS.map((column) => row[column]))
     },
 
+    /** Writes every column but id and created_at from `place`. */
+    updateStatement(place: Place): D1PreparedStatement {
+      const row = placeToRow(place)
+      const changed = PLACE_COLUMNS.filter((column) => column !== 'id' && column !== 'created_at')
+      return db
+        .prepare(
+          `UPDATE places SET ${changed.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`,
+        )
+        .bind(...changed.map((column) => row[column]), row.id)
+    },
+
     /** Inserts places exactly as exported, keeping ids and times. */
     insertImportedStatements(places: Place[]): D1PreparedStatement[] {
       return bulkInsertStatements(db, {

@@ -134,6 +134,15 @@ export function createMomentStore(db: D1Database) {
         .bind(...values, updatedAt, id)
     },
 
+    /** Sets the place by slug, so it can run in the same batch that creates the place. */
+    setPlaceBySlugStatement(options: { momentId: string; slug: string | null }) {
+      return db
+        .prepare(
+          'UPDATE moments SET place_id = (SELECT id FROM places WHERE slug = ?) WHERE id = ?',
+        )
+        .bind(options.slug, options.momentId)
+    },
+
     async get(id: string): Promise<Moment | null> {
       const row = await db.prepare('SELECT * FROM moments WHERE id = ?').bind(id).first<MomentRow>()
       return row ? momentFromRow(row) : null
