@@ -1,4 +1,5 @@
 import { mount } from 'svelte'
+import './styles/tokens.css'
 import App from './app.svelte'
 import { createApiClient } from './lib/api.ts'
 

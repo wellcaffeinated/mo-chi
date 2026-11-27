@@ -1,0 +1,60 @@
+/* Mochi design tokens (plan section 8). Phase 4 refines the values; components only use
+   these variables, so a palette change is a change to this file alone. */
+:root {
+  --color-rice: #fbf7f0;
+  --color-surface: #ffffff;
+  --color-sakura: #f6c9d0;
+  --color-sakura-deep: #c85a6e;
+  --color-matcha: #cfe3c1;
+  --color-matcha-deep: #4f7a3a;
+  --color-kinako: #ecd9b4;
+  --color-ink: #3b2f2f;
+  --color-ink-soft: #7a6a66;
+  --color-line: #eadfd3;
+
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --radius-photo: 14px;
+  --shadow-soft: 0 2px 10px rgb(59 47 47 / 8%);
+
+  --font-heading: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --bar-height: 56px;
+  --tab-height: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-rice);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}

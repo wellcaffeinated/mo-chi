@@ -15,6 +15,7 @@ export interface ScreenRoute {
 
 export const SCREEN_ROUTES: ScreenRoute[] = [
   { pattern: '/', load: () => import('../screens/timeline.svelte') },
+  { pattern: '/filters', load: () => import('../screens/filters.svelte') },
   { pattern: '/moments/new', load: () => import('../screens/moment-edit.svelte') },
   { pattern: '/moments/:id', load: () => import('../screens/moment-detail.svelte') },
   { pattern: '/moments/:id/edit', load: () => import('../screens/moment-edit.svelte') },
