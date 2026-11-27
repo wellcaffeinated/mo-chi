@@ -19,7 +19,13 @@ export function createMcpRoutes(services: Services, options: McpOptions): Route[
   const handle: Handler = (request, { identity }) => {
     const author = { email: identity.email, source: 'mcp' } as const
     const handler = createMcpHandler(
-      () => createMcpServer({ services, author, logger: options.logger }),
+      () =>
+        createMcpServer({
+          services,
+          author,
+          logger: options.logger,
+          publicUrl: options.publicUrl,
+        }),
       { route: MCP_PATH, allowedHostnames },
     )
     return handler.fetch(request)

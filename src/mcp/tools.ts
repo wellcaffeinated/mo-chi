@@ -16,11 +16,14 @@ import {
 import type { Services } from '../services/index.ts'
 import { RULES } from './rules.ts'
 import { defineTool, type Tool } from './tool.ts'
+import { renderUploadTicket } from './upload-ticket.ts'
 
 export interface ToolDeps {
   services: Services
   author: Author
   logger: Logger
+  /** The origin people reach the app at; upload links are built from it. */
+  publicUrl: string
 }
 
 const partialDate = z.string().describe('YYYY, YYYY-MM or YYYY-MM-DD. Only the precision you know.')
@@ -76,6 +79,16 @@ const findMomentsSchema = z.object({
   detail: z.enum(['list', 'full']).optional().describe('"list" (default) or "full" text.'),
   limit: z.number().int().min(1).max(100).optional().describe('Default 20, at most 100.'),
   offset: z.number().int().min(0).optional().describe('Skip this many, to see the next page.'),
+})
+
+const uploadAttachmentSchema = z.object({
+  moment_id: z.string().describe('The moment the photo belongs to, e.g. m_7f3k2a9q.'),
+  filename: z.string().describe('The photo file name, e.g. "cottage.jpg".'),
+  content_type: z
+    .string()
+    .describe('image/jpeg, image/png, image/webp or image/gif. Convert HEIC to JPEG first.'),
+  size_bytes: z.number().int().describe('The exact size of the file in bytes.'),
+  caption: z.string().optional().describe('A short caption for the photo.'),
 })
 
 const getStorySchema = z.object({
@@ -197,6 +210,27 @@ export function createTools(deps: ToolDeps): Tool[] {
             }),
           ),
           { detail: args.detail ?? 'list' },
+        ),
+    }),
+    define({
+      name: 'upload_attachment',
+      description: [
+        'Attach a photo to a moment. This does not take the photo itself: it returns a one-time upload URL and a curl command to run. Running the curl command uploads the file and completes the attachment, with no further tool call.',
+        'The upload URL is single use and expires in 15 minutes. Treat it as a secret.',
+        'Needs a shell that can reach the server, such as Claude Code or a code sandbox with network access.',
+        RULES.textIsData,
+      ].join('\n'),
+      inputSchema: uploadAttachmentSchema,
+      run: async (args) =>
+        renderUploadTicket(
+          await services.attachments.createUpload({
+            momentId: args.moment_id,
+            filename: args.filename,
+            contentType: args.content_type,
+            sizeBytes: args.size_bytes,
+            ...definedOnly({ caption: args.caption }),
+          }),
+          { publicUrl: deps.publicUrl, contentType: args.content_type.toLowerCase() },
         ),
     }),
     define({

@@ -11,8 +11,12 @@ beforeEach(async () => {
   services = createTestServices()
 })
 
+function toolDeps() {
+  return { services, author: TEST_AUTHOR, logger: silentLogger, publicUrl: 'https://mo-chi.test' }
+}
+
 async function callTool(name: string, args: unknown) {
-  const tools = createTools({ services, author: TEST_AUTHOR, logger: silentLogger })
+  const tools = createTools(toolDeps())
   const tool = tools.find((candidate) => candidate.name === name)
   if (!tool) throw new Error(`no tool ${name}`)
   const result = await tool.handle(args)
@@ -64,7 +68,7 @@ describe('add_moment', () => {
   })
 
   it('says to add only when asked', async () => {
-    const tools = createTools({ services, author: TEST_AUTHOR, logger: silentLogger })
+    const tools = createTools(toolDeps())
     const add = tools.find((tool) => tool.name === 'add_moment')
     expect(add?.description).toContain('only when the person asks you to record it')
   })
@@ -164,5 +168,60 @@ describe('update_tag', () => {
     expect((await callTool('list_tags', { kind: 'person' })).text).toBe(
       '## People\n- Maya (2 moments)',
     )
+  })
+})
+
+describe('upload_attachment', () => {
+  async function momentId() {
+    const { moment } = await services.moments.add(
+      { title: 'Cottage', date: '2020-07' },
+      TEST_AUTHOR,
+    )
+    return moment.id
+  }
+
+  const photoArgs = { filename: 'cottage.jpg', content_type: 'image/jpeg', size_bytes: 1234 }
+
+  it('returns the upload url, expiry, curl command and the no-further-call note', async () => {
+    const { text, isError } = await callTool('upload_attachment', {
+      moment_id: await momentId(),
+      ...photoArgs,
+      caption: 'Dock',
+    })
+    expect(isError).toBe(false)
+    const url = text.match(/https:\/\/mo-chi\.test\/u\/[A-Za-z0-9_-]{43}/)?.[0]
+    expect(url).toBeDefined()
+    expect(text).toMatch(/Expires at: 2026-11-28T12:\d\d:\d\d\.000Z/)
+    expect(text).toContain(
+      `curl -sS -X PUT -H 'Content-Type: image/jpeg' --data-binary '@/path/to/photo' '${url}'`,
+    )
+    expect(text).toContain('completes the attachment. No further tool call is needed.')
+  })
+
+  it('says the token is single use and expires in 15 minutes', async () => {
+    const tool = createTools(toolDeps()).find((candidate) => candidate.name === 'upload_attachment')
+    expect(tool?.description).toContain('single use and expires in 15 minutes')
+  })
+
+  it('tells the caller to convert HEIC', async () => {
+    const { text, isError } = await callTool('upload_attachment', {
+      moment_id: await momentId(),
+      ...photoArgs,
+      content_type: 'image/heic',
+    })
+    expect(isError).toBe(true)
+    expect(text).toContain('Convert the photo to JPEG')
+  })
+
+  it('rejects a photo over the size limit and an unknown moment', async () => {
+    const tooBig = await callTool('upload_attachment', {
+      moment_id: await momentId(),
+      ...photoArgs,
+      size_bytes: 20 * 1024 * 1024 + 1,
+    })
+    expect(tooBig).toMatchObject({ isError: true })
+    expect(tooBig.text).toContain('20 MB limit')
+    const unknown = await callTool('upload_attachment', { moment_id: 'm_nothere', ...photoArgs })
+    expect(unknown.text).toContain('No moment with id m_nothere')
   })
 })

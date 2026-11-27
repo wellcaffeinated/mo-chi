@@ -17,10 +17,17 @@ export function createAppFromEnv(env: AppEnv) {
     }),
     runtime: createRuntimeDeps(),
     logger: consoleLogger,
-    config: { publicUrl: env.PUBLIC_URL, maxUploadBytes: Number(env.MAX_UPLOAD_BYTES) },
+    config: {
+      publicUrl: env.PUBLIC_URL,
+      maxUploadBytes: Number(env.MAX_UPLOAD_BYTES),
+      uploadTokenTtlSeconds: Number(env.UPLOAD_TOKEN_TTL_SECONDS),
+    },
   })
 }
 
 export default {
   fetch: (request, env) => createAppFromEnv(env).fetch(request),
+  scheduled: async (_controller, env, context) => {
+    context.waitUntil(createAppFromEnv(env).deleteStaleUploads())
+  },
 } satisfies ExportedHandler<AppEnv>

@@ -16,6 +16,7 @@ const SEED_START = '2026-11-01T12:00:00.000Z'
 const PHOTO_PREFIX = 'attachments/'
 const R2_LIST_PAGE_SIZE = 1000
 const DEMO_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+const DEMO_UPLOAD_TOKEN_TTL_SECONDS = 900
 const TABLES_CHILD_FIRST = ['moment_tags', 'attachments', 'moments', 'tags']
 
 const AUTHORS = {
@@ -64,7 +65,10 @@ async function main() {
       store: createStore(DB),
       runtime: createSeededDeps({ seed: SEED, start: SEED_START }),
       photos: PHOTOS,
-      limits: { maxUploadBytes: DEMO_MAX_UPLOAD_BYTES },
+      limits: {
+        maxUploadBytes: DEMO_MAX_UPLOAD_BYTES,
+        uploadTokenTtlSeconds: DEMO_UPLOAD_TOKEN_TTL_SECONDS,
+      },
     })
     const photoCount = await insertMoments(services, fixture.moments)
     await describeTags(services, fixture.tags)

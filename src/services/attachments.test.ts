@@ -1,6 +1,12 @@
+// biome-ignore-all lint/style/useNamingConvention: SQL column names are snake_case
 import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createTestServices, resetDatabase, TEST_AUTHOR } from '../../test/services.ts'
+import {
+  createTestServices,
+  resetDatabase,
+  TEST_AUTHOR,
+  TEST_UPLOAD_TOKEN_TTL_SECONDS,
+} from '../../test/services.ts'
 
 let services: ReturnType<typeof createTestServices>
 let momentId: string
@@ -85,5 +91,156 @@ describe('listForMoment and getFile', () => {
 
   it('reports a missing attachment', async () => {
     await expect(services.attachments.getFile('a_nothere')).rejects.toThrow(/No attachment/)
+  })
+})
+
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
+
+function uploadInput(
+  overrides: Partial<Parameters<typeof services.attachments.createUpload>[0]> = {},
+) {
+  return {
+    momentId,
+    filename: 'cat.png',
+    contentType: 'image/png',
+    sizeBytes: PHOTO.byteLength,
+    ...overrides,
+  }
+}
+
+function completion(token: string, overrides: { contentType?: string; sizeBytes?: number } = {}) {
+  return {
+    token,
+    contentType: 'image/png',
+    sizeBytes: PHOTO.byteLength,
+    body: PHOTO,
+    ...overrides,
+  }
+}
+
+async function pendingRows() {
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM attachments WHERE status = 'pending'`,
+  ).all<{
+    id: string
+    upload_token_hash: string | null
+  }>()
+  return results
+}
+
+describe('createUpload', () => {
+  it('stores a pending row with only the SHA-256 of the token, and no file yet', async () => {
+    const ticket = await services.attachments.createUpload(uploadInput())
+    const [row] = await pendingRows()
+    expect(row?.id).toBe(ticket.attachmentId)
+    expect(row?.upload_token_hash).toMatch(/^[0-9a-f]{64}$/)
+    expect(ticket.token).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(JSON.stringify(row)).not.toContain(ticket.token)
+    expect(await env.PHOTOS.head(`attachments/${ticket.attachmentId}`)).toBeNull()
+  })
+
+  it('expires the token after the configured time', async () => {
+    const { expiresAt } = await services.attachments.createUpload(uploadInput())
+    const lifetimeMs = Date.parse(expiresAt) - Date.parse('2026-11-28T12:00:00.000Z')
+    expect(lifetimeMs / 1000).toBeGreaterThanOrEqual(TEST_UPLOAD_TOKEN_TTL_SECONDS)
+    expect(lifetimeMs / 1000).toBeLessThan(TEST_UPLOAD_TOKEN_TTL_SECONDS + 60)
+  })
+
+  it('does not show the photo until the upload completes', async () => {
+    await services.attachments.createUpload(uploadInput())
+    expect((await services.moments.get(momentId)).photos).toHaveLength(0)
+  })
+
+  it('applies the same checks as addImage and leaves no row behind', async () => {
+    await expect(
+      services.attachments.createUpload(uploadInput({ contentType: 'image/heic' })),
+    ).rejects.toThrow(/Convert the photo to JPEG/)
+    await expect(
+      services.attachments.createUpload(uploadInput({ sizeBytes: 20 * 1024 * 1024 + 1 })),
+    ).rejects.toThrow(/20 MB limit/)
+    await expect(
+      services.attachments.createUpload(uploadInput({ momentId: 'm_nothere' })),
+    ).rejects.toThrow(/No moment/)
+    expect(await pendingRows()).toHaveLength(0)
+  })
+})
+
+describe('completeUpload', () => {
+  it('stores the file, makes the photo ready and burns the token', async () => {
+    const { token } = await services.attachments.createUpload(uploadInput({ caption: 'Cat' }))
+    const attachment = await services.attachments.completeUpload(completion(token))
+    expect(attachment).toMatchObject({
+      filename: 'cat.png',
+      caption: 'Cat',
+      contentType: 'image/png',
+    })
+    expect((await services.moments.get(momentId)).photos.map((photo) => photo.id)).toEqual([
+      attachment.id,
+    ])
+    const object = await env.PHOTOS.get(attachment.r2Key)
+    expect(new Uint8Array((await object?.arrayBuffer()) ?? new ArrayBuffer(0))).toEqual(PHOTO)
+    const row = await env.DB.prepare('SELECT upload_token_hash FROM attachments WHERE id = ?')
+      .bind(attachment.id)
+      .first<{ upload_token_hash: string | null }>()
+    expect(row?.upload_token_hash).toBeNull()
+  })
+
+  it('refuses a token that was already used', async () => {
+    const { token } = await services.attachments.createUpload(uploadInput())
+    await services.attachments.completeUpload(completion(token))
+    await expect(services.attachments.completeUpload(completion(token))).rejects.toThrow(
+      /unknown, expired or already used/,
+    )
+  })
+
+  it('refuses an unknown token', async () => {
+    await expect(services.attachments.completeUpload(completion('nonsense'))).rejects.toThrow(
+      /unknown, expired or already used/,
+    )
+  })
+
+  it('refuses a different content type or length and writes nothing', async () => {
+    const { token, attachmentId } = await services.attachments.createUpload(uploadInput())
+    await expect(
+      services.attachments.completeUpload(completion(token, { contentType: 'image/jpeg' })),
+    ).rejects.toThrow(/Content-Type must be image\/png/)
+    await expect(
+      services.attachments.completeUpload(completion(token, { sizeBytes: PHOTO.byteLength + 1 })),
+    ).rejects.toThrow(/Content-Length must be 4 bytes/)
+    expect(await env.PHOTOS.head(`attachments/${attachmentId}`)).toBeNull()
+    expect(await pendingRows()).toHaveLength(1)
+  })
+
+  it('refuses an expired token', async () => {
+    let now = Date.parse('2026-11-28T12:00:00.000Z')
+    const clock = { now: () => new Date(now).toISOString() }
+    const timed = createTestServices({ clock })
+    const { token } = await timed.attachments.createUpload(uploadInput())
+    now += (TEST_UPLOAD_TOKEN_TTL_SECONDS + 1) * 1000
+    await expect(timed.attachments.completeUpload(completion(token))).rejects.toThrow(
+      /unknown, expired or already used/,
+    )
+  })
+})
+
+describe('deleteStalePending', () => {
+  it('deletes pending rows a day old, with their files, and keeps the rest', async () => {
+    let now = Date.parse('2026-11-28T12:00:00.000Z')
+    const clock = { now: () => new Date(now).toISOString() }
+    const timed = createTestServices({ clock })
+    const stale = await timed.attachments.createUpload(uploadInput())
+    await env.PHOTOS.put(`attachments/${stale.attachmentId}`, PHOTO)
+    const ready = await timed.attachments.addImage(photoInput())
+    now += MILLISECONDS_PER_DAY - 1000
+    const recent = await timed.attachments.createUpload(uploadInput({ filename: 'new.png' }))
+    now += 2000
+
+    expect(await timed.attachments.deleteStalePending()).toBe(1)
+
+    const remaining = (await pendingRows()).map((row) => row.id)
+    expect(remaining).toEqual([recent.attachmentId])
+    expect(await env.PHOTOS.head(`attachments/${stale.attachmentId}`)).toBeNull()
+    expect(await env.PHOTOS.head(ready.r2Key)).not.toBeNull()
+    expect((await timed.moments.get(momentId)).photos).toHaveLength(1)
   })
 })

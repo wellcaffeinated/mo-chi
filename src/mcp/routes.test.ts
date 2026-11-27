@@ -50,7 +50,7 @@ describe('/mcp', () => {
     expect(result?.instructions).toContain('only when the person asks you to record it')
   })
 
-  it('lists every tool except upload_attachment', async () => {
+  it('lists every tool', async () => {
     const response = await rpc(
       { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
       { 'mcp-protocol-version': '2025-06-18' },
@@ -65,6 +65,7 @@ describe('/mcp', () => {
       'list_tags',
       'update_moment',
       'update_tag',
+      'upload_attachment',
     ])
   })
 })
