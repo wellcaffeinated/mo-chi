@@ -45,8 +45,8 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 2.1 `upload_attachment` + `PUT /u/<token>` + tests | todo | | |
-| 2.3 Pending-upload cleanup cron | todo | | |
+| 2.1 `upload_attachment` + `PUT /u/<token>` + tests | doing (Sonnet, `feat/upload`) | | |
+| 2.3 Pending-upload cleanup cron | doing (Sonnet, `feat/upload`) | | |
 | 2.4 End-to-end upload from Claude Code / claude.ai | blocked: track D | | |
 
 ## Phase 3: web app core
@@ -56,11 +56,11 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 | 3.1 `api/` incl. photo serve/upload | done | 5d7e49c | 30 API route tests |
 | 3.2 `web/` scaffold, router, API client | done | 05b5dc4 | `pnpm build:web`; svelte-check in `pnpm typecheck` |
 | 3.3a Timeline (screen 1) | done | 7c95cde | screenshot at 390 px: year header with count, date column, mood marker, cards with photo and chips |
-| 3.3b Add/edit + filter sheet (screens 2, 3) | doing (Sonnet, `feat/web-edit`) | | |
-| 3.3c Detail, tag story, people (screens 4-6) | doing (Sonnet, `feat/web-read`) | | |
-| 3.4 Photo picker with resize | doing (Sonnet, `feat/web-edit`) | | |
-| 3.5 Manifest and icons | doing (Sonnet, `feat/web-read`) | | |
-| 3.6 Playwright smoke test | todo | | |
+| 3.3b Add/edit + filter sheet (screens 2, 3) | done | 647f83b | screenshots of `/moments/new` and `/filters`; form mapping POST returned 201 |
+| 3.3c Detail, tag story, people (screens 4-6) | done | d92348c | screenshots of a 10-photo moment and a person story; "from" badge only for others' moments (`/api/me`) |
+| 3.4 Photo picker with resize | done | 647f83b | resize maths unit-tested; real-phone HEIC check waits for 4.4 |
+| 3.5 Manifest and icons (placeholder art) | done | 4c0e8f1 | manifest in `web/dist`, linked from index.html |
+| 3.6 Playwright smoke test | doing (Sonnet, `feat/smoke`) | | |
 
 ## Phase 4: mochi theme and polish
 
@@ -75,9 +75,9 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 5.1 Export zip | todo | | |
-| 5.2 Import | todo | | |
-| 5.3 Round-trip test | todo | | |
+| 5.1 Export zip | doing (Sonnet, `feat/export`) | | |
+| 5.2 Import | doing (Sonnet, `feat/export`) | | |
+| 5.3 Round-trip test | doing (Sonnet, `feat/export`) | | |
 | 5.4 Download button | todo | | |
 
 ## Log
@@ -95,3 +95,6 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
   `MomentView.photoCount` replaced by `photos` (ordered summaries). Next: web screens.
 - 2026-11-27: Timeline screen and the screenshot loop (`pnpm preview` + `pnpm screenshot`)
   done. Remaining screens handed to two Sonnet workers.
+- 2026-11-27: Screens 2-6, photo resize and manifest merged and checked with four
+  screenshots. Phase 2 upload, the smoke test and Phase 5 export/import handed to three
+  Sonnet workers.
