@@ -75,9 +75,9 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 5.1 Export zip | todo | | |
-| 5.2 Import | todo | | |
-| 5.3 Round-trip test | todo | | |
+| 5.1 Export zip | done | 689e545 | `GET /api/export` on demo data: 402 files, 2.6 MB; export.test.ts |
+| 5.2 Import | done | 689e545 | `POST /api/import` into the demo database answers 400 "only works on an empty mo-chi"; import.test.ts |
+| 5.3 Round-trip test | done | 689e545 | import.test.ts compares every row of 4 tables and every photo hash |
 | 5.4 Download button | todo | | |
 
 ## Log
