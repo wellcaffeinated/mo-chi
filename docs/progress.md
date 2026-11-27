@@ -39,7 +39,7 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| G1 Jasper reviews schema after demo data and first screens | todo | | |
+| G1 Jasper reviews schema after demo data and first screens | ready for Jasper | | schema unchanged from plan section 5; demo data and timeline exercise it |
 
 ## Phase 2: image upload
 
@@ -55,9 +55,11 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 |---|---|---|---|
 | 3.1 `api/` incl. photo serve/upload | done | 5d7e49c | 30 API route tests |
 | 3.2 `web/` scaffold, router, API client | done | 05b5dc4 | `pnpm build:web`; svelte-check in `pnpm typecheck` |
-| 3.3 Screens 1-6 | todo | | |
-| 3.4 Photo picker with resize | todo | | |
-| 3.5 Manifest and icons | todo | | |
+| 3.3a Timeline (screen 1) | done | 7c95cde | screenshot at 390 px: year header with count, date column, mood marker, cards with photo and chips |
+| 3.3b Add/edit + filter sheet (screens 2, 3) | doing (Sonnet, `feat/web-edit`) | | |
+| 3.3c Detail, tag story, people (screens 4-6) | doing (Sonnet, `feat/web-read`) | | |
+| 3.4 Photo picker with resize | doing (Sonnet, `feat/web-edit`) | | |
+| 3.5 Manifest and icons | doing (Sonnet, `feat/web-read`) | | |
 | 3.6 Playwright smoke test | todo | | |
 
 ## Phase 4: mochi theme and polish
@@ -91,3 +93,5 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 - 2026-11-27: Phase 1 done locally (all three workers merged). Shared request/response
   types moved to `src/contracts.ts` so the web app can import them without server types.
   `MomentView.photoCount` replaced by `photos` (ordered summaries). Next: web screens.
+- 2026-11-27: Timeline screen and the screenshot loop (`pnpm preview` + `pnpm screenshot`)
+  done. Remaining screens handed to two Sonnet workers.
