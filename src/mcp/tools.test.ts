@@ -28,31 +28,26 @@ async function addMaya() {
   return callTool('add_moment', {
     title: 'Met Maya at the gym',
     date: '2019-03-14',
+    place: 'Joe Rockheads',
     people: ['Maya'],
-    themes: ['climbing'],
+    moods: ['excited'],
+    tags: ['climbing'],
   })
 }
 
 describe('add_moment', () => {
-  it('saves the moment, writes as the caller via mcp, and names created tags', async () => {
+  it('saves the moment, writes as the caller via mcp, and names what it created', async () => {
     const { text, isError } = await addMaya()
     expect(isError).toBe(false)
     expect(text).toContain('title: Met Maya at the gym')
     expect(text).toContain('date: 2019-03-14')
+    expect(text).toContain('place: Joe Rockheads')
+    expect(text).toContain('moods: [excited]')
     expect(text).toContain('author: sarah@example.com')
     expect(text).toContain('source: mcp')
-    expect(text).toContain('Created new tags: person "Maya", theme "climbing".')
-  })
-
-  it('maps ends_on and place coordinates', async () => {
-    const { text } = await callTool('add_moment', {
-      title: 'Cottage weekend',
-      date: '2020-07-03',
-      ends_on: '2020-07-05',
-      places: [{ name: "Grandma's cottage", lat: 44.5, lng: -79.9 }],
-    })
-    expect(text).toContain('ends_on: 2020-07-05')
-    expect(text).toContain("places: [Grandma's cottage]")
+    expect(text).toContain(
+      'Created new people "Maya"; places "Joe Rockheads"; moods "excited"; tags "climbing".',
+    )
   })
 
   it('reports a bad date as an error result that says how to fix it', async () => {
@@ -75,23 +70,26 @@ describe('add_moment', () => {
 })
 
 describe('update_moment', () => {
-  it('changes fields and tags by snake_case arguments', async () => {
-    const [{ moment }] = [await services.moments.add({ title: 'Gym', date: '2019' }, TEST_AUTHOR)]
+  it('changes fields and adds or removes single names', async () => {
+    await addMaya()
+    const [moment] = (await services.moments.find({})).items
     const { text, isError } = await callTool('update_moment', {
-      id: moment.id,
+      id: moment?.id,
       title: 'Gym night',
-      mood: 5,
-      add_tags: [{ kind: 'person', name: 'Maya' }],
+      place: null,
+      add: { people: ['Sam'] },
+      remove: { tags: ['climbing'] },
     })
     expect(isError).toBe(false)
     expect(text).toContain('title: Gym night')
-    expect(text).toContain('mood: 5')
-    expect(text).toContain('people: [Maya]')
-    expect(text).toContain('Created new tags: person "Maya".')
+    expect(text).toContain('place: null')
+    expect(text).toContain('people: [Maya, Sam]')
+    expect(text).toContain('tags: []')
+    expect(text).toContain('Created new people "Sam".')
   })
 
   it('answers an unknown id with an error pointing at find_moments', async () => {
-    const { text, isError } = await callTool('update_moment', { id: 'm_nope0000' })
+    const { text, isError } = await callTool('update_moment', { id: 'm_nopeaaaa' })
     expect(isError).toBe(true)
     expect(text).toContain('find_moments')
   })
@@ -100,10 +98,10 @@ describe('update_moment', () => {
 describe('find_moments', () => {
   it('lists matching moments with a header', async () => {
     await addMaya()
-    const { text } = await callTool('find_moments', { people: ['maya'] })
+    const { text } = await callTool('find_moments', { people: ['maya'], place: 'joe rockheads' })
     expect(text).toContain('Showing 1–1 of 1 moments.')
     expect(text).toContain('- 2019-03-14 · **Met Maya at the gym**')
-    expect(text).toContain('Maya · #climbing')
+    expect(text).toContain('Joe Rockheads · Maya · excited · #climbing')
   })
 
   it('renders full moments when asked', async () => {
@@ -120,52 +118,78 @@ describe('find_moments', () => {
   it('tells an unknown person apart from no moments', async () => {
     const { text, isError } = await callTool('find_moments', { people: ['Nobody'] })
     expect(isError).toBe(true)
-    expect(text).toContain('list_tags')
+    expect(text).toContain('list_names')
   })
 })
 
 describe('get_story', () => {
-  it('tells the story of a tag', async () => {
+  it('tells the story of a person', async () => {
     await addMaya()
     const { text } = await callTool('get_story', { name: 'Maya' })
     expect(text).toContain('# Maya (person)')
     expect(text).toContain('- 1 moment')
     expect(text).toContain('- First: Thu 14 Mar 2019, Met Maya at the gym')
   })
+
+  it('tells the story of a mood', async () => {
+    await addMaya()
+    const { text } = await callTool('get_story', { name: 'excited', kind: 'mood' })
+    expect(text).toContain('# excited (mood)')
+  })
 })
 
-describe('list_tags', () => {
-  it('groups tags by kind', async () => {
+describe('list_names', () => {
+  it('groups names by kind, or lists one kind', async () => {
     await addMaya()
-    const { text } = await callTool('list_tags', {})
-    expect(text).toBe('## People\n- Maya (1 moment)\n\n## Themes\n- climbing (1 moment)')
-    expect((await callTool('list_tags', { kind: 'theme' })).text).toBe(
-      '## Themes\n- climbing (1 moment)',
+    const { text } = await callTool('list_names', {})
+    expect(text).toBe(
+      [
+        '## People\n- Maya (1 moment)',
+        '## Places\n- Joe Rockheads (1 moment)',
+        '## Moods\n- excited (no valence, 1 moment)',
+        '## Tags\n- #climbing (1 moment)',
+      ].join('\n\n'),
+    )
+    expect((await callTool('list_names', { kind: 'tag' })).text).toBe(
+      '## Tags\n- #climbing (1 moment)',
     )
   })
 })
 
-describe('update_tag', () => {
-  it('describes a tag', async () => {
+describe('update_name', () => {
+  it('describes a person and sets a mood valence', async () => {
     await addMaya()
-    const { text } = await callTool('update_tag', {
+    const person = await callTool('update_name', {
       kind: 'person',
       name: 'Maya',
       description: 'Climbing partner',
     })
-    expect(text).toBe('**Maya** (person)\ndescription: Climbing partner')
+    expect(person.text).toBe('**Maya** (person)\ndescription: Climbing partner')
+    const mood = await callTool('update_name', { kind: 'mood', name: 'excited', valence: 4 })
+    expect(mood.text).toBe('**excited** (mood)\nvalence: +4')
   })
 
-  it('merges a misspelling into the right tag', async () => {
+  it('refuses a field the kind does not have', async () => {
+    await addMaya()
+    const { text, isError } = await callTool('update_name', {
+      kind: 'person',
+      name: 'Maya',
+      lat: 1,
+    })
+    expect(isError).toBe(true)
+    expect(text).toBe('lat is only for place, not a person.')
+  })
+
+  it('merges a misspelling into the right name', async () => {
     await addMaya()
     await callTool('add_moment', { title: 'Again', date: '2019-04', people: ['Mya'] })
-    const { text } = await callTool('update_tag', {
+    const { text } = await callTool('update_name', {
       kind: 'person',
       name: 'Mya',
       merge_into: 'Maya',
     })
     expect(text).toContain('Merged person "Mya" into "Maya"')
-    expect((await callTool('list_tags', { kind: 'person' })).text).toBe(
+    expect((await callTool('list_names', { kind: 'person' })).text).toBe(
       '## People\n- Maya (2 moments)',
     )
   })
