@@ -18,6 +18,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Daily at 03:00 UTC: deletes pending uploads that were never completed (plan section 5).
+  "triggers": { "crons": ["0 3 * * *"] },
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "mo-chi-photos" }],
   "vars": {
     "ENVIRONMENT": "production",

@@ -1,20 +1,34 @@
 // Small response helpers and the route table type shared by every handler module.
 import type { Identity } from './auth.ts'
 
-export interface RouteContext {
-  identity: Identity
+/** What a route that runs without a signed-in caller gets. */
+export interface PublicRouteContext {
   params: Record<string, string | undefined>
 }
 
-export type Handler = (request: Request, context: RouteContext) => Promise<Response>
-
-export interface Route {
-  method: string
-  pattern: URLPattern
-  handler: Handler
+export interface RouteContext extends PublicRouteContext {
+  identity: Identity
 }
 
-export function route(method: string, pathname: string, handler: Handler): Route {
+export type Handler<Context = RouteContext> = (
+  request: Request,
+  context: Context,
+) => Promise<Response>
+
+export interface Route<Context = RouteContext> {
+  method: string
+  pattern: URLPattern
+  handler: Handler<Context>
+}
+
+/** A route the app serves without checking who is calling (its own secret is the credential). */
+export type PublicRoute = Route<PublicRouteContext>
+
+export function route<Context = RouteContext>(
+  method: string,
+  pathname: string,
+  handler: Handler<Context>,
+): Route<Context> {
   return { method, pattern: new URLPattern({ pathname }), handler }
 }
 
@@ -26,12 +40,15 @@ export function text(body: string, status = 200): Response {
   return new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } })
 }
 
-export interface MatchedRoute {
-  handler: Handler
+export interface MatchedRoute<Context = RouteContext> {
+  handler: Handler<Context>
   params: Record<string, string | undefined>
 }
 
-export function matchRoute(routes: Route[], request: Request): MatchedRoute | null {
+export function matchRoute<Context = RouteContext>(
+  routes: Route<Context>[],
+  request: Request,
+): MatchedRoute<Context> | null {
   for (const candidate of routes) {
     if (candidate.method !== request.method) continue
     const match = candidate.pattern.exec(request.url)

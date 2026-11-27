@@ -1,4 +1,5 @@
-// Phase 1 needs photo counts and the web upload path; Phase 2 adds the pending-token queries.
+// Ready photos (shown in the app) and pending ones (a token has been issued, the file has not
+// arrived yet). Only the SHA-256 hash of an upload token is ever stored.
 import type { PhotoSummary } from '../model.ts'
 
 const IDS_IN = 'IN (SELECT value FROM json_each(?))'
@@ -26,6 +27,17 @@ export interface NewReadyAttachment {
   caption: string
   r2Key: string
   createdAt: string
+}
+
+export interface NewPendingAttachment extends NewReadyAttachment {
+  tokenHash: string
+  expiresAt: string
+}
+
+/** Where a stale pending row's file would be, if the upload got that far. */
+export interface StalePending {
+  id: string
+  r2Key: string
 }
 
 interface AttachmentRow {
@@ -78,27 +90,49 @@ export function createAttachmentStore(db: D1Database) {
 
     /** Inserts a ready attachment after the moment's last one, in a single statement. */
     async insertReady(row: NewReadyAttachment): Promise<void> {
-      await db
+      await insertRow(db, { ...row, status: 'ready', tokenHash: null, expiresAt: null })
+    },
+
+    /** Inserts a pending attachment that the holder of the token's hash may complete. */
+    async insertPending(row: NewPendingAttachment): Promise<void> {
+      await insertRow(db, { ...row, status: 'pending' })
+    },
+
+    /** The pending attachment this token hash belongs to, if its expiry is after `now`. */
+    async findPendingByTokenHash(tokenHash: string, now: string): Promise<Attachment | null> {
+      const row = await db
         .prepare(
-          `INSERT INTO attachments
-             (id, moment_id, kind, content_type, size_bytes, filename, caption,
-              position, r2_key, status, created_at)
-           VALUES (?, ?, 'image', ?, ?, ?, ?,
-             (SELECT COALESCE(MAX(position) + 1, 0) FROM attachments WHERE moment_id = ?),
-             ?, 'ready', ?)`,
+          `SELECT * FROM attachments
+           WHERE status = 'pending' AND upload_token_hash = ? AND upload_expires_at > ?`,
         )
-        .bind(
-          row.id,
-          row.momentId,
-          row.contentType,
-          row.sizeBytes,
-          row.filename,
-          row.caption,
-          row.momentId,
-          row.r2Key,
-          row.createdAt,
+        .bind(tokenHash, now)
+        .first<AttachmentRow>()
+      return row ? attachmentFromRow(row) : null
+    },
+
+    /** Makes a pending attachment ready and burns its token. False if it was no longer pending. */
+    async markReady(id: string): Promise<boolean> {
+      const result = await db
+        .prepare(
+          `UPDATE attachments
+           SET status = 'ready', upload_token_hash = NULL, upload_expires_at = NULL
+           WHERE id = ? AND status = 'pending'`,
         )
+        .bind(id)
         .run()
+      return result.meta.changes > 0
+    },
+
+    async listPendingCreatedBefore(cutoff: string): Promise<StalePending[]> {
+      const { results } = await db
+        .prepare(`SELECT id, r2_key FROM attachments WHERE status = 'pending' AND created_at < ?`)
+        .bind(cutoff)
+        .all<{ id: string; r2_key: string }>()
+      return results.map((row) => ({ id: row.id, r2Key: row.r2_key }))
+    },
+
+    async deletePending(id: string): Promise<void> {
+      await db.prepare(`DELETE FROM attachments WHERE id = ? AND status = 'pending'`).bind(id).run()
     },
 
     async listReady(momentId: string): Promise<Attachment[]> {
@@ -120,6 +154,40 @@ export function createAttachmentStore(db: D1Database) {
       return row ? attachmentFromRow(row) : null
     },
   }
+}
+
+interface InsertRow extends NewReadyAttachment {
+  status: 'pending' | 'ready'
+  tokenHash: string | null
+  expiresAt: string | null
+}
+
+/** One statement, so the position (after the moment's last attachment) cannot race. */
+async function insertRow(db: D1Database, row: InsertRow): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO attachments
+         (id, moment_id, kind, content_type, size_bytes, filename, caption,
+          position, r2_key, status, upload_token_hash, upload_expires_at, created_at)
+       VALUES (?, ?, 'image', ?, ?, ?, ?,
+         (SELECT COALESCE(MAX(position) + 1, 0) FROM attachments WHERE moment_id = ?),
+         ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      row.id,
+      row.momentId,
+      row.contentType,
+      row.sizeBytes,
+      row.filename,
+      row.caption,
+      row.momentId,
+      row.r2Key,
+      row.status,
+      row.tokenHash,
+      row.expiresAt,
+      row.createdAt,
+    )
+    .run()
 }
 
 export type AttachmentStore = ReturnType<typeof createAttachmentStore>
