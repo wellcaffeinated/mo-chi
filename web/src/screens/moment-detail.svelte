@@ -79,7 +79,7 @@
       <div class="hero">
         <div class="carousel" onscroll={trackPhoto}>
           {#each moment.photos as photo (photo.id)}
-            <img src={photoUrl(photo.id)} alt={photo.caption} />
+            <img data-testid="moment-photo" src={photoUrl(photo.id)} alt={photo.caption} />
           {/each}
         </div>
         {#if moment.photos.length > 1}
@@ -113,7 +113,7 @@
       {#if moment.people.length}
         <section class="people">
           {#each moment.people as person (person.id)}
-            <a href="/tags/person/{person.slug}">
+            <a data-testid="moment-person" href="/tags/person/{person.slug}">
               <Avatar tag={person} size={44} />
               <span>{person.name}</span>
             </a>

@@ -96,7 +96,7 @@
 
 <main>
   {#if activeFilters(filters).length}
-    <div class="active-filters">
+    <div class="active-filters" data-testid="active-filters">
       {#each activeFilters(filters) as filter (`${filter.kind}:${filter.name}`)}
         <Chip href={toggleFilterPath(url, filter)}>{filter.name} ✕</Chip>
       {/each}
@@ -105,7 +105,7 @@
 
   {#each groups as group (group.year)}
     <section>
-      <h2 class="year">
+      <h2 class="year" data-testid="year-header">
         {group.year}
         <span class="count">{yearCount.get(group.year) ?? group.items.length} mochi</span>
       </h2>

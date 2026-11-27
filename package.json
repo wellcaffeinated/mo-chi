@@ -20,7 +20,8 @@
     "dev:web": "vite --config web/vite.config.ts",
     "build:web": "vite build --config web/vite.config.ts",
     "preview": "pnpm build:web && wrangler dev --port 8787",
-    "screenshot": "node scripts/screenshot.ts"
+    "screenshot": "node scripts/screenshot.ts",
+    "smoke": "node scripts/smoke.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
