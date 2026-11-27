@@ -14,9 +14,10 @@ const STEP_TIMEOUT_MS = 10_000
 const MIN_TIMELINE_CARDS = 10
 const ADD_GOAL_SECONDS = 30
 const SMOKE_TITLE = 'Smoke test picnic'
-const SMOKE_MOOD = 4
+const SMOKE_MOOD = 'happy'
+const SMOKE_PLACE = 'Smoke Test Park'
 const SMOKE_PERSON = 'Maya Chen'
-const SMOKE_THEME = 'smoketest'
+const SMOKE_TAG = 'smoketest'
 
 interface Step {
   name: string
@@ -61,14 +62,16 @@ async function addMoment(page: Page, context: SmokeContext) {
   await page.getByRole('link', { name: 'Add a mochi' }).click()
   await page.getByLabel('Title').fill(SMOKE_TITLE)
   await page
-    .locator('.moods button')
-    .nth(SMOKE_MOOD - 1)
+    .locator('.moods .chip')
+    .filter({ hasText: new RegExp(`\\b${SMOKE_MOOD}$`) })
     .click()
 
-  await page.locator('#tags-person').fill('Maya')
+  await page.locator('#names-place').fill(SMOKE_PLACE)
+  await page.locator('#names-place').press('Enter')
+  await page.locator('#names-person').fill('Maya')
   await page.getByRole('button', { name: SMOKE_PERSON, exact: true }).click()
-  await page.locator('#tags-theme').fill(SMOKE_THEME)
-  await page.locator('#tags-theme').press('Enter')
+  await page.locator('#names-tag').fill(SMOKE_TAG)
+  await page.locator('#names-tag').press('Enter')
   await page.locator('input[type=file]').setInputFiles(context.photoPath)
   await page.getByRole('button', { name: 'Save' }).click()
 
@@ -81,6 +84,9 @@ async function addMoment(page: Page, context: SmokeContext) {
     people.some((text) => text.includes(SMOKE_PERSON)),
     `expected ${SMOKE_PERSON} on the detail page, saw [${people.join(', ')}]`,
   )
+  await page.getByRole('link', { name: `📍 ${SMOKE_PLACE}` }).waitFor()
+  await page.getByRole('link', { name: new RegExp(`${SMOKE_MOOD}$`) }).waitFor()
+  await page.getByRole('img', { name: 'mood: wonderful' }).waitFor()
 }
 
 async function filterByPerson(page: Page) {

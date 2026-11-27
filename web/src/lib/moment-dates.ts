@@ -2,7 +2,7 @@
 // the web app and Claude describe dates the same way.
 import { parsePartialDate } from '../../../src/services/dates.ts'
 
-export { displayDate, displaySpan } from '../../../src/render/dates.ts'
+export { displayDate } from '../../../src/render/dates.ts'
 
 const MONTH_ABBREVIATIONS = [
   'Jan',

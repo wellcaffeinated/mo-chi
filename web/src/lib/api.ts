@@ -3,22 +3,62 @@ import type {
   FindMomentsInput,
   MomentUpdateInput,
   MomentWriteResult,
+  NamedItem,
   NewMomentInput,
   Story,
+  UpdateResult,
   YearCount,
 } from '../../../src/contracts.ts'
-import type { MomentView, Page, TagKind, TagWithCount } from '../../../src/model.ts'
+import type {
+  MomentView,
+  Mood,
+  NamedKind,
+  Page,
+  Person,
+  Place,
+  Tag,
+  WithCount,
+} from '../../../src/model.ts'
 
-export type { FindMomentsInput, MomentView, Page, Story, TagKind, TagWithCount, YearCount }
+export type {
+  FindMomentsInput,
+  MomentView,
+  Mood,
+  NamedItem,
+  NamedKind,
+  Page,
+  Person,
+  Place,
+  Story,
+  Tag,
+  WithCount,
+  YearCount,
+}
 
-export interface TagChangesInput {
+/** The fields update_name takes, for whichever kind has them. */
+export interface NameChanges {
   newName?: string
   description?: string
   emoji?: string | null
   lat?: number | null
   lng?: number | null
+  valence?: number | null
   mergeInto?: string
 }
+
+/** What an autocomplete needs from any kind of name. */
+export interface NameOption {
+  name: string
+  emoji: string | null
+  momentCount: number
+}
+
+const COLLECTIONS = {
+  person: 'people',
+  place: 'places',
+  mood: 'moods',
+  tag: 'tags',
+} as const satisfies Record<NamedKind, string>
 
 export class ApiError extends Error {
   override name = 'ApiError'
@@ -30,7 +70,7 @@ export class ApiError extends Error {
   }
 }
 
-const REPEATABLE_QUERY_FIELDS = new Set(['people', 'places', 'themes'])
+const REPEATABLE_QUERY_FIELDS = new Set(['people', 'moods', 'tags'])
 
 export function momentQueryString(input: FindMomentsInput): string {
   const params = new URLSearchParams()
@@ -60,8 +100,6 @@ export function createApiClient(deps: { fetch: typeof fetch; baseUrl?: string })
     method,
     body: JSON.stringify(body),
   })
-  const tagPath = (kind: TagKind, slug: string) =>
-    `${encodeURIComponent(kind)}/${encodeURIComponent(slug)}`
 
   // Who is signed in never changes during a page load, so ask once.
   let viewer: Promise<{ email: string }> | null = null
@@ -82,12 +120,19 @@ export function createApiClient(deps: { fetch: typeof fetch; baseUrl?: string })
       request<MomentWriteResult>(`/api/moments/${encodeURIComponent(id)}`, send('PATCH', input)),
     deleteMoment: (id: string) =>
       request<void>(`/api/moments/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-    listTags: (kind?: TagKind) =>
-      request<TagWithCount[]>(`/api/tags${kind ? `?kind=${kind}` : ''}`),
-    updateTag: (kind: TagKind, slug: string, changes: TagChangesInput) =>
-      request<{ tag: TagWithCount }>(`/api/tags/${tagPath(kind, slug)}`, send('PATCH', changes)),
-    getStory: (kind: TagKind, slug: string) =>
-      request<Story>(`/api/stories/${tagPath(kind, slug)}`),
+    listPeople: () => request<WithCount<Person>[]>('/api/people'),
+    listPlaces: () => request<WithCount<Place>[]>('/api/places'),
+    listMoods: () => request<WithCount<Mood>[]>('/api/moods'),
+    listTags: () => request<WithCount<Tag>[]>('/api/tags'),
+    nameOptions: (kind: NamedKind) => request<NameOption[]>(`/api/${COLLECTIONS[kind]}`),
+    /** `key` is a slug, or a tag's text. */
+    updateName: (kind: NamedKind, key: string, changes: NameChanges) =>
+      request<UpdateResult<NamedItem['item']>>(
+        `/api/${COLLECTIONS[kind]}/${encodeURIComponent(key)}`,
+        send('PATCH', changes),
+      ),
+    getStory: (kind: NamedKind, key: string) =>
+      request<Story>(`/api/stories/${encodeURIComponent(kind)}/${encodeURIComponent(key)}`),
     uploadPhoto: (momentId: string, photo: { blob: Blob; filename: string; caption?: string }) => {
       const query = new URLSearchParams({ filename: photo.filename, caption: photo.caption ?? '' })
       return deps

@@ -1,32 +1,37 @@
 // Timeline filters live in the URL (plan section 8), so a filtered view can be bookmarked.
-import type { FindMomentsInput, TagKind } from './api.ts'
+// People, moods and tags combine (all must match); there is one place at a time.
+import type { FindMomentsInput, NamedKind } from './api.ts'
 
-export const FILTER_FIELDS = {
+const LIST_FIELDS = {
   person: 'people',
-  place: 'places',
-  theme: 'themes',
-} as const satisfies Record<TagKind, keyof FindMomentsInput>
+  mood: 'moods',
+  tag: 'tags',
+} as const satisfies Partial<Record<NamedKind, keyof FindMomentsInput>>
+
+const PLACE_FIELD = 'place'
 
 export interface ActiveFilter {
-  kind: TagKind
+  kind: NamedKind
   name: string
 }
 
 export function filtersFromUrl(url: URL): FindMomentsInput {
   const params = url.searchParams
-  const mood = Number(params.get('mood'))
   return {
-    people: valuesOrUndefined(params.getAll('people')),
-    places: valuesOrUndefined(params.getAll('places')),
-    themes: valuesOrUndefined(params.getAll('themes')),
-    mood: Number.isInteger(mood) && mood >= 1 && mood <= 5 ? mood : undefined,
+    people: valuesOrUndefined(params.getAll(LIST_FIELDS.person)),
+    place: params.get(PLACE_FIELD) || undefined,
+    moods: valuesOrUndefined(params.getAll(LIST_FIELDS.mood)),
+    tags: valuesOrUndefined(params.getAll(LIST_FIELDS.tag)),
   }
 }
 
 export function activeFilters(input: FindMomentsInput): ActiveFilter[] {
-  return (Object.entries(FILTER_FIELDS) as [TagKind, 'people' | 'places' | 'themes'][]).flatMap(
-    ([kind, field]) => (input[field] ?? []).map((name) => ({ kind, name })),
-  )
+  return [
+    ...(input.people ?? []).map((name) => ({ kind: 'person', name }) as const),
+    ...(input.place ? [{ kind: 'place', name: input.place } as const] : []),
+    ...(input.moods ?? []).map((name) => ({ kind: 'mood', name }) as const),
+    ...(input.tags ?? []).map((name) => ({ kind: 'tag', name }) as const),
+  ]
 }
 
 interface PathOptions {
@@ -39,29 +44,26 @@ function pathWithParams(params: URLSearchParams, path: string): string {
   return query ? `${path}?${query}` : path
 }
 
-/** The path with one filter added or removed. */
+/** The path with one filter added or removed; a new place replaces the old one. */
 export function toggleFilterPath(
   url: URL,
   filter: ActiveFilter,
   options: PathOptions = {},
 ): string {
   const params = new URLSearchParams(url.searchParams)
-  const field = FILTER_FIELDS[filter.kind]
+  if (filter.kind === 'place') {
+    const isCurrent = params.get(PLACE_FIELD) === filter.name
+    params.delete(PLACE_FIELD)
+    if (!isCurrent) params.set(PLACE_FIELD, filter.name)
+    return pathWithParams(params, options.path ?? '/')
+  }
+  const field = LIST_FIELDS[filter.kind]
   const current = params.getAll(field)
   params.delete(field)
   const next = current.includes(filter.name)
     ? current.filter((name) => name !== filter.name)
     : [...current, filter.name]
   for (const name of next) params.append(field, name)
-  return pathWithParams(params, options.path ?? '/')
-}
-
-/** The path with the mood filter set to `mood`, or removed when it is already the filter. */
-export function toggleMoodPath(url: URL, mood: number, options: PathOptions = {}): string {
-  const params = new URLSearchParams(url.searchParams)
-  const alreadySet = params.get('mood') === String(mood)
-  params.delete('mood')
-  if (!alreadySet) params.set('mood', String(mood))
   return pathWithParams(params, options.path ?? '/')
 }
 

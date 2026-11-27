@@ -13,12 +13,11 @@ export interface MomentFormState {
   /** Always a full YYYY-MM-DD; `precision` decides how much of it is kept. */
   date: string
   precision: DatePrecision
-  /** Full YYYY-MM-DD too, or null when there is no end date. */
-  endDate: string | null
-  mood: number | null
+  /** A place name, or '' for none. */
+  place: string
   people: string[]
-  places: string[]
-  themes: string[]
+  moods: string[]
+  tags: string[]
   highlight: boolean
   note: string
 }
@@ -34,11 +33,10 @@ export function blankForm(now: Date): MomentFormState {
     title: '',
     date: localToday(now),
     precision: 'day',
-    endDate: null,
-    mood: null,
+    place: '',
     people: [],
-    places: [],
-    themes: [],
+    moods: [],
+    tags: [],
     highlight: false,
     note: '',
   }
@@ -60,14 +58,17 @@ export function formFromMoment(moment: MomentView): MomentFormState {
     title: moment.title,
     date: toFullDate(moment.occurredOn),
     precision,
-    endDate: moment.endsOn ? toFullDate(moment.endsOn) : null,
-    mood: moment.mood,
-    people: moment.people.map((tag) => tag.name),
-    places: moment.places.map((tag) => tag.name),
-    themes: moment.themes.map((tag) => tag.name),
+    place: moment.place?.name ?? '',
+    people: names(moment.people),
+    moods: names(moment.moods),
+    tags: names(moment.tags),
     highlight: moment.highlight,
     note: moment.note,
   }
+}
+
+function names(items: { name: string }[]): string[] {
+  return items.map((item) => item.name)
 }
 
 function cleanNames(names: string[]): string[] {
@@ -80,45 +81,37 @@ function emptyToUndefined(text: string): string | undefined {
   return trimmed === '' ? undefined : trimmed
 }
 
-function dateFields(form: MomentFormState) {
-  return {
-    date: trimDate(form.date, form.precision),
-    endsOn: form.endDate ? trimDate(form.endDate, form.precision) : null,
-  }
-}
-
 export function formToNewInput(form: MomentFormState): NewMomentInput {
-  const { date, endsOn } = dateFields(form)
+  const place = emptyToUndefined(form.place)
   const people = cleanNames(form.people)
-  const places = cleanNames(form.places)
-  const themes = cleanNames(form.themes)
+  const moods = cleanNames(form.moods)
+  const tags = cleanNames(form.tags)
   return {
     title: form.title.trim(),
-    date,
-    ...(endsOn ? { endsOn } : {}),
+    date: trimDate(form.date, form.precision),
     ...(emptyToUndefined(form.note) ? { note: form.note } : {}),
-    ...(form.mood ? { mood: form.mood } : {}),
     ...(form.highlight ? { highlight: true } : {}),
+    ...(place ? { place } : {}),
     ...(people.length ? { people } : {}),
-    ...(places.length ? { places } : {}),
-    ...(themes.length ? { themes } : {}),
+    ...(moods.length ? { moods } : {}),
+    ...(tags.length ? { tags } : {}),
   }
 }
 
-/** Only the fields that differ from the stored moment, plus the tag lists (which replace). */
+/** Only the fields that differ from the stored moment, plus the name lists (which replace). */
 export function formToUpdateInput(form: MomentFormState, original: MomentView): MomentUpdateInput {
-  const { date, endsOn } = dateFields(form)
   const input: MomentUpdateInput = {
     people: cleanNames(form.people),
-    places: cleanNames(form.places),
-    themes: cleanNames(form.themes),
+    moods: cleanNames(form.moods),
+    tags: cleanNames(form.tags),
   }
   const title = form.title.trim()
+  const date = trimDate(form.date, form.precision)
+  const place = emptyToUndefined(form.place) ?? null
   if (title !== original.title) input.title = title
   if (date !== original.occurredOn) input.date = date
-  if (endsOn !== original.endsOn) input.endsOn = endsOn
+  if (place !== (original.place?.name ?? null)) input.place = place
   if (form.note !== original.note) input.note = form.note
-  if (form.mood !== original.mood) input.mood = form.mood
   if (form.highlight !== original.highlight) input.highlight = form.highlight
   return input
 }

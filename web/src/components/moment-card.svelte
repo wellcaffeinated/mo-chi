@@ -7,16 +7,15 @@
   let { moment }: { moment: MomentView } = $props()
 
   const firstPhoto = $derived(moment.photos[0])
-  const placeLine = $derived(moment.places.map((place) => place.name).join(' · '))
 </script>
 
 <a class="card" data-testid="moment-card" href="/moments/{moment.id}">
   <h3>{moment.title}{#if moment.highlight}<span class="star" aria-label="highlight"> ★</span>{/if}</h3>
-  {#if placeLine}<p class="place">{placeLine}</p>{/if}
+  {#if moment.place}<p class="place">{moment.place.name}</p>{/if}
   {#if moment.people.length}
     <div class="people">
       {#each moment.people.slice(0, 5) as person (person.id)}
-        <Avatar tag={person} size={26} />
+        <Avatar named={person} size={26} />
       {/each}
       <span class="names">{moment.people.map((person) => person.name).join(', ')}</span>
     </div>
@@ -24,10 +23,10 @@
   {#if firstPhoto}
     <img src={photoUrl(firstPhoto.id)} alt={firstPhoto.caption} loading="lazy" />
   {/if}
-  {#if moment.themes.length}
-    <div class="themes">
-      {#each moment.themes as theme (theme.id)}
-        <Chip>#{theme.name}</Chip>
+  {#if moment.tags.length}
+    <div class="tags">
+      {#each moment.tags as tag (tag.name)}
+        <Chip>{tag.emoji ?? '#'}{tag.name}</Chip>
       {/each}
     </div>
   {/if}
@@ -81,7 +80,7 @@
     border-radius: var(--radius-photo);
     background: var(--color-kinako);
   }
-  .themes {
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);

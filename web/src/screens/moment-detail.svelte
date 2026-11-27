@@ -6,9 +6,10 @@
   import MoodMochi from '../components/mood-mochi.svelte'
   import { type MomentView, photoUrl } from '../lib/api.ts'
   import { createMarkdownRenderer } from '../lib/markdown.ts'
-  import { authorName, durationDays, durationLabel } from '../lib/moment-facts.ts'
-  import { displaySpan, yearsAgo } from '../lib/moment-dates.ts'
-  import { moodLabel } from '../lib/moods.ts'
+  import { displayDate, yearsAgo } from '../lib/moment-dates.ts'
+  import { authorName } from '../lib/moment-facts.ts'
+  import { faceLabel, moodFace } from '../lib/moods.ts'
+  import { storyPath } from '../lib/name-lists.ts'
   import { navigate } from '../lib/router.svelte.ts'
   import type { ScreenProps } from '../lib/screens.ts'
 
@@ -27,8 +28,7 @@
     })
   })
 
-  const placeLine = $derived(moment?.places.map((place) => place.name).join(' · ') ?? '')
-  const days = $derived(moment ? durationDays(moment.occurredOn, moment.endsOn) : null)
+  const face = $derived(moment ? moodFace(moment.moods) : null)
   const noteHtml = $derived(moment ? renderNote(moment.note) : '')
 
   async function load(id: string) {
@@ -93,28 +93,28 @@
     {/if}
 
     <div class="body">
-      {#if placeLine}<p class="place">📍 {placeLine}</p>{/if}
+      {#if moment.place}
+        <a class="place" href={storyPath('place', moment.place.slug)}>📍 {moment.place.name}</a>
+      {/if}
       <h1>{moment.title}</h1>
-      {#if moment.themes.length}
+      {#if moment.tags.length}
         <div class="chips">
-          {#each moment.themes as theme (theme.id)}
-            <Chip href="/tags/theme/{theme.slug}">#{theme.name}</Chip>
+          {#each moment.tags as tag (tag.name)}
+            <Chip href={storyPath('tag', tag.name)}>{tag.emoji ?? '#'}{tag.name}</Chip>
           {/each}
         </div>
       {/if}
 
       <section class="card info">
-        <p class="date">{displaySpan(moment.occurredOn, moment.endsOn)}</p>
-        <p class="soft">
-          {yearsAgo(moment.occurredOn, new Date())}{#if days !== null}{' · '}{durationLabel(days)}{/if}
-        </p>
+        <p class="date">{displayDate(moment.occurredOn)}</p>
+        <p class="soft">{yearsAgo(moment.occurredOn, new Date())}</p>
       </section>
 
       {#if moment.people.length}
         <section class="people">
           {#each moment.people as person (person.id)}
-            <a data-testid="moment-person" href="/tags/person/{person.slug}">
-              <Avatar tag={person} size={44} />
+            <a data-testid="moment-person" href={storyPath('person', person.slug)}>
+              <Avatar named={person} size={44} />
               <span>{person.name}</span>
             </a>
           {/each}
@@ -126,8 +126,16 @@
       {/if}
 
       <section class="mood">
-        <MoodMochi mood={moment.mood} size={56} />
-        <span>{moodLabel(moment.mood)}</span>
+        <MoodMochi {face} size={56} />
+        {#if moment.moods.length}
+          <div class="chips">
+            {#each moment.moods as mood (mood.id)}
+              <Chip href={storyPath('mood', mood.slug)}>{mood.emoji ?? ''}{mood.emoji ? ' ' : ''}{mood.name}</Chip>
+            {/each}
+          </div>
+        {:else}
+          <span>{faceLabel(face)}</span>
+        {/if}
       </section>
 
       {#if viewerEmail && moment.author !== viewerEmail}
@@ -221,6 +229,9 @@
   }
   .hero + .body {
     padding-top: var(--space-4);
+  }
+  .place {
+    text-decoration: none;
   }
   .place,
   .soft {

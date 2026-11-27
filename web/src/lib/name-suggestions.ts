@@ -1,7 +1,7 @@
 const MAX_SUGGESTIONS = 6
 
-/** Known tag names containing what was typed, minus the ones already chosen. */
-export function matchingTagNames(options: {
+/** Known names containing what was typed, minus the ones already chosen. */
+export function matchingNames(options: {
   query: string
   known: string[]
   chosen: string[]

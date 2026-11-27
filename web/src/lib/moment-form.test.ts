@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BARE_MOMENT, mood, person, place, tag } from '../../../test/names.ts'
 import type { MomentView } from './api.ts'
 import {
   blankForm,
@@ -10,21 +11,17 @@ import {
   trimDate,
 } from './moment-form.ts'
 
-const tag = (name: string) => ({ name }) as MomentView['people'][number]
-
-const stored = {
+const stored: MomentView = {
+  ...BARE_MOMENT,
   id: 'm1',
   title: 'Ramen night',
   occurredOn: '2024-03',
-  endsOn: null,
   note: 'so good',
-  mood: 4,
-  highlight: false,
-  people: [tag('Maya')],
-  places: [],
-  themes: [tag('food')],
-  photos: [],
-} as unknown as MomentView
+  place: place('Kinton'),
+  people: [person('Maya')],
+  moods: [mood('happy', 4)],
+  tags: [tag('food')],
+}
 
 describe('dates', () => {
   it('uses local time for today', () => {
@@ -47,48 +44,47 @@ describe('formToNewInput', () => {
     expect(formToNewInput(form)).toEqual({ title: 'Picnic', date: '2025-06-01' })
   })
 
-  it('keeps precision, end date, mood, tags and highlight', () => {
+  it('keeps precision, place, people, moods, tags and highlight', () => {
     const form = {
       ...blankForm(new Date(2025, 5, 1)),
       title: 'Trip',
       precision: 'month' as const,
-      endDate: '2025-07-20',
-      mood: 5,
+      place: ' Halifax ',
       people: [' Sam ', 'Sam', ''],
-      themes: ['travel'],
+      moods: ['excited', 'tired'],
+      tags: ['travel'],
       highlight: true,
       note: 'hello',
     }
     expect(formToNewInput(form)).toEqual({
       title: 'Trip',
       date: '2025-06',
-      endsOn: '2025-07',
       note: 'hello',
-      mood: 5,
       highlight: true,
+      place: 'Halifax',
       people: ['Sam'],
-      themes: ['travel'],
+      moods: ['excited', 'tired'],
+      tags: ['travel'],
     })
   })
 })
 
 describe('formToUpdateInput', () => {
-  it('sends only tag lists when nothing changed', () => {
+  it('sends only the name lists when nothing changed', () => {
     expect(formToUpdateInput(formFromMoment(stored), stored)).toEqual({
       people: ['Maya'],
-      places: [],
-      themes: ['food'],
+      moods: ['happy'],
+      tags: ['food'],
     })
   })
 
-  it('sends changed fields, and null to clear', () => {
-    const form = { ...formFromMoment(stored), title: 'Ramen!', mood: null, endDate: '2024-03-05' }
+  it('sends changed fields, and null to clear the place', () => {
+    const form = { ...formFromMoment(stored), title: 'Ramen!', place: 'Ramen Isshin' }
     expect(formToUpdateInput(form, stored)).toMatchObject({
       title: 'Ramen!',
-      mood: null,
-      endsOn: '2024-03',
+      place: 'Ramen Isshin',
     })
-    const cleared = { ...formFromMoment({ ...stored, endsOn: '2024-04' }), endDate: null }
-    expect(formToUpdateInput(cleared, { ...stored, endsOn: '2024-04' }).endsOn).toBeNull()
+    const cleared = { ...formFromMoment(stored), place: '  ' }
+    expect(formToUpdateInput(cleared, stored).place).toBeNull()
   })
 })

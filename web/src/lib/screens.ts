@@ -20,5 +20,5 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
   { pattern: '/moments/:id', load: () => import('../screens/moment-detail.svelte') },
   { pattern: '/moments/:id/edit', load: () => import('../screens/moment-edit.svelte') },
   { pattern: '/people', load: () => import('../screens/people.svelte') },
-  { pattern: '/tags/:kind/:slug', load: () => import('../screens/tag-story.svelte') },
+  { pattern: '/stories/:kind/:key', load: () => import('../screens/story.svelte') },
 ]

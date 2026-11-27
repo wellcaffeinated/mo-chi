@@ -8,6 +8,7 @@
   import type { MomentView, YearCount } from '../lib/api.ts'
   import { activeFilters, filtersFromUrl, toggleFilterPath } from '../lib/filters.ts'
   import { dateColumn, yearOf } from '../lib/moment-dates.ts'
+  import { moodFace } from '../lib/moods.ts'
   import { currentUrl } from '../lib/router.svelte.ts'
   import type { ScreenProps } from '../lib/screens.ts'
 
@@ -117,7 +118,7 @@
               <span class="day">{column.day}</span>
               <span class="label">{column.label}</span>
             </div>
-            <div class="marker"><MoodMochi mood={moment.mood} /></div>
+            <div class="marker"><MoodMochi face={moodFace(moment.moods)} /></div>
             <MomentCard {moment} />
           </li>
         {/each}

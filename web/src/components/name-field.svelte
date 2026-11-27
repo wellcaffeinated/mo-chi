@@ -1,14 +1,18 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { ApiClient, TagKind } from '../lib/api.ts'
-  import { matchingTagNames } from '../lib/tag-suggestions.ts'
+  import type { ApiClient, NamedKind } from '../lib/api.ts'
+  import { matchingNames } from '../lib/name-suggestions.ts'
 
+  // Names of one kind with autocomplete; a name that does not exist yet is marked "new".
+  // With `single`, a new choice replaces the old one (a moment has one place).
   let {
     label,
     kind,
     api,
     values = $bindable(),
-  }: { label: string; kind: TagKind; api: ApiClient; values: string[] } = $props()
+    single = false,
+  }: { label: string; kind: NamedKind; api: ApiClient; values: string[]; single?: boolean } =
+    $props()
 
   let known = $state<string[]>([])
   let query = $state('')
@@ -16,13 +20,13 @@
 
   $effect(() => {
     untrack(() => {
-      api.listTags(kind).then((tags) => {
-        known = tags.map((tag) => tag.name)
+      api.nameOptions(kind).then((options) => {
+        known = options.map((option) => option.name)
       })
     })
   })
 
-  const suggestions = $derived(matchingTagNames({ query, known, chosen: values }))
+  const suggestions = $derived(matchingNames({ query, known, chosen: values }))
   const typedIsNew = $derived(
     query.trim() !== '' && !known.some((name) => name.toLowerCase() === query.trim().toLowerCase()),
   )
@@ -33,7 +37,7 @@
     query = ''
     if (!trimmed) return
     if (values.some((value) => value.toLowerCase() === trimmed.toLowerCase())) return
-    values = [...values, trimmed]
+    values = single ? [trimmed] : [...values, trimmed]
   }
 
   function commitTyped() {
@@ -56,7 +60,7 @@
 </script>
 
 <div class="field">
-  <label for={`tags-${kind}`}>{label}</label>
+  <label for={`names-${kind}`}>{label}</label>
   <div class="box">
     {#each values as name (name)}
       <span class="chip">
@@ -66,7 +70,7 @@
       </span>
     {/each}
     <input
-      id={`tags-${kind}`}
+      id={`names-${kind}`}
       type="text"
       autocomplete="off"
       enterkeyhint="done"

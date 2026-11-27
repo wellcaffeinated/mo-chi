@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import MoodMochi from '../components/mood-mochi.svelte'
-  import TagField from '../components/tag-field.svelte'
+  import MoodPicker from '../components/mood-picker.svelte'
+  import NameField from '../components/name-field.svelte'
   import TopBar from '../components/top-bar.svelte'
   import { type MomentView, photoUrl } from '../lib/api.ts'
   import {
@@ -20,7 +20,6 @@
 
   let { api, params }: ScreenProps = $props()
 
-  const MOODS = [1, 2, 3, 4, 5] as const
   const DATE_INPUT_TYPES = { year: 'number', month: 'month', day: 'date' } as const
 
   // The id from the URL (edit), or the id of the moment this screen has just created.
@@ -52,14 +51,9 @@
   })
 
   const dateValue = $derived(trimDate(form.date, form.precision))
-  const endDateValue = $derived(form.endDate ? trimDate(form.endDate, form.precision) : '')
 
   function onDateInput(value: string): string | null {
     return value ? toFullDate(value) : null
-  }
-
-  function pickMood(mood: number) {
-    form.mood = form.mood === mood ? null : mood
   }
 
   function addPhotos(event: Event & { currentTarget: HTMLInputElement }) {
@@ -166,44 +160,19 @@
             form.date = onDateInput(event.currentTarget.value) ?? form.date
           }}
         />
-        {#if form.endDate === null}
-          <button type="button" class="link" onclick={() => (form.endDate = form.date)}>
-            add an end date
-          </button>
-        {:else}
-          <div class="end-date">
-            <input
-              type={DATE_INPUT_TYPES[form.precision]}
-              aria-label="End date"
-              value={endDateValue}
-              oninput={(event) => {
-                form.endDate = onDateInput(event.currentTarget.value) ?? form.endDate
-              }}
-            />
-            <button type="button" class="link" onclick={() => (form.endDate = null)}>remove end date</button>
-          </div>
-        {/if}
       </fieldset>
 
-      <fieldset class="field">
-        <legend>Mood</legend>
-        <div class="moods">
-          {#each MOODS as mood (mood)}
-            <button
-              type="button"
-              class="mood"
-              aria-pressed={form.mood === mood}
-              onclick={() => pickMood(mood)}
-            >
-              <MoodMochi {mood} size={44} />
-            </button>
-          {/each}
-        </div>
-      </fieldset>
+      <MoodPicker {api} bind:values={form.moods} />
 
-      <TagField label="People" kind="person" {api} bind:values={form.people} />
-      <TagField label="Places" kind="place" {api} bind:values={form.places} />
-      <TagField label="Themes" kind="theme" {api} bind:values={form.themes} />
+      <NameField
+        label="Place"
+        kind="place"
+        single
+        {api}
+        bind:values={() => (form.place ? [form.place] : []), (next) => (form.place = next.at(-1) ?? '')}
+      />
+      <NameField label="People" kind="person" {api} bind:values={form.people} />
+      <NameField label="Tags" kind="tag" {api} bind:values={form.tags} />
 
       <label class="toggle">
         <input type="checkbox" bind:checked={form.highlight} />
@@ -306,34 +275,6 @@
   .precision button[aria-pressed='true'] {
     background: var(--color-sakura);
     border-color: var(--color-sakura-deep);
-  }
-  .end-date {
-    display: grid;
-    gap: var(--space-1);
-  }
-  .link {
-    justify-self: start;
-    padding: var(--space-1) 0;
-    border: none;
-    background: none;
-    color: var(--color-sakura-deep);
-    text-decoration: underline;
-    cursor: pointer;
-  }
-  .moods {
-    display: flex;
-    justify-content: space-between;
-  }
-  .mood {
-    padding: var(--space-1);
-    border: 2px solid transparent;
-    border-radius: var(--radius-photo);
-    background: none;
-    cursor: pointer;
-  }
-  .mood[aria-pressed='true'] {
-    border-color: var(--color-sakura-deep);
-    background: var(--color-sakura);
   }
   .toggle {
     display: flex;
