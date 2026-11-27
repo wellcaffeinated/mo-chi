@@ -4,9 +4,9 @@ import { namedKindSchema, parseWith, pathParam } from './parse.ts'
 
 export function createStoryRoutes(stories: StoryService): Route[] {
   return [
-    route('GET', '/api/stories/:kind/:slug', async (_request, context) => {
+    route('GET', '/api/stories/:kind/:name', async (_request, context) => {
       const kind = parseWith(namedKindSchema, context.params.kind)
-      return json(await stories.story(pathParam(context, 'slug'), kind))
+      return json(await stories.story(pathParam(context, 'name'), kind))
     }),
   ]
 }

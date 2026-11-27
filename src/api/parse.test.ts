@@ -12,18 +12,17 @@ describe('parseMomentQuery', () => {
     expect(query('')).toEqual({})
   })
 
-  it('collects repeatable tag params into arrays', () => {
-    expect(query('people=Maya&people=Sam&places=Home')).toEqual({
+  it('collects repeatable params into arrays, and keeps one place', () => {
+    expect(query('people=Maya&people=Sam&moods=happy&tags=x&tags=y&place=Home')).toEqual({
       people: ['Maya', 'Sam'],
-      places: ['Home'],
+      moods: ['happy'],
+      tags: ['x', 'y'],
+      place: 'Home',
     })
   })
 
   it('converts numbers, booleans and order', () => {
-    expect(
-      query('mood=4&highlight=true&order=oldest&limit=5&offset=10&from=2020&to=2021-05'),
-    ).toEqual({
-      mood: 4,
+    expect(query('highlight=true&order=oldest&limit=5&offset=10&from=2020&to=2021-05')).toEqual({
       highlight: true,
       order: 'oldest',
       limit: 5,
