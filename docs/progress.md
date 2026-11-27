@@ -12,7 +12,7 @@ commit 01a80f4). The code still runs the old schema (one `tags` table with a `ki
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | R.1 Rewrite `migrations/0001_init.sql` to plan section 5 (no data to migrate yet) | done | (branch `refactor/schema`) | `pnpm db:migrate` on a fresh local D1 applied 0001_init.sql, 9 tables; store and tests still on the old schema until R.2 |
-| R.2 Store + services: people, places, moods, tags; one optional place; no end date; mood face from average valence | doing (coordinator) | | done: `src/model.ts`, `src/store/rows.ts`, `src/store/linked.ts` (generic store for people and moods: slug-keyed table plus link table; typechecks). also `store/people.ts`, `store/moods.ts`, `store/places.ts`, `store/tags.ts` (keyed by name). `store/index.ts` wired. `store/moments.ts` (place_id; filters personIds, placeId, moodIds, tags). All of `src/store/` typechecks. `services/mood-face.ts` + test (logic checked in node; vitest cannot load the worker on this branch until services compile). `coOccurring` re-added on the linked store (people with people). `services/names.ts` (`ensureNames`: shared create-on-first-use for people, places, moods). Next: update `src/contracts.ts` (people/place/moods/tags inputs, `created` per kind), then services (`services/tags.ts` splits into people, places, moods, tags services; `services/moments.ts` creates new names and reports them; `stories.ts`), then fix every compile error (`pnpm typecheck`), then tests, `store/moments.ts` (place_id, no ends_on/mood), then services, then tests |
+| R.2 Store + services: people, places, moods, tags; one optional place; no end date; mood face from average valence | done | b8d82c1 | 43 tests pass (`vitest run` on services moments, people, places, moods, tags, stories, mood-face, ids). Services: `people.ts`, `places.ts`, `moods.ts` over the shared `createNamedService` in `names.ts`; `tags.ts` keyed by text; `moments.ts` takes `place`, `people`, `moods`, `tags` plus `add`/`remove` lists and returns `created` per kind; `stories.ts` for any kind (often-with and places counted from the loaded moments; the store's `coOccurring` is gone). `contracts.ts` rewritten. `NAMED_KINDS` in `model.ts` so the worker loads; `api/parse.ts` query updated. Still failing, by task: R.4 (`mcp/`, `render/`), R.5 (`api/`, `web/`), R.6 (`export`, `import`, `archive-reader`), R.7 (`scripts/seed-demo.ts`) |
 | R.3 Update the stale plan sections to match: 7 (MCP args `place`, `people`, `moods`, `tags`), 8 (screens), 9 (export: `people.yaml`, `places.yaml`, `moods.yaml`, `tags.yaml` with emoji), 13 | todo | | |
 | R.4 MCP tools and render (Sonnet) | todo | | |
 | R.5 API and web screens: "themes" become "tags" everywhere, mood picker with multiple moods (Sonnet) | todo | | |
@@ -33,6 +33,10 @@ Decisions from that conversation, for whoever picks this up:
 - Separate link tables stay for people, moods and tags (Jasper asked why; the reasons are
   in the section 5 notes).
 - The app is always "mo-chi" with the dash; "mochi" is only the food pun (AGENTS.md).
+
+Not yet done anywhere: the starter moods (plan section 5: happy +4, excited +4, content +2,
+calm +1, tired -1, anxious -2, sad -3). Default: insert them in `0001_init.sql` with fixed
+ids, since the migration is still being rewritten before G1.
 
 ## Open questions for Jasper
 
