@@ -1,6 +1,6 @@
+import type { Story } from '../contracts.ts'
 import type { MomentView, Tag, TagKind } from '../model.ts'
 import type { Store } from '../store/index.ts'
-import type { CoTagCount } from '../store/tags.ts'
 import type { MomentService } from './moments.ts'
 import type { TagService } from './tags.ts'
 
@@ -8,18 +8,6 @@ const OFTEN_WITH_LIMIT = 5
 const PLACES_LIMIT = 5
 // A story lists every moment; this only guards against a runaway page loop.
 const STORY_PAGE_SIZE = 100
-
-export interface Story {
-  tag: Tag
-  count: number
-  first: MomentView | null
-  latest: MomentView | null
-  /** People who share the most moments with this tag. No mood statistics (decision 7). */
-  oftenWith: CoTagCount[]
-  places: CoTagCount[]
-  /** Oldest first. */
-  moments: MomentView[]
-}
 
 export function createStoryService(deps: {
   store: Store

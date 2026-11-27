@@ -1,8 +1,8 @@
 // Test helper: services over the test file's own local D1, with deterministic deps.
 import { env } from 'cloudflare:workers'
+import type { Author } from '../src/contracts.ts'
 import { createSeededDeps } from '../src/deps.ts'
 import { createServices } from '../src/services/index.ts'
-import type { Author } from '../src/services/moments.ts'
 import { createStore } from '../src/store/index.ts'
 
 export const TEST_AUTHOR: Author = { email: 'sarah@example.com', source: 'mcp' }

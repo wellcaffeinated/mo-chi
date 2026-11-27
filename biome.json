@@ -42,7 +42,7 @@
   },
   "overrides": [
     {
-      "includes": ["vitest.config.ts", "src/worker.ts"],
+      "includes": ["vitest.config.ts", "src/worker.ts", "web/vite.config.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -73,6 +73,6 @@
     }
   ],
   "files": {
-    "includes": ["**", "!**/*.md"]
+    "includes": ["**", "!**/*.md", "!**/*.svelte", "!web/dist"]
   }
 }

@@ -1,3 +1,4 @@
+import type { CoTagCount } from '../contracts.ts'
 import type { Tag, TagKind, TagWithCount } from '../model.ts'
 import { type TagRow, tagFromRow } from './rows.ts'
 
@@ -19,11 +20,6 @@ export type TagChanges = Partial<
 
 export interface MomentTagRow extends TagRow {
   moment_id: string
-}
-
-export interface CoTagCount {
-  tag: Tag
-  count: number
 }
 
 const TAG_CHANGE_COLUMNS = {

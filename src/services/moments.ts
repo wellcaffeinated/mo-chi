@@ -1,20 +1,22 @@
+import type {
+  Author,
+  FindMomentsInput,
+  MomentTagInputs,
+  MomentUpdateInput,
+  MomentWriteResult,
+  NewMomentInput,
+  TagField,
+  TagRef,
+} from '../contracts.ts'
 import type { RuntimeDeps } from '../deps.ts'
 import { InputError, NotFoundError } from '../errors.ts'
-import type {
-  Moment,
-  MomentSource,
-  MomentView,
-  Mood,
-  Page,
-  PartialDate,
-  TagKind,
-} from '../model.ts'
+import type { Moment, MomentView, Mood, Page, PartialDate, TagKind } from '../model.ts'
 import { definedOnly } from '../objects.ts'
 import type { Store } from '../store/index.ts'
-import type { MomentChanges, MomentFilter, SortOrder } from '../store/moments.ts'
+import type { MomentChanges, MomentFilter } from '../store/moments.ts'
 import { assertPartialDate, isOrderedSpan } from './dates.ts'
 import { slugify } from './slug.ts'
-import type { TagInput, TagRef, TagService } from './tags.ts'
+import type { TagService } from './tags.ts'
 
 const MAX_TITLE_LENGTH = 200
 const MAX_NOTE_LENGTH = 20_000
@@ -25,56 +27,6 @@ const TAG_FIELDS = { people: 'person', places: 'place', themes: 'theme' } as con
   string,
   TagKind
 >
-type TagField = keyof typeof TAG_FIELDS
-
-export type MomentTagInputs = Partial<Record<TagField, TagInput[]>>
-
-export interface NewMomentInput extends MomentTagInputs {
-  title: string
-  date: PartialDate
-  endsOn?: PartialDate | null
-  note?: string
-  mood?: number | null
-  highlight?: boolean
-}
-
-export interface MomentUpdateInput extends MomentTagInputs {
-  title?: string
-  date?: PartialDate
-  /** null clears it. */
-  endsOn?: PartialDate | null
-  note?: string
-  /** null clears it. */
-  mood?: number | null
-  highlight?: boolean
-  addTags?: TagRef[]
-  removeTags?: TagRef[]
-}
-
-export interface Author {
-  email: string
-  source: MomentSource
-}
-
-export interface MomentWriteResult {
-  moment: MomentView
-  /** Tags this write created, so a misspelled name is visible. */
-  createdTags: TagRef[]
-}
-
-export interface FindMomentsInput {
-  text?: string
-  people?: string[]
-  places?: string[]
-  themes?: string[]
-  from?: PartialDate
-  to?: PartialDate
-  mood?: number
-  highlight?: boolean
-  order?: SortOrder
-  limit?: number
-  offset?: number
-}
 
 export function createMomentService(deps: {
   store: Store

@@ -1,9 +1,9 @@
 // Request parsing at the API boundary: zod failures become InputErrors with readable messages.
 import { z } from 'zod'
+import type { FindMomentsInput } from '../contracts.ts'
 import { InputError } from '../errors.ts'
 import type { RouteContext } from '../http.ts'
 import { TAG_KINDS } from '../model.ts'
-import type { FindMomentsInput } from '../services/moments.ts'
 
 export function zodMessage(error: z.ZodError): string {
   return error.issues

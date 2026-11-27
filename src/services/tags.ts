@@ -1,3 +1,4 @@
+import type { TagInput, TagRef, TagUpdateInput } from '../contracts.ts'
 import type { RuntimeDeps } from '../deps.ts'
 import { InputError, NotFoundError } from '../errors.ts'
 import { TAG_KINDS, type Tag, type TagKind, type TagWithCount } from '../model.ts'
@@ -8,24 +9,6 @@ import { slugify } from './slug.ts'
 
 const MAX_TAG_NAME_LENGTH = 80
 const MAX_TAG_DESCRIPTION_LENGTH = 500
-
-/** A tag named by a caller: just a name, or a place with coordinates. */
-export type TagInput = string | { name: string; lat?: number; lng?: number }
-
-export interface TagRef {
-  kind: TagKind
-  name: string
-}
-
-export interface TagUpdateInput extends TagRef {
-  newName?: string
-  description?: string
-  emoji?: string | null
-  lat?: number | null
-  lng?: number | null
-  /** Name of a tag of the same kind to move every moment to; this tag is then deleted. */
-  mergeInto?: string
-}
 
 export interface TagUpdateResult {
   tag: Tag

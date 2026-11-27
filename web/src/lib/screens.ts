@@ -1,0 +1,23 @@
+// The route table: one entry per screen in plan section 8. Order matters: first match wins.
+import type { Component } from 'svelte'
+import type { ApiClient } from './api.ts'
+import type { PathParams } from './match-path.ts'
+
+export interface ScreenProps {
+  api: ApiClient
+  params: PathParams
+}
+
+export interface ScreenRoute {
+  pattern: string
+  load: () => Promise<{ default: Component<ScreenProps> }>
+}
+
+export const SCREEN_ROUTES: ScreenRoute[] = [
+  { pattern: '/', load: () => import('../screens/timeline.svelte') },
+  { pattern: '/moments/new', load: () => import('../screens/moment-edit.svelte') },
+  { pattern: '/moments/:id', load: () => import('../screens/moment-detail.svelte') },
+  { pattern: '/moments/:id/edit', load: () => import('../screens/moment-edit.svelte') },
+  { pattern: '/people', load: () => import('../screens/people.svelte') },
+  { pattern: '/tags/:kind/:slug', load: () => import('../screens/tag-story.svelte') },
+]

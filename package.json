@@ -10,11 +10,13 @@
   "scripts": {
     "dev": "wrangler dev",
     "db:migrate": "wrangler d1 migrations apply mo-chi --local",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit && svelte-check --tsgo --workspace web --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:web": "vite build --config web/vite.config.ts"
   },
   "dependencies": {
     "jose": "^6.2.18",
@@ -24,8 +26,13 @@
     "@biomejs/biome": "^2.6.9",
     "@cloudflare/vitest-plugin": "1.9.0",
     "@cloudflare/workers-types": "^5.20261120.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@types/node": "^24.19.4",
-    "typescript": "^7.0.2",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "svelte": "5.59.1",
+    "svelte-check": "4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "8.3.8",
     "vitest": "~5.1.2",
     "wrangler": "^4.166.0"
   }

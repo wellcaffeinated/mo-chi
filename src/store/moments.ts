@@ -1,3 +1,4 @@
+import type { SortOrder } from '../contracts.ts'
 import type { Moment, MomentSource, Mood, PartialDate } from '../model.ts'
 import { likePattern, type MomentRow, momentFromRow } from './rows.ts'
 
@@ -16,8 +17,6 @@ export interface PageRequest {
   limit: number
   offset: number
 }
-
-export type SortOrder = 'newest' | 'oldest'
 
 export interface NewMomentRow {
   id: string

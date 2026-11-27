@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import type { MomentUpdateInput, NewMomentInput } from '../contracts.ts'
 import { json, type Route, route } from '../http.ts'
-import type { MomentService, MomentUpdateInput, NewMomentInput } from '../services/moments.ts'
+import type { MomentService } from '../services/moments.ts'
 import { parseMomentQuery, parseWith, pathParam, readJsonBody, tagKindSchema } from './parse.ts'
 
 const tagInputSchema = z.union([
