@@ -101,6 +101,40 @@ export function createAttachmentStore(db: D1Database) {
         .run()
     },
 
+    /** Inserts a ready attachment exactly as exported, keeping its id, position and time. */
+    insertImportedStatement(attachment: Attachment): D1PreparedStatement {
+      return db
+        .prepare(
+          `INSERT INTO attachments
+             (id, moment_id, kind, content_type, size_bytes, filename, caption,
+              position, r2_key, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?)`,
+        )
+        .bind(
+          attachment.id,
+          attachment.momentId,
+          attachment.kind,
+          attachment.contentType,
+          attachment.sizeBytes,
+          attachment.filename,
+          attachment.caption,
+          attachment.position,
+          attachment.r2Key,
+          attachment.createdAt,
+        )
+    },
+
+    /** Every ready attachment, grouped by moment in display order. */
+    async listAllReady(): Promise<Attachment[]> {
+      const { results } = await db
+        .prepare(
+          `SELECT * FROM attachments WHERE status = 'ready'
+           ORDER BY moment_id, position, created_at, id`,
+        )
+        .all<AttachmentRow>()
+      return results.map(attachmentFromRow)
+    },
+
     async listReady(momentId: string): Promise<Attachment[]> {
       const { results } = await db
         .prepare(

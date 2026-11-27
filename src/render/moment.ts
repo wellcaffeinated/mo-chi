@@ -3,10 +3,17 @@
 import type { MomentView, Mood, Tag } from '../model.ts'
 import { yamlFlowList, yamlString } from './yaml.ts'
 
+/** A photo as written in the front matter; import rebuilds the attachment row from it. */
 export interface MomentPhoto {
   /** Path as written in the export, e.g. '../photos/a_x81kq2mz.jpg'. */
   file: string
   caption: string
+  /** The original file name, kept so the attachment row comes back unchanged. */
+  filename: string
+  contentType: string
+  /** Order within the moment. */
+  position: number
+  createdAt: string
 }
 
 export interface RenderFullOptions {
@@ -41,6 +48,10 @@ function photoLines(photos: MomentPhoto[]): string[] {
     ...photos.flatMap((photo) => [
       `  - file: ${yamlString(photo.file)}`,
       `    caption: ${yamlString(photo.caption)}`,
+      `    filename: ${yamlString(photo.filename)}`,
+      `    content_type: ${yamlString(photo.contentType)}`,
+      `    position: ${photo.position}`,
+      `    created: ${photo.createdAt}`,
     ]),
   ]
 }

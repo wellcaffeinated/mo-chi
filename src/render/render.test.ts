@@ -74,7 +74,16 @@ describe('renderMomentFull', () => {
   it('writes the export format', () => {
     expect(
       renderMomentFull(MAYA_MOMENT, {
-        photos: [{ file: '../photos/a_x81kq2mz.jpg', caption: 'First time on the purple route' }],
+        photos: [
+          {
+            file: '../photos/a_x81kq2mz.jpg',
+            caption: 'First time on the purple route',
+            filename: 'purple.jpg',
+            contentType: 'image/jpeg',
+            position: 0,
+            createdAt: '2026-11-28T02:14:09Z',
+          },
+        ],
       }),
     ).toBe(`---
 id: m_7f3k2a9q
@@ -88,6 +97,10 @@ themes: [climbing]
 photos:
   - file: ../photos/a_x81kq2mz.jpg
     caption: First time on the purple route
+    filename: purple.jpg
+    content_type: image/jpeg
+    position: 0
+    created: 2026-11-28T02:14:09Z
 author: jasper@example.com
 source: mcp
 created: 2026-11-28T02:14:09Z
