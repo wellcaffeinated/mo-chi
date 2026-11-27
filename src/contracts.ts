@@ -108,8 +108,8 @@ export interface UpdateResult<T> {
   mergedFrom?: string
 }
 
-/** What a story is about. */
-export type StorySubject =
+/** A person, place, mood or tag, with its kind. */
+export type NamedItem =
   | { kind: 'person'; item: Person }
   | { kind: 'place'; item: Place }
   | { kind: 'mood'; item: Mood }
@@ -121,7 +121,7 @@ export interface Counted<T> {
 }
 
 export interface Story {
-  subject: StorySubject
+  subject: NamedItem
   count: number
   first: MomentView | null
   latest: MomentView | null

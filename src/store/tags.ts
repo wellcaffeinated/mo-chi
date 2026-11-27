@@ -44,6 +44,11 @@ export function createTagStore(db: D1Database) {
       })
     },
 
+    async count(): Promise<number> {
+      const row = await db.prepare('SELECT COUNT(*) AS total FROM tags').first<{ total: number }>()
+      return row?.total ?? 0
+    },
+
     async listAll(): Promise<Tag[]> {
       const { results } = await db.prepare('SELECT * FROM tags ORDER BY name').all<TagRow>()
       return results.map(tagFromRow)

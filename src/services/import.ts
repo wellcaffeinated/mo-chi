@@ -7,6 +7,9 @@ import { readZip } from './zip.ts'
 
 export interface ImportSummary {
   moments: number
+  people: number
+  places: number
+  moods: number
   tags: number
   photos: number
 }
@@ -25,6 +28,9 @@ export function createImportService(deps: {
     await writeAll(contents)
     return {
       moments: contents.moments.length,
+      people: contents.people.length,
+      places: contents.places.length,
+      moods: contents.moods.length,
       tags: contents.tags.length,
       photos: contents.moments.reduce((total, entry) => total + entry.photos.length, 0),
     }
@@ -52,25 +58,42 @@ export function createImportService(deps: {
 
 export type ImportService = ReturnType<typeof createImportService>
 
+/** Moods may be there: a new database starts with the starter moods, which import replaces. */
 async function assertDatabaseIsEmpty(store: Store) {
-  const [momentCount, tagCount] = await Promise.all([store.moments.count(), store.tags.count()])
-  if (momentCount === 0 && tagCount === 0) return
+  const [moments, people, places, tags] = await Promise.all([
+    store.moments.count(),
+    store.people.count(),
+    store.places.count(),
+    store.tags.count(),
+  ])
+  if (moments + people + places + tags === 0) return
   throw new InputError(
-    `Import only works on an empty mo-chi, and this one already has ${momentCount} moments and ${tagCount} tags. Nothing was imported.`,
+    `Import only works on an empty mo-chi, and this one already has ${moments} moments, ${people} people, ${places} places and ${tags} tags. Nothing was imported.`,
   )
 }
 
 function rowStatements(store: Store, contents: ArchiveContents): D1PreparedStatement[] {
-  const links = contents.moments.flatMap((entry) =>
-    entry.tagIds.map((tagId) => ({ momentId: entry.moment.id, tagId })),
+  const { moments } = contents
+  const personLinks = moments.flatMap(({ moment, personIds }) =>
+    personIds.map((id) => ({ momentId: moment.id, id })),
   )
-  const attachments = contents.moments.flatMap((entry) =>
-    entry.photos.map((photo) => photo.attachment),
+  const moodLinks = moments.flatMap(({ moment, moodIds }) =>
+    moodIds.map((id) => ({ momentId: moment.id, id })),
   )
+  const tagLinks = moments.flatMap(({ moment, tags }) =>
+    tags.map((tag) => ({ momentId: moment.id, tag })),
+  )
+  const attachments = moments.flatMap((entry) => entry.photos.map((photo) => photo.attachment))
   return [
+    store.moods.deleteAllStatement(),
+    ...store.people.insertImportedStatements(contents.people),
+    ...store.places.insertImportedStatements(contents.places),
+    ...store.moods.insertImportedStatements(contents.moods),
     ...store.tags.insertImportedStatements(contents.tags),
-    ...store.moments.insertImportedStatements(contents.moments.map((entry) => entry.moment)),
-    ...store.tags.insertImportedLinkStatements(links),
+    ...store.moments.insertImportedStatements(moments.map((entry) => entry.moment)),
+    ...store.people.insertImportedLinkStatements(personLinks),
+    ...store.moods.insertImportedLinkStatements(moodLinks),
+    ...store.tags.insertImportedLinkStatements(tagLinks),
     ...store.attachments.insertImportedStatements(attachments),
   ]
 }

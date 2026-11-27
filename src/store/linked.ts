@@ -67,6 +67,18 @@ export function createLinkedStore<Row extends { id: string; slug: string }, Item
       })
     },
 
+    async count(): Promise<number> {
+      const row = await db
+        .prepare(`SELECT COUNT(*) AS total FROM ${table}`)
+        .first<{ total: number }>()
+      return row?.total ?? 0
+    },
+
+    /** Removes every row; links go with them (ON DELETE CASCADE). */
+    deleteAllStatement(): D1PreparedStatement {
+      return db.prepare(`DELETE FROM ${table}`)
+    },
+
     async listAll(): Promise<Item[]> {
       const { results } = await db.prepare(`SELECT * FROM ${table} ORDER BY slug, id`).all<Row>()
       return results.map(fromRow)

@@ -32,7 +32,7 @@ describe('export and import api', () => {
     })
     expect(response.status).toBe(400)
     expect(((await response.json()) as { error: string }).error).toMatch(
-      /only works on an empty mo-chi, and this one already has 1 moments and 1 tags/,
+      /only works on an empty mo-chi, and this one already has 1 moments, 1 people, 0 places and 0 tags/,
     )
   })
 
@@ -44,7 +44,14 @@ describe('export and import api', () => {
       body: archive,
     })
     expect(response.status).toBe(201)
-    expect(await response.json()).toEqual({ moments: 1, tags: 1, photos: 0 })
+    expect(await response.json()).toEqual({
+      moments: 1,
+      people: 1,
+      places: 0,
+      moods: 0,
+      tags: 0,
+      photos: 0,
+    })
     const moments = await exports.default.fetch(`${ORIGIN}/api/moments`)
     expect(((await moments.json()) as { total: number }).total).toBe(1)
   })

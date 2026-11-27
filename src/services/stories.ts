@@ -1,4 +1,4 @@
-import type { Counted, FindMomentsInput, Story, StorySubject } from '../contracts.ts'
+import type { Counted, FindMomentsInput, NamedItem, Story } from '../contracts.ts'
 import { InputError, NotFoundError } from '../errors.ts'
 import { type MomentView, NAMED_KINDS, type NamedKind } from '../model.ts'
 import type { MomentService } from './moments.ts'
@@ -21,21 +21,23 @@ export function createStoryService(deps: {
 }) {
   const { moments } = deps
 
-  const FindSubject: Record<NamedKind, (name: string) => Promise<StorySubject>> = {
+  const FindSubject: Record<NamedKind, (name: string) => Promise<NamedItem>> = {
     person: async (name) => ({ kind: 'person', item: await deps.people.findByName(name) }),
     place: async (name) => ({ kind: 'place', item: await deps.places.findByName(name) }),
     mood: async (name) => ({ kind: 'mood', item: await deps.moods.findByName(name) }),
     tag: async (name) => ({ kind: 'tag', item: await deps.tags.findByName(name) }),
   }
 
-  async function findSubject(name: string, kind?: NamedKind): Promise<StorySubject> {
+  async function findSubject(name: string, kind?: NamedKind): Promise<NamedItem> {
     if (kind) return FindSubject[kind](name)
     const found = (
       await Promise.all(NAMED_KINDS.map((candidate) => findOrNull(FindSubject[candidate], name)))
     ).filter((subject) => subject !== null)
     const [only, ...others] = found
     if (!only) {
-      throw new NotFoundError(`Nothing is named "${name}". Call list_names to see the names in use.`)
+      throw new NotFoundError(
+        `Nothing is named "${name}". Call list_names to see the names in use.`,
+      )
     }
     if (others.length > 0) {
       const kinds = found.map((subject) => subject.kind).join(', ')
@@ -44,7 +46,7 @@ export function createStoryService(deps: {
     return only
   }
 
-  async function allMomentsOf(subject: StorySubject): Promise<MomentView[]> {
+  async function allMomentsOf(subject: NamedItem): Promise<MomentView[]> {
     const collected: MomentView[] = []
     let total = Number.POSITIVE_INFINITY
     while (collected.length < total) {
@@ -85,7 +87,7 @@ export function createStoryService(deps: {
 
 export type StoryService = ReturnType<typeof createStoryService>
 
-function filterFor(subject: StorySubject): FindMomentsInput {
+function filterFor(subject: NamedItem): FindMomentsInput {
   const Filters: Record<NamedKind, FindMomentsInput> = {
     person: { people: [subject.item.name] },
     place: { place: subject.item.name },

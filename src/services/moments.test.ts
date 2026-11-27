@@ -185,6 +185,6 @@ describe('find', () => {
   })
 
   it('reports an unknown tag name', async () => {
-    await expect(services.moments.find({ people: ['Nobody'] })).rejects.toThrow(/list_tags/)
+    await expect(services.moments.find({ people: ['Nobody'] })).rejects.toThrow(/list_names/)
   })
 })

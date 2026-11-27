@@ -63,6 +63,13 @@ export function createPlaceStore(db: D1Database) {
       })
     },
 
+    async count(): Promise<number> {
+      const row = await db
+        .prepare('SELECT COUNT(*) AS total FROM places')
+        .first<{ total: number }>()
+      return row?.total ?? 0
+    },
+
     async listAll(): Promise<Place[]> {
       const { results } = await db.prepare('SELECT * FROM places ORDER BY slug, id').all<PlaceRow>()
       return results.map(placeFromRow)
