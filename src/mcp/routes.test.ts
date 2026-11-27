@@ -1,12 +1,13 @@
-import { exports } from 'cloudflare:workers'
+import { env, exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 
-// The test config's PUBLIC_URL is https://HOST, so that is the only host /mcp accepts. A
-// synthetic request carries no Host header, so the test sends one like the edge does.
-const MCP_URL = 'https://host/mcp'
+// /mcp only accepts the PUBLIC_URL host. A synthetic request carries no Host header, so the
+// test sends one like the edge does.
+const HOST = new URL(env.PUBLIC_URL).hostname
+const MCP_URL = `https://${HOST}/mcp`
 
 const HEADERS = {
-  host: 'host',
+  host: HOST,
   'content-type': 'application/json',
   accept: 'application/json, text/event-stream',
 }

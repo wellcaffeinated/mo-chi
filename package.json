@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "wrangler dev",
+    "mcp": "node scripts/mcp.ts",
     "db:migrate": "wrangler d1 migrations apply mo-chi --local",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
