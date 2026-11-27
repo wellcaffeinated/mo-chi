@@ -29,9 +29,3 @@ export function displayDate(value: PartialDate): string {
   const weekday = WEEKDAY_ABBREVIATIONS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
   return `${weekday} ${day} ${monthName.slice(0, 3)} ${year}`
 }
-
-/** "Thu 14 Mar 2019", or "Thu 14 Mar 2019 to Sat 16 Mar 2019" for a span. */
-export function displaySpan(occurredOn: PartialDate, endsOn: PartialDate | null): string {
-  if (endsOn === null) return displayDate(occurredOn)
-  return `${displayDate(occurredOn)} to ${displayDate(endsOn)}`
-}
