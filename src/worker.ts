@@ -17,6 +17,7 @@ export function createAppFromEnv(env: AppEnv) {
     }),
     runtime: createRuntimeDeps(),
     logger: consoleLogger,
+    config: { publicUrl: env.PUBLIC_URL },
   })
 }
 

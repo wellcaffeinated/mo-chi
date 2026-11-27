@@ -52,7 +52,7 @@
       }
     },
     {
-      "includes": ["src/env.ts", "test/env.d.ts", "vitest.config.ts"],
+      "includes": ["src/env.ts", "test/env.d.ts", "vitest.config.ts", "src/store/**"],
       "linter": {
         "rules": {
           "style": {
