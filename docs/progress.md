@@ -3,7 +3,7 @@
 Status board for [plan.md](plan.md). One line per task. Update it in the same commit as
 the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that proved it.
 
-## Next: schema rebuild (revised G1 schema)
+## Done: schema rebuild (revised G1 schema)
 
 On 2026-11-27 Jasper and the coordinator revised the data model before G1 (plan section 5,
 commit 01a80f4). The code still runs the old schema (one `tags` table with a `kind`,
@@ -13,12 +13,12 @@ commit 01a80f4). The code still runs the old schema (one `tags` table with a `ki
 |---|---|---|---|
 | R.1 Rewrite `migrations/0001_init.sql` to plan section 5 (no data to migrate yet) | done | (branch `refactor/schema`) | `pnpm db:migrate` on a fresh local D1 applied 0001_init.sql, 9 tables; store and tests still on the old schema until R.2 |
 | R.2 Store + services: people, places, moods, tags; one optional place; no end date; mood face from average valence | done | b8d82c1 | 43 tests pass (`vitest run` on services moments, people, places, moods, tags, stories, mood-face, ids). Services: `people.ts`, `places.ts`, `moods.ts` over the shared `createNamedService` in `names.ts`; `tags.ts` keyed by text; `moments.ts` takes `place`, `people`, `moods`, `tags` plus `add`/`remove` lists and returns `created` per kind; `stories.ts` for any kind (often-with and places counted from the loaded moments; the store's `coOccurring` is gone). `contracts.ts` rewritten. `NAMED_KINDS` in `model.ts` so the worker loads; `api/parse.ts` query updated. Still failing, by task: R.4 (`mcp/`, `render/`), R.5 (`api/`, `web/`), R.6 (`export`, `import`, `archive-reader`), R.7 (`scripts/seed-demo.ts`) |
-| R.3 Update the stale plan sections to match: 7 (MCP args `place`, `people`, `moods`, `tags`), 8 (screens), 9 (export: `people.yaml`, `places.yaml`, `moods.yaml`, `tags.yaml` with emoji), 13 | todo | | |
-| R.4 MCP tools and render (Sonnet) | todo | | |
-| R.5 API and web screens: "themes" become "tags" everywhere, mood picker with multiple moods (Sonnet) | todo | | |
-| R.6 Export/import and round-trip test (Sonnet) | todo | | |
-| R.7 Demo fixture: one place per moment, moods instead of mood numbers, no `ends_on` (Haiku), then `pnpm seed:demo` | todo | | |
-| R.8 `pnpm check`, `pnpm smoke`, a few screenshots | todo | | |
+| R.3 Update the stale plan sections to match: 7, 8, 9, 13 | done | 3b182fc | `list_tags`/`update_tag` renamed `list_names`/`update_name`; one YAML file per kind in the export; API routes per kind |
+| R.4 MCP tools and render | done | b93350c | 22 MCP tests, 85 render tests; `pnpm mcp list_names` and `find_moments` against the seeded preview read correctly |
+| R.5 API and web screens | done | 4db0be4 | API: `/api/people`, `/api/places`, `/api/moods`, `/api/tags` (GET, PATCH by slug or tag text), stories at `/api/stories/:kind/:name`. Web: mood picker (chips plus a new-mood field, face preview), one place field, tags field, filters for all four kinds, story page for every kind at `/stories/:kind/:key`. svelte-check clean |
+| R.6 Export/import and round-trip test | done | 53d6bf1 | round-trip test reproduces all 9 tables and every photo; import replaces a new database's starter moods |
+| R.7 Demo fixture and `pnpm seed:demo` | done | 893a19e | `Seeded 190 moments, 25 people, 21 places, 10 moods, 15 tags, 210 photos.` (local D1 recreated, since 0001_init.sql changed) |
+| R.8 `pnpm check`, `pnpm smoke`, a few screenshots | done | (this commit) | `pnpm check`: 291 tests pass; `pnpm smoke`: 5 steps pass, no console errors; screenshots of timeline, filters, new moment, detail, person and mood stories in `.screenshots/` (some emoji show as boxes: headless Chromium lacks those glyphs) |
 
 Decisions from that conversation, for whoever picks this up:
 
@@ -34,9 +34,12 @@ Decisions from that conversation, for whoever picks this up:
   in the section 5 notes).
 - The app is always "mo-chi" with the dash; "mochi" is only the food pun (AGENTS.md).
 
-Not yet done anywhere: the starter moods (plan section 5: happy +4, excited +4, content +2,
-calm +1, tired -1, anxious -2, sad -3). Default: insert them in `0001_init.sql` with fixed
-ids. This adds rows, not schema, and no database is deployed yet.
+The starter moods are inserted by `0001_init.sql` (commit e6b2122). A local database
+created before that commit needs recreating: move `.wrangler/state/v3/d1` aside, then
+`pnpm db:migrate && pnpm seed:demo`.
+
+Next: merge `refactor/schema` into main (Jasper's call), then Phase 4 (mochi theme and polish)
+or track D.
 
 ## Open questions for Jasper
 

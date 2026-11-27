@@ -92,7 +92,7 @@ async function addMoment(page: Page, context: SmokeContext) {
 async function filterByPerson(page: Page) {
   await page.goBack()
   await page.getByRole('link', { name: 'Filter' }).click()
-  await page.getByRole('button', { name: new RegExp(`^${SMOKE_PERSON}`) }).click()
+  await page.getByRole('button', { name: new RegExp(`(^|\\s)${SMOKE_PERSON} \\d+$`) }).click()
   await page.getByRole('link', { name: /^Show \d+ mochi/ }).click()
 
   const chip = page.getByTestId('active-filters').getByText(SMOKE_PERSON)
