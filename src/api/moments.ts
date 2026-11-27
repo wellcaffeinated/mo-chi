@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { MomentUpdateInput, NewMomentInput } from '../contracts.ts'
 import { json, type Route, route } from '../http.ts'
 import type { MomentService } from '../services/moments.ts'
-import { parseMomentQuery, parseWith, pathParam, readJsonBody, tagKindSchema } from './parse.ts'
+import { namedKindSchema, parseMomentQuery, parseWith, pathParam, readJsonBody } from './parse.ts'
 
 const tagInputSchema = z.union([
   z.string(),
@@ -15,7 +15,7 @@ const tagFields = {
   themes: z.array(tagInputSchema).optional(),
 }
 
-const tagRefSchema = z.strictObject({ kind: tagKindSchema, name: z.string() })
+const tagRefSchema = z.strictObject({ kind: namedKindSchema, name: z.string() })
 
 const newMomentSchema = z.strictObject({
   title: z.string(),

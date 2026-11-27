@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { json, type Route, route } from '../http.ts'
 import type { TagService } from '../services/tags.ts'
-import { parseWith, pathParam, readJsonBody, tagKindSchema } from './parse.ts'
+import { namedKindSchema, parseWith, pathParam, readJsonBody } from './parse.ts'
 
 const tagUpdateSchema = z.strictObject({
   newName: z.string().optional(),
@@ -12,7 +12,7 @@ const tagUpdateSchema = z.strictObject({
   mergeInto: z.string().optional(),
 })
 
-const tagListQuerySchema = z.strictObject({ kind: tagKindSchema.optional() })
+const tagListQuerySchema = z.strictObject({ kind: namedKindSchema.optional() })
 
 export function createTagRoutes(tags: TagService): Route[] {
   return [
@@ -22,7 +22,7 @@ export function createTagRoutes(tags: TagService): Route[] {
       return json(await tags.list(kind))
     }),
     route('PATCH', '/api/tags/:kind/:slug', async (request, context) => {
-      const kind = parseWith(tagKindSchema, context.params.kind)
+      const kind = parseWith(namedKindSchema, context.params.kind)
       const changes = parseWith(tagUpdateSchema, await readJsonBody(request))
       return json(await tags.update({ kind, name: pathParam(context, 'slug'), ...changes }))
     }),

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { FindMomentsInput } from '../contracts.ts'
 import { InputError } from '../errors.ts'
 import type { RouteContext } from '../http.ts'
-import { TAG_KINDS } from '../model.ts'
+import { NAMED_KINDS } from '../model.ts'
 
 export function zodMessage(error: z.ZodError): string {
   return error.issues
@@ -33,7 +33,7 @@ export function pathParam(context: RouteContext, name: string): string {
   return decodeURIComponent(value)
 }
 
-export const tagKindSchema = z.enum(TAG_KINDS)
+export const namedKindSchema = z.enum(NAMED_KINDS)
 
 const wholeNumber = z
   .string()
@@ -45,18 +45,18 @@ const booleanText = z.enum(['true', 'false']).transform((value) => value === 'tr
 const momentQuerySchema = z.strictObject({
   text: z.string().optional(),
   people: z.array(z.string()).optional(),
-  places: z.array(z.string()).optional(),
-  themes: z.array(z.string()).optional(),
+  place: z.string().optional(),
+  moods: z.array(z.string()).optional(),
+  tags: z.array(z.string()).optional(),
   from: z.string().optional(),
   to: z.string().optional(),
-  mood: wholeNumber.optional(),
   highlight: booleanText.optional(),
   order: z.enum(['newest', 'oldest']).optional(),
   limit: wholeNumber.optional(),
   offset: wholeNumber.optional(),
 })
 
-const REPEATABLE_PARAMS = ['people', 'places', 'themes']
+const REPEATABLE_PARAMS = ['people', 'moods', 'tags']
 
 /** Repeatable params arrive as arrays, everything else as its first value. */
 function queryToObject(params: URLSearchParams): Record<string, string | string[]> {

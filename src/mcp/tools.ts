@@ -4,7 +4,7 @@
 import { z } from 'zod'
 import type { Author } from '../contracts.ts'
 import type { Logger } from '../log.ts'
-import { TAG_KINDS } from '../model.ts'
+import { NAMED_KINDS } from '../model.ts'
 import { definedOnly } from '../objects.ts'
 import {
   renderMomentPage,
@@ -28,7 +28,7 @@ export interface ToolDeps {
 
 const partialDate = z.string().describe('YYYY, YYYY-MM or YYYY-MM-DD. Only the precision you know.')
 const names = (what: string) => z.array(z.string()).describe(what)
-const tagKind = z.enum(TAG_KINDS)
+const tagKind = z.enum(NAMED_KINDS)
 const tagRef = z.object({ kind: tagKind, name: z.string() })
 const placeInput = z.union([
   z.string(),

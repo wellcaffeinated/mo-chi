@@ -1,12 +1,12 @@
 // tags.yaml in the export: every tag with everything needed to recreate its row.
 import { z } from 'zod'
-import { TAG_KINDS, type Tag } from '../model.ts'
+import { NAMED_KINDS, type Tag } from '../model.ts'
 import { yamlString } from './yaml.ts'
 import { readYaml } from './yaml-read.ts'
 
 const tagSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(TAG_KINDS),
+  kind: z.enum(NAMED_KINDS),
   name: z.string().min(1),
   slug: z.string().min(1),
   description: z.string(),
