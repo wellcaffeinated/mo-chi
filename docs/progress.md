@@ -38,8 +38,7 @@ The starter moods are inserted by `0001_init.sql` (commit e6b2122). A local data
 created before that commit needs recreating: move `.wrangler/state/v3/d1` aside, then
 `pnpm db:migrate && pnpm seed:demo`.
 
-Next: merge `refactor/schema` into main (Jasper's call), then Phase 4 (mochi theme and polish)
-or track D.
+Merged into main on 2026-11-27 (991f96b). Next: Phase 4 (mochi theme and polish) or track D.
 
 ## Open questions for Jasper
 
