@@ -91,9 +91,9 @@ export function createMomentService(deps: {
 
   async function hydrate(moments: Moment[]): Promise<MomentView[]> {
     const ids = moments.map((moment) => moment.id)
-    const [tagsByMoment, photoCounts] = await Promise.all([
+    const [tagsByMoment, photosByMoment] = await Promise.all([
       store.tags.tagsForMoments(ids),
-      store.attachments.readyCounts(ids),
+      store.attachments.readyForMoments(ids),
     ])
     return moments.map((moment) => {
       const momentTags = tagsByMoment.get(moment.id) ?? []
@@ -103,7 +103,7 @@ export function createMomentService(deps: {
         people: ofKind('person'),
         places: ofKind('place'),
         themes: ofKind('theme'),
-        photoCount: photoCounts.get(moment.id) ?? 0,
+        photos: photosByMoment.get(moment.id) ?? [],
       }
     })
   }

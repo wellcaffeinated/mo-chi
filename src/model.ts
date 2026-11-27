@@ -38,12 +38,18 @@ export interface Tag {
   createdAt: string
 }
 
-/** A moment with its tags grouped by kind and its photo count, as every reader wants it. */
+export interface PhotoSummary {
+  id: string
+  caption: string
+  contentType: string
+}
+
+/** A moment with its tags grouped by kind and its photos in order, as every reader wants it. */
 export interface MomentView extends Moment {
   people: Tag[]
   places: Tag[]
   themes: Tag[]
-  photoCount: number
+  photos: PhotoSummary[]
 }
 
 export interface TagWithCount extends Tag {

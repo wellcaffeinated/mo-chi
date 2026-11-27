@@ -26,7 +26,7 @@ describe('add', () => {
       source: 'mcp',
       highlight: false,
       mood: null,
-      photoCount: 0,
+      photos: [],
     })
     expect(moment.id).toMatch(/^m_[a-z2-7]{8}$/)
     expect(moment.people.map((tag) => tag.name)).toEqual(['Jasper', 'Maya'])

@@ -3,10 +3,10 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getPlatformProxy } from 'wrangler'
+import type { Author } from '../src/contracts.ts'
 import { createSeededDeps } from '../src/deps.ts'
 import type { AppEnv } from '../src/env.ts'
 import { createServices } from '../src/services/index.ts'
-import type { Author } from '../src/services/moments.ts'
 import { createStore } from '../src/store/index.ts'
 import { createPlaceholderPhoto } from './placeholder-photo.ts'
 

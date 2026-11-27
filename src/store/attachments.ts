@@ -1,4 +1,6 @@
 // Phase 1 needs photo counts and the web upload path; Phase 2 adds the pending-token queries.
+import type { PhotoSummary } from '../model.ts'
+
 const IDS_IN = 'IN (SELECT value FROM json_each(?))'
 
 /** A photo that has been stored in R2. The file itself lives at `r2Key`. */
@@ -56,15 +58,22 @@ function attachmentFromRow(row: AttachmentRow): Attachment {
 
 export function createAttachmentStore(db: D1Database) {
   return {
-    async readyCounts(momentIds: string[]): Promise<Map<string, number>> {
+    /** Each moment's ready photos, in display order. */
+    async readyForMoments(momentIds: string[]): Promise<Map<string, PhotoSummary[]>> {
       const { results } = await db
         .prepare(
-          `SELECT moment_id, COUNT(*) AS count FROM attachments
-           WHERE status = 'ready' AND moment_id ${IDS_IN} GROUP BY moment_id`,
+          `SELECT moment_id, id, caption, content_type FROM attachments
+           WHERE status = 'ready' AND moment_id ${IDS_IN}
+           ORDER BY moment_id, position, created_at`,
         )
         .bind(JSON.stringify(momentIds))
-        .all<{ moment_id: string; count: number }>()
-      return new Map(results.map((row) => [row.moment_id, row.count]))
+        .all<{ moment_id: string; id: string; caption: string; content_type: string }>()
+      const byMoment = new Map<string, PhotoSummary[]>()
+      for (const row of results) {
+        const photo = { id: row.id, caption: row.caption, contentType: row.content_type }
+        byMoment.set(row.moment_id, [...(byMoment.get(row.moment_id) ?? []), photo])
+      }
+      return byMoment
     },
 
     /** Inserts a ready attachment after the moment's last one, in a single statement. */

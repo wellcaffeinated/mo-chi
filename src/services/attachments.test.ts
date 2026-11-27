@@ -38,7 +38,7 @@ describe('addImage', () => {
 
   it('counts the photo on the moment', async () => {
     await services.attachments.addImage(photoInput())
-    expect((await services.moments.get(momentId)).photoCount).toBe(1)
+    expect((await services.moments.get(momentId)).photos).toHaveLength(1)
   })
 
   it('tells the caller to convert HEIC to JPEG', async () => {
