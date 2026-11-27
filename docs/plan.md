@@ -151,7 +151,7 @@ Libraries (check each before adding: `npm view <pkg> peerDependencies`):
   pair together.
 - `zod` for tool schemas, `jose` for JWT verification.
 - `fflate` for the export zip (Phase 5 only).
-- Dev: `wrangler`, `vitest` with `@cloudflare/vitest-pool-workers`, `@biomejs/biome`,
+- Dev: `wrangler`, `vitest` with `@cloudflare/vitest-plugin` (the renamed `@cloudflare/vitest-pool-workers`, deprecated since 0.23), `@biomejs/biome`,
   `typescript`. Install tools with pnpm in the repo; on the Roastery host `mise` provides
   node and pnpm.
 

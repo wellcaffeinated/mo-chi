@@ -7,10 +7,10 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 0.1 Scaffold, `pnpm check` | doing | | |
-| 0.2 Migration 0001, applied locally | todo | | |
-| 0.3 `auth.ts` + tests, dev auth path | todo | | |
-| 0.4 `worker.ts`, `app.ts`, `/healthz` | todo | | |
+| 0.1 Scaffold, `pnpm check` | done | PHASE0 | `pnpm check`: 12 tests pass |
+| 0.2 Migration 0001, applied locally | done | PHASE0 | `pnpm db:migrate` applied 0001_init.sql |
+| 0.3 `auth.ts` + tests, dev auth path | done | PHASE0 | 8 auth tests (valid, missing, aud, iss, expired, no email, dev, prod refusal) |
+| 0.4 `worker.ts`, `app.ts`, `/healthz` | done | PHASE0 | `pnpm dev`: `/healthz` gives `{"ok":true,"email":"dev@example.com"}`, unknown route 404 |
 
 ## Track D: deployment [Jasper]
 
@@ -83,3 +83,6 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 - 2026-11-27: plan updated for local-first work, decision 11 (moments recorded on
   purpose), orchestration and model choice (section 14). Demo fixture handed to a Haiku
   worker.
+- 2026-11-27: Phase 0 done locally. Test package switched to `@cloudflare/vitest-plugin`
+  (the old pool package is deprecated). Wrangler pinned to 4.166.0, a week old, to stay
+  clear of same-day releases.
