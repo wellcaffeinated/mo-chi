@@ -97,7 +97,8 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
   done. Remaining screens handed to two Sonnet workers.
 - 2026-11-27: Screens 2-6, photo resize and manifest merged and checked with four
   screenshots. Phase 2 upload, the smoke test and Phase 5 export/import handed to three
-  Sonnet workers.- 2026-11-27: Phase 2 (local part), the smoke test and Phase 5 tasks 1-3 merged. The smoke
+  Sonnet workers.
+- 2026-11-27: Phase 2 (local part), the smoke test and Phase 5 tasks 1-3 merged. The smoke
   test found that the app shell handed a new route's params to the outgoing screen; fixed in
   `web/src/app.svelte`. Import switched to bulk JSON inserts to stay under the Workers
   per-request query limit. Next: Phase 4 theme (waiting on Jasper: sketches or default),
