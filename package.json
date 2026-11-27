@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "wrangler dev",
+    "seed:demo": "node scripts/seed-demo.ts",
     "db:migrate": "wrangler d1 migrations apply mo-chi --local",
     "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit && svelte-check --tsgo --workspace web --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",

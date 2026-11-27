@@ -7,6 +7,8 @@ import { createStore } from '../src/store/index.ts'
 
 export const TEST_AUTHOR: Author = { email: 'sarah@example.com', source: 'mcp' }
 
+const TEST_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+
 const TABLES_CHILD_FIRST = ['moment_tags', 'attachments', 'moments', 'tags']
 
 export async function resetDatabase() {
@@ -15,5 +17,10 @@ export async function resetDatabase() {
 
 export function createTestServices(seed = 1) {
   const runtime = createSeededDeps({ seed, start: '2026-11-28T12:00:00.000Z' })
-  return createServices({ store: createStore(env.DB), runtime })
+  return createServices({
+    store: createStore(env.DB),
+    runtime,
+    photos: env.PHOTOS,
+    limits: { maxUploadBytes: TEST_MAX_UPLOAD_BYTES },
+  })
 }

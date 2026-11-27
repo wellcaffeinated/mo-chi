@@ -12,6 +12,7 @@ import { createStore } from './store/index.ts'
 
 export interface AppConfig {
   publicUrl: string
+  maxUploadBytes: number
 }
 
 export interface AppDeps {
@@ -29,7 +30,12 @@ export interface App {
 
 export function createApp(deps: AppDeps): App {
   const store = createStore(deps.db)
-  const services = createServices({ store, runtime: deps.runtime })
+  const services = createServices({
+    store,
+    runtime: deps.runtime,
+    photos: deps.photos,
+    limits: { maxUploadBytes: deps.config.maxUploadBytes },
+  })
   const routes: Route[] = [
     route('GET', '/healthz', async (_request, { identity }) =>
       json({ ok: true, email: identity.email }),
