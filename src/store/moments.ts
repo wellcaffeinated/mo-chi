@@ -73,6 +73,44 @@ export function createMomentStore(db: D1Database) {
         )
     },
 
+    /** Inserts a moment exactly as exported, keeping its id, author, source and timestamps. */
+    insertImportedStatement(moment: Moment): D1PreparedStatement {
+      return db
+        .prepare(
+          `INSERT INTO moments (id, title, occurred_on, ends_on, note, mood, highlight, author,
+             source, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          moment.id,
+          moment.title,
+          moment.occurredOn,
+          moment.endsOn,
+          moment.note,
+          moment.mood,
+          moment.highlight ? 1 : 0,
+          moment.author,
+          moment.source,
+          moment.createdAt,
+          moment.updatedAt,
+        )
+    },
+
+    /** Every moment, oldest first. */
+    async listAll(): Promise<Moment[]> {
+      const { results } = await db
+        .prepare('SELECT * FROM moments ORDER BY occurred_on, created_at, id')
+        .all<MomentRow>()
+      return results.map(momentFromRow)
+    },
+
+    async count(): Promise<number> {
+      const row = await db
+        .prepare('SELECT COUNT(*) AS total FROM moments')
+        .first<{ total: number }>()
+      return row?.total ?? 0
+    },
+
     updateStatement(id: string, changes: MomentChanges, updatedAt: string): D1PreparedStatement {
       const entries = Object.entries(changes).filter(([, value]) => value !== undefined)
       const assignments = entries.map(([key]) => `${columnFor(key)} = ?`)

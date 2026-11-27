@@ -70,6 +70,46 @@ export function createTagStore(db: D1Database) {
         )
     },
 
+    /** Inserts a tag exactly as exported, keeping its id and creation time. */
+    insertImportedStatement(tag: Tag): D1PreparedStatement {
+      return db
+        .prepare(
+          `INSERT INTO tags (id, kind, name, slug, description, emoji, lat, lng, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          tag.id,
+          tag.kind,
+          tag.name,
+          tag.slug,
+          tag.description,
+          tag.emoji,
+          tag.lat,
+          tag.lng,
+          tag.createdAt,
+        )
+    },
+
+    async listAll(): Promise<Tag[]> {
+      const { results } = await db
+        .prepare('SELECT * FROM tags ORDER BY kind, slug, id')
+        .all<TagRow>()
+      return results.map(tagFromRow)
+    },
+
+    async count(): Promise<number> {
+      const row = await db.prepare('SELECT COUNT(*) AS total FROM tags').first<{ total: number }>()
+      return row?.total ?? 0
+    },
+
+    /** Every moment-to-tag link. */
+    async listLinks(): Promise<{ momentId: string; tagId: string }[]> {
+      const { results } = await db
+        .prepare('SELECT moment_id, tag_id FROM moment_tags ORDER BY moment_id, tag_id')
+        .all<{ moment_id: string; tag_id: string }>()
+      return results.map((row) => ({ momentId: row.moment_id, tagId: row.tag_id }))
+    },
+
     updateStatement(id: string, changes: TagChanges): D1PreparedStatement {
       const entries = Object.entries(changes).filter(([, value]) => value !== undefined)
       const assignments = entries.map(([key]) => `${tagColumnFor(key)} = ?`)
