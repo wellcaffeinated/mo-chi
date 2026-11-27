@@ -63,7 +63,14 @@ export function createApiClient(deps: { fetch: typeof fetch; baseUrl?: string })
   const tagPath = (kind: TagKind, slug: string) =>
     `${encodeURIComponent(kind)}/${encodeURIComponent(slug)}`
 
+  // Who is signed in never changes during a page load, so ask once.
+  let viewer: Promise<{ email: string }> | null = null
+
   return {
+    me: () => {
+      viewer ??= request<{ email: string }>('/api/me')
+      return viewer
+    },
     findMoments: (input: FindMomentsInput = {}) =>
       request<Page<MomentView>>(`/api/moments${momentQueryString(input)}`),
     yearCounts: (input: FindMomentsInput = {}) =>

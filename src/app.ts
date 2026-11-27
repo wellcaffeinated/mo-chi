@@ -40,6 +40,7 @@ export function createApp(deps: AppDeps): App {
     route('GET', '/healthz', async (_request, { identity }) =>
       json({ ok: true, email: identity.email }),
     ),
+    route('GET', '/api/me', async (_request, { identity }) => json({ email: identity.email })),
     ...createApiRoutes(services),
     ...createMcpRoutes(services, { publicUrl: deps.config.publicUrl, logger: deps.logger }),
   ]

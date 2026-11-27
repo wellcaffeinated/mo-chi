@@ -19,6 +19,11 @@
   let moment = $state<MomentView | null>(null)
   let error = $state<string | null>(null)
   let photoIndex = $state(0)
+  let viewerEmail = $state<string | null>(null)
+
+  api.me().then((viewer) => {
+    viewerEmail = viewer.email
+  })
 
   const placeLine = $derived(moment?.places.map((place) => place.name).join(' · ') ?? '')
   const days = $derived(moment ? durationDays(moment.occurredOn, moment.endsOn) : null)
@@ -123,7 +128,9 @@
         <span>{moodLabel(moment.mood)}</span>
       </section>
 
-      <p class="badge">from {authorName(moment.author)}</p>
+      {#if viewerEmail && moment.author !== viewerEmail}
+        <p class="badge">from {authorName(moment.author)}</p>
+      {/if}
     </div>
   {/if}
 </main>
