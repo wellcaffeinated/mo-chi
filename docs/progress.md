@@ -11,7 +11,7 @@ commit 01a80f4). The code still runs the old schema (one `tags` table with a `ki
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| R.1 Rewrite `migrations/0001_init.sql` to plan section 5 (no data to migrate yet) | todo | | |
+| R.1 Rewrite `migrations/0001_init.sql` to plan section 5 (no data to migrate yet) | done | (branch `refactor/schema`) | `pnpm db:migrate` on a fresh local D1 applied 0001_init.sql, 9 tables; store and tests still on the old schema until R.2 |
 | R.2 Store + services: people, places, moods, tags; one optional place; no end date; mood face from average valence | todo (coordinator) | | |
 | R.3 Update the stale plan sections to match: 7 (MCP args `place`, `people`, `moods`, `tags`), 8 (screens), 9 (export: `people.yaml`, `places.yaml`, `moods.yaml`, `tags.yaml` with emoji), 13 | todo | | |
 | R.4 MCP tools and render (Sonnet) | todo | | |
@@ -146,3 +146,5 @@ How to run workers, merge their branches and avoid this machine's process limits
   5.4 download button.
 - 2026-11-27: Schema revised with Jasper before G1 (plan section 5); rebuild tasks R.1-R.8
   added. Worker playbook saved to `docs/agents/workers.md`.
+- 2026-11-27: Jasper said to go ahead with the schema rebuild. R.1 done on branch
+  `refactor/schema`; the build and tests break there until R.2 lands. Merge to main after R.8.
