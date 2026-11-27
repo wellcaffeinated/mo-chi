@@ -29,8 +29,22 @@ export function activeFilters(input: FindMomentsInput): ActiveFilter[] {
   )
 }
 
-/** The timeline path with one filter added or removed. */
-export function toggleFilterPath(url: URL, filter: ActiveFilter): string {
+interface PathOptions {
+  /** Where the query string is attached; the timeline by default. */
+  path?: string
+}
+
+function pathWithParams(params: URLSearchParams, path: string): string {
+  const query = params.toString()
+  return query ? `${path}?${query}` : path
+}
+
+/** The path with one filter added or removed. */
+export function toggleFilterPath(
+  url: URL,
+  filter: ActiveFilter,
+  options: PathOptions = {},
+): string {
   const params = new URLSearchParams(url.searchParams)
   const field = FILTER_FIELDS[filter.kind]
   const current = params.getAll(field)
@@ -39,8 +53,21 @@ export function toggleFilterPath(url: URL, filter: ActiveFilter): string {
     ? current.filter((name) => name !== filter.name)
     : [...current, filter.name]
   for (const name of next) params.append(field, name)
-  const query = params.toString()
-  return query ? `/?${query}` : '/'
+  return pathWithParams(params, options.path ?? '/')
+}
+
+/** The path with the mood filter set to `mood`, or removed when it is already the filter. */
+export function toggleMoodPath(url: URL, mood: number, options: PathOptions = {}): string {
+  const params = new URLSearchParams(url.searchParams)
+  const alreadySet = params.get('mood') === String(mood)
+  params.delete('mood')
+  if (!alreadySet) params.set('mood', String(mood))
+  return pathWithParams(params, options.path ?? '/')
+}
+
+/** The path with every filter removed. */
+export function clearFiltersPath(options: PathOptions = {}): string {
+  return options.path ?? '/'
 }
 
 function valuesOrUndefined(values: string[]): string[] | undefined {
