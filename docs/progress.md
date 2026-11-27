@@ -3,6 +3,47 @@
 Status board for [plan.md](plan.md). One line per task. Update it in the same commit as
 the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that proved it.
 
+## Next: schema rebuild (revised G1 schema)
+
+On 2026-11-27 Jasper and the coordinator revised the data model before G1 (plan section 5,
+commit 01a80f4). The code still runs the old schema (one `tags` table with a `kind`,
+`mood` 1-5, `ends_on`). Waiting on Jasper's approval of the new schema as gate G1, then:
+
+| Task | State | Commit | Evidence |
+|---|---|---|---|
+| R.1 Rewrite `migrations/0001_init.sql` to plan section 5 (no data to migrate yet) | todo | | |
+| R.2 Store + services: people, places, moods, tags; one optional place; no end date; mood face from average valence | todo (coordinator) | | |
+| R.3 Update the stale plan sections to match: 7 (MCP args `place`, `people`, `moods`, `tags`), 8 (screens), 9 (export: `people.yaml`, `places.yaml`, `moods.yaml`, `tags.yaml` with emoji), 13 | todo | | |
+| R.4 MCP tools and render (Sonnet) | todo | | |
+| R.5 API and web screens: "themes" become "tags" everywhere, mood picker with multiple moods (Sonnet) | todo | | |
+| R.6 Export/import and round-trip test (Sonnet) | todo | | |
+| R.7 Demo fixture: one place per moment, moods instead of mood numbers, no `ends_on` (Haiku), then `pnpm seed:demo` | todo | | |
+| R.8 `pnpm check`, `pnpm smoke`, a few screenshots | todo | | |
+
+Decisions from that conversation, for whoever picks this up:
+
+- A moment is a single moment: one date, at most one place, any number of people, moods
+  and tags. Trips and spans become chapters later, a separate feature.
+- People, places and moods are created automatically from a new name and reported as new;
+  details (coordinates, valence, emoji, description) are added later. Only places have
+  coordinates; moments have none.
+- Tags are keyed by their normalized text and may have an emoji. "Themes" is renamed to
+  "tags" everywhere (MCP, API, web, export).
+- Moods have a valence from -5 to +5 (optional); the starter set is in plan section 5.
+- Separate link tables stay for people, moods and tags (Jasper asked why; the reasons are
+  in the section 5 notes).
+- The app is always "mo-chi" with the dash; "mochi" is only the food pun (AGENTS.md).
+
+## Open questions for Jasper
+
+1. Approve the revised schema as gate G1?
+2. Create a private GitHub repo `wellcaffeinated/mo-chi` and push? (No remote yet.)
+3. Phase 4 look: 2-3 sketch variants first, or go straight to the default pastel theme?
+4. Track D: hostname, `wrangler login`, Access apps (including the `/u/` bypass).
+
+How to run workers, merge their branches and avoid this machine's process limits:
+[agents/workers.md](agents/workers.md).
+
 ## Phase 0: local foundations
 
 | Task | State | Commit | Evidence |
@@ -39,7 +80,7 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| G1 Jasper reviews schema after demo data and first screens | ready for Jasper | | schema unchanged from plan section 5; demo data and timeline exercise it |
+| G1 Jasper reviews schema after demo data and first screens | revised, awaiting approval | 01a80f4 | see "Next: schema rebuild" above |
 
 ## Phase 2: image upload
 
@@ -103,3 +144,5 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
   `web/src/app.svelte`. Import switched to bulk JSON inserts to stay under the Workers
   per-request query limit. Next: Phase 4 theme (waiting on Jasper: sketches or default),
   5.4 download button.
+- 2026-11-27: Schema revised with Jasper before G1 (plan section 5); rebuild tasks R.1-R.8
+  added. Worker playbook saved to `docs/agents/workers.md`.

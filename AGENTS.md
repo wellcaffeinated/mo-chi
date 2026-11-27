@@ -1,6 +1,8 @@
 # mo-chi: agent guide
 
-Read `docs/plan.md` before changing anything. It is the contract for the data model, the
+Read `docs/plan.md` before changing anything, and `docs/progress.md` for where work stands
+(its "Next" section and open questions come first). To run worker agents, follow
+`docs/agents/workers.md`. It is the contract for the data model, the
 MCP tools, the routes and the phase order. Work one phase at a time and check its
 "Done when" before moving on.
 
