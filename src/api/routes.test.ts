@@ -17,7 +17,7 @@ async function createMoment(body: Record<string, unknown>) {
   expect(response.status).toBe(201)
   return (await response.json()) as {
     moment: { id: string; title: string }
-    createdTags: unknown[]
+    created: Record<string, string[]>
   }
 }
 
@@ -29,20 +29,20 @@ describe('moments api', () => {
       title: 'Picnic',
       date: '2024-05-01',
       people: ['Maya'],
-      places: [{ name: 'High Park', lat: 43.64, lng: -79.46 }],
+      place: 'High Park',
     })
     expect(response.status).toBe(201)
     const body = (await response.json()) as {
       moment: { title: string; author: string; source: string; people: { name: string }[] }
-      createdTags: unknown[]
+      created: Record<string, string[]>
     }
     expect(body.moment).toMatchObject({
       title: 'Picnic',
       author: 'test@example.com',
       source: 'web',
     })
-    expect(body.moment.people.map((tag) => tag.name)).toEqual(['Maya'])
-    expect(body.createdTags).toHaveLength(2)
+    expect(body.moment.people.map((person) => person.name)).toEqual(['Maya'])
+    expect(body.created).toEqual({ people: ['Maya'], places: ['High Park'], moods: [], tags: [] })
   })
 
   it('answers 400 for a body that is not valid', async () => {
@@ -110,16 +110,16 @@ describe('moments api', () => {
     const { moment } = await createMoment({ title: 'Picnic' })
     const response = await call('PATCH', `/api/moments/${moment.id}`, {
       title: 'Big picnic',
-      mood: 5,
-      themes: ['summer'],
+      add: { moods: ['happy'], tags: ['summer'] },
     })
     expect(response.status).toBe(200)
     const body = (await response.json()) as {
-      moment: { title: string; mood: number }
-      createdTags: unknown[]
+      moment: { title: string; moods: { name: string }[] }
+      created: Record<string, string[]>
     }
-    expect(body.moment).toMatchObject({ title: 'Big picnic', mood: 5 })
-    expect(body.createdTags).toHaveLength(1)
+    expect(body.moment.title).toBe('Big picnic')
+    expect(body.moment.moods.map((mood) => mood.name)).toEqual(['happy'])
+    expect(body.created.tags).toEqual(['summer'])
   })
 
   it('answers 400 when an update has an unknown field', async () => {
@@ -136,54 +136,67 @@ describe('moments api', () => {
   })
 })
 
-describe('tags api', () => {
+describe('names api', () => {
   beforeEach(async () => {
-    await createMoment({ title: 'Picnic', people: ['Maya', 'Maya Jr'], places: ['High Park'] })
+    await createMoment({
+      title: 'Picnic',
+      people: ['Maya', 'Maya Jr'],
+      place: 'High Park',
+      moods: ['happy'],
+      tags: ['summer'],
+    })
   })
 
-  it('lists tags, optionally by kind', async () => {
-    const all = (await (await call('GET', '/api/tags')).json()) as { name: string }[]
-    expect(all).toHaveLength(3)
-    const people = (await (await call('GET', '/api/tags?kind=person')).json()) as {
-      name: string
-      momentCount: number
-    }[]
-    expect(people.map((tag) => tag.name).sort()).toEqual(['Maya', 'Maya Jr'])
-    expect(people[0]?.momentCount).toBe(1)
+  const list = async (path: string) =>
+    (await (await call('GET', path)).json()) as { name: string; momentCount: number }[]
+
+  it('lists each kind with counts', async () => {
+    expect((await list('/api/people')).map((person) => person.name).sort()).toEqual([
+      'Maya',
+      'Maya Jr',
+    ])
+    expect(await list('/api/places')).toMatchObject([{ name: 'High Park', momentCount: 1 }])
+    expect(await list('/api/moods')).toMatchObject([{ name: 'happy', momentCount: 1 }])
+    expect(await list('/api/tags')).toEqual([{ name: 'summer', emoji: null, momentCount: 1 }])
   })
 
-  it('answers 400 for an unknown kind', async () => {
-    expect((await call('GET', '/api/tags?kind=pet')).status).toBe(400)
-    expect((await call('PATCH', '/api/tags/pet/maya', {})).status).toBe(400)
-  })
-
-  it('renames and describes a tag by slug', async () => {
-    const response = await call('PATCH', '/api/tags/person/maya', {
+  it('renames and describes a person by slug', async () => {
+    const response = await call('PATCH', '/api/people/maya', {
       newName: 'Maya P',
       description: 'Sister',
       emoji: '🌸',
     })
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({
-      tag: { name: 'Maya P', description: 'Sister', emoji: '🌸' },
+      item: { name: 'Maya P', description: 'Sister', emoji: '🌸' },
     })
   })
 
   it('sets coordinates on a place and rejects them on a person', async () => {
-    const place = await call('PATCH', '/api/tags/place/high-park', { lat: 43.64, lng: -79.46 })
-    expect(await place.json()).toMatchObject({ tag: { lat: 43.64, lng: -79.46 } })
-    expect((await call('PATCH', '/api/tags/person/maya', { lat: 1 })).status).toBe(400)
+    const place = await call('PATCH', '/api/places/high-park', { lat: 43.64, lng: -79.46 })
+    expect(await place.json()).toMatchObject({ item: { lat: 43.64, lng: -79.46 } })
+    expect((await call('PATCH', '/api/people/maya', { lat: 1 })).status).toBe(400)
   })
 
-  it('merges a tag into another', async () => {
-    const response = await call('PATCH', '/api/tags/person/maya-jr', { mergeInto: 'Maya' })
+  it('sets a mood valence and renames a tag by its text', async () => {
+    const mood = await call('PATCH', '/api/moods/happy', { valence: 4 })
+    expect(await mood.json()).toMatchObject({ item: { name: 'happy', valence: 4 } })
+    const tag = await call('PATCH', `/api/tags/${encodeURIComponent('summer')}`, {
+      newName: 'Summer Days',
+    })
+    expect(await tag.json()).toEqual({ item: { name: 'summer days', emoji: null } })
+  })
+
+  it('merges a person into another', async () => {
+    const response = await call('PATCH', '/api/people/maya-jr', { mergeInto: 'Maya' })
     expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ tag: { name: 'Maya' }, mergedFrom: 'Maya Jr' })
+    expect(await response.json()).toMatchObject({ item: { name: 'Maya' }, mergedFrom: 'Maya Jr' })
   })
 
-  it('answers 404 for a missing tag and 400 for a bad body', async () => {
-    expect((await call('PATCH', '/api/tags/person/nobody', { description: 'x' })).status).toBe(404)
-    expect((await call('PATCH', '/api/tags/person/maya', { emoji: 5 })).status).toBe(400)
+  it('answers 404 for a missing name and 400 for a bad body', async () => {
+    expect((await call('PATCH', '/api/people/nobody', { description: 'x' })).status).toBe(404)
+    expect((await call('PATCH', '/api/people/maya', { emoji: 5 })).status).toBe(400)
+    expect((await call('PATCH', '/api/moods/happy', { valence: 9 })).status).toBe(400)
   })
 })
 
@@ -201,16 +214,16 @@ describe('stories api', () => {
     const response = await call('GET', '/api/stories/person/maya')
     expect(response.status).toBe(200)
     const story = (await response.json()) as {
-      tag: { name: string }
+      subject: { kind: string; item: { name: string } }
       count: number
       moments: { title: string }[]
     }
-    expect(story.tag.name).toBe('Maya')
+    expect(story.subject).toMatchObject({ kind: 'person', item: { name: 'Maya' } })
     expect(story.count).toBe(2)
     expect(story.moments.map((moment) => moment.title)).toEqual(['Earlier', 'Later'])
   })
 
-  it('answers 404 for a missing tag and 400 for a bad kind', async () => {
+  it('answers 404 for a missing name and 400 for a bad kind', async () => {
     expect((await call('GET', '/api/stories/person/nobody')).status).toBe(404)
     expect((await call('GET', '/api/stories/pet/maya')).status).toBe(400)
   })

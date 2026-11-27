@@ -6,7 +6,18 @@ import { createSeededRandomBytes } from '../deps.ts'
 import { InputError } from '../errors.ts'
 import { readZip } from './zip.ts'
 
-type Table = 'tags' | 'moments' | 'moment_tags' | 'attachments'
+const TABLES = [
+  'people',
+  'places',
+  'moods',
+  'tags',
+  'moments',
+  'moment_people',
+  'moment_moods',
+  'moment_tags',
+  'attachments',
+] as const
+type Table = (typeof TABLES)[number]
 const LIMIT = { maxFileBytes: 20 * 1024 * 1024 }
 
 async function resetBucket() {
@@ -25,13 +36,8 @@ async function rowsOf(table: Table) {
 }
 
 async function snapshotTables() {
-  const [tags, moments, momentTags, attachments] = await Promise.all([
-    rowsOf('tags'),
-    rowsOf('moments'),
-    rowsOf('moment_tags'),
-    rowsOf('attachments'),
-  ])
-  return { tags, moments, momentTags, attachments }
+  const rows = await Promise.all(TABLES.map(rowsOf))
+  return Object.fromEntries(TABLES.map((table, index) => [table, rows[index]]))
 }
 
 async function snapshotBucket() {
@@ -66,17 +72,19 @@ async function seedAwkwardLife() {
     {
       title: 'Met Maya at the climbing gym',
       date: '2019-03-14',
-      endsOn: '2019-03-16',
-      mood: 4,
+      moods: ['excited', 'nervous'],
       highlight: true,
       note: 'Maya talked me into it.\n---\ntitle: not really\n---\nAfter the rule.\n\n# A heading\n- [ ] a list',
       people: ['Maya', 'Zoë Müller', 'O’Brien, "Bo" [the 2nd]'],
-      places: [{ name: 'Joe Rockheads', lat: 43.7001, lng: -79.34 }, '東京'],
-      themes: ['climbing', 'true'],
+      place: 'Joe Rockheads',
+      tags: ['climbing', 'true', 'null: yes'],
     },
     jasper,
   )
-  await services.moments.add({ title: '.inf', date: '2020', note: '', mood: 1 }, web)
+  await services.moments.add(
+    { title: '.inf', date: '2020', note: '', place: '東京', moods: ['sad'] },
+    web,
+  )
   await services.moments.add(
     { title: 'a: b #c "d" \\ e', date: '2020-05', note: '\n\nstarts and ends with blanks\n\n' },
     web,
@@ -87,19 +95,21 @@ async function seedAwkwardLife() {
   )
   await services.moments.add({ title: 'Lunch', date: '2021-06-01' }, TEST_AUTHOR)
 
-  await services.tags.update({
-    kind: 'person',
+  await services.people.update({
     name: 'Maya',
     description: 'friend from the climbing gym: "purple" route #1\nsecond line',
     emoji: '🧗',
   })
-  await services.tags.update({
-    kind: 'place',
+  await services.places.update({
     name: '東京',
     description: 'Trip 日本',
     lat: 35.6762,
     lng: 139.6503,
   })
+  await services.places.update({ name: 'Joe Rockheads', lat: 43.7001, lng: -79.34 })
+  await services.moods.update({ name: 'excited', valence: 4, emoji: '🤩' })
+  await services.moods.update({ name: 'sad', valence: -3 })
+  await services.tags.update({ name: 'climbing', emoji: '🧗' })
 
   for (const [momentId, seed, caption, contentType] of [
     [maya.moment.id, 10, 'First time on the purple route', 'image/jpeg'],
@@ -139,7 +149,10 @@ describe('import', () => {
 
     expect(summary).toEqual({
       moments: 5,
-      tags: tablesBefore.tags.length,
+      people: 3,
+      places: 2,
+      moods: 3,
+      tags: 3,
       photos: 3,
     })
     expect(await snapshotTables()).toEqual(tablesBefore)
@@ -164,11 +177,16 @@ describe('import', () => {
     expect(await snapshotBucket()).toEqual(bucket)
   })
 
-  it('keeps tags that no moment uses, and works on an empty export', async () => {
+  it('keeps names that no moment uses, and works on an empty export', async () => {
     const services = createTestServices()
-    await services.moments.add({ title: 'Lone', date: '2020', people: ['Nobody'] }, TEST_AUTHOR)
+    await services.moments.add(
+      { title: 'Lone', date: '2020', people: ['Nobody'], moods: ['odd'], tags: ['t'] },
+      TEST_AUTHOR,
+    )
     await env.DB.prepare('DELETE FROM moments').run()
     const before = await snapshotTables()
+    expect(before.people).toHaveLength(1)
+    expect(before.moods).toHaveLength(1)
     expect(before.tags).toHaveLength(1)
     const archive = await exportBytes()
     await resetDatabase()
@@ -182,7 +200,7 @@ describe('import', () => {
     const before = await snapshotTables()
     const bucketBefore = await snapshotBucket()
     await expect(createTestServices({ seed: 3 }).importer.importArchive(archive)).rejects.toThrow(
-      /only works on an empty mo-chi, and this one already has 5 moments and \d+ tags/,
+      /only works on an empty mo-chi, and this one already has 5 moments, 3 people, 2 places and 3 tags/,
     )
     expect(await snapshotTables()).toEqual(before)
     expect(await snapshotBucket()).toEqual(bucketBefore)
@@ -190,12 +208,26 @@ describe('import', () => {
 
   it('refuses when the database has only tags', async () => {
     const services = createTestServices()
-    await services.moments.add({ title: 'x', date: '2020', themes: ['t'] }, TEST_AUTHOR)
+    await services.moments.add({ title: 'x', date: '2020', tags: ['t'] }, TEST_AUTHOR)
     const archive = await exportBytes()
     await env.DB.prepare('DELETE FROM moments').run()
     await expect(createTestServices({ seed: 3 }).importer.importArchive(archive)).rejects.toThrow(
-      /0 moments and 1 tags/,
+      /0 moments, 0 people, 0 places and 1 tags/,
     )
+  })
+
+  it('replaces the starter moods of a new database with the exported moods', async () => {
+    await seedAwkwardLife()
+    const before = await snapshotTables()
+    const archive = await exportBytes()
+    await resetDatabase()
+    await resetBucket()
+    await env.DB.prepare(
+      `INSERT INTO moods (id, name, slug, emoji, valence, created_at)
+       VALUES ('f_happyaaa', 'happy', 'happy', '😊', 4, '2026-11-27T00:00:00.000Z')`,
+    ).run()
+    await createTestServices({ seed: 3 }).importer.importArchive(archive)
+    expect((await snapshotTables()).moods).toEqual(before.moods)
   })
 
   it('refuses a file that is not an export, with a message', async () => {
@@ -233,6 +265,15 @@ describe('import', () => {
           delete files[find(files, '/photos/')]
         }),
       ).rejects.toThrow(/moments\/.*which is not in the zip/)
+      await expectNothingWritten()
+    })
+
+    it('names a person missing from people.yaml', async () => {
+      await expect(
+        damagedImport((files) => {
+          files[find(files, 'people.yaml')] = new TextEncoder().encode('people: []\n')
+        }),
+      ).rejects.toThrow(/the person "Maya", which is not in people\.yaml/)
       await expectNothingWritten()
     })
 

@@ -1,16 +1,20 @@
 import type { SortOrder, YearCount } from '../contracts.ts'
-import type { Moment, MomentSource, Mood, PartialDate } from '../model.ts'
+import type { Moment, MomentSource, PartialDate } from '../model.ts'
 import { bulkInsertStatements } from './bulk.ts'
 import { likePattern, type MomentRow, momentFromRow } from './rows.ts'
 
 export interface MomentFilter {
   text?: string
-  /** Every tag id must be on the moment. */
-  tagIds?: string[]
+  /** Every one of these people must be on the moment. */
+  personIds?: string[]
+  placeId?: string
+  /** Every one of these moods must be on the moment. */
+  moodIds?: string[]
+  /** Every one of these tags must be on the moment. */
+  tags?: string[]
   from?: PartialDate
   /** Inclusive at its own precision: '2019' includes '2019-12-31'. */
   to?: PartialDate
-  mood?: Mood
   highlight?: boolean
 }
 
@@ -23,36 +27,33 @@ export interface NewMomentRow {
   id: string
   title: string
   occurredOn: PartialDate
-  endsOn: PartialDate | null
   note: string
-  mood: Mood | null
   highlight: boolean
+  placeId: string | null
   author: string
   source: MomentSource
   createdAt: string
 }
 
 export type MomentChanges = Partial<
-  Pick<Moment, 'title' | 'occurredOn' | 'endsOn' | 'note' | 'mood' | 'highlight'>
+  Pick<Moment, 'title' | 'occurredOn' | 'note' | 'highlight' | 'placeId'>
 >
 
 const CHANGE_COLUMNS = {
   title: 'title',
   occurredOn: 'occurred_on',
-  endsOn: 'ends_on',
   note: 'note',
-  mood: 'mood',
   highlight: 'highlight',
+  placeId: 'place_id',
 } satisfies Record<keyof MomentChanges, string>
 
 const MOMENT_COLUMNS = [
   'id',
   'title',
   'occurred_on',
-  'ends_on',
   'note',
-  'mood',
   'highlight',
+  'place_id',
   'author',
   'source',
   'created_at',
@@ -69,18 +70,17 @@ export function createMomentStore(db: D1Database) {
     insertStatement(row: NewMomentRow): D1PreparedStatement {
       return db
         .prepare(
-          `INSERT INTO moments (id, title, occurred_on, ends_on, note, mood, highlight, author,
+          `INSERT INTO moments (id, title, occurred_on, note, highlight, place_id, author,
              source, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           row.id,
           row.title,
           row.occurredOn,
-          row.endsOn,
           row.note,
-          row.mood,
           row.highlight ? 1 : 0,
+          row.placeId,
           row.author,
           row.source,
           row.createdAt,
@@ -88,7 +88,6 @@ export function createMomentStore(db: D1Database) {
         )
     },
 
-    /** Inserts a moment exactly as exported, keeping its id, author, source and timestamps. */
     /** Inserts moments exactly as exported, keeping ids, authors and times. */
     insertImportedStatements(moments: Moment[]): D1PreparedStatement[] {
       return bulkInsertStatements(db, {
@@ -98,10 +97,9 @@ export function createMomentStore(db: D1Database) {
           id: moment.id,
           title: moment.title,
           occurred_on: moment.occurredOn,
-          ends_on: moment.endsOn,
           note: moment.note,
-          mood: moment.mood,
           highlight: moment.highlight ? 1 : 0,
+          place_id: moment.placeId,
           author: moment.author,
           source: moment.source,
           created_at: moment.createdAt,
@@ -134,6 +132,15 @@ export function createMomentStore(db: D1Database) {
       return db
         .prepare(`UPDATE moments SET ${[...assignments, 'updated_at = ?'].join(', ')} WHERE id = ?`)
         .bind(...values, updatedAt, id)
+    },
+
+    /** Sets the place by slug, so it can run in the same batch that creates the place. */
+    setPlaceBySlugStatement(options: { momentId: string; slug: string | null }) {
+      return db
+        .prepare(
+          'UPDATE moments SET place_id = (SELECT id FROM places WHERE slug = ?) WHERE id = ?',
+        )
+        .bind(options.slug, options.momentId)
     },
 
     async get(id: string): Promise<Moment | null> {
@@ -196,11 +203,15 @@ function whereClause(filter: MomentFilter): { where: string; values: unknown[] }
     conditions.push("(title LIKE ? ESCAPE '\\' OR note LIKE ? ESCAPE '\\')")
     values.push(likePattern(filter.text), likePattern(filter.text))
   }
-  for (const tagId of filter.tagIds ?? []) {
+  for (const { table, column, value } of linkConditions(filter)) {
     conditions.push(
-      'EXISTS (SELECT 1 FROM moment_tags mt WHERE mt.moment_id = moments.id AND mt.tag_id = ?)',
+      `EXISTS (SELECT 1 FROM ${table} l WHERE l.moment_id = moments.id AND l.${column} = ?)`,
     )
-    values.push(tagId)
+    values.push(value)
+  }
+  if (filter.placeId) {
+    conditions.push('place_id = ?')
+    values.push(filter.placeId)
   }
   if (filter.from) {
     conditions.push('occurred_on >= ?')
@@ -210,14 +221,22 @@ function whereClause(filter: MomentFilter): { where: string; values: unknown[] }
     conditions.push('substr(occurred_on, 1, ?) <= ?')
     values.push(filter.to.length, filter.to)
   }
-  if (filter.mood !== undefined) {
-    conditions.push('mood = ?')
-    values.push(filter.mood)
-  }
   if (filter.highlight !== undefined) {
     conditions.push('highlight = ?')
     values.push(filter.highlight ? 1 : 0)
   }
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
   return { where, values }
+}
+
+function linkConditions(filter: MomentFilter) {
+  return [
+    ...(filter.personIds ?? []).map((value) => ({
+      table: 'moment_people',
+      column: 'person_id',
+      value,
+    })),
+    ...(filter.moodIds ?? []).map((value) => ({ table: 'moment_moods', column: 'mood_id', value })),
+    ...(filter.tags ?? []).map((value) => ({ table: 'moment_tags', column: 'tag', value })),
+  ]
 }

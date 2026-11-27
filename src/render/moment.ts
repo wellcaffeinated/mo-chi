@@ -1,6 +1,7 @@
 // One moment as markdown: the full export form (plan section 9) and the two-line list form
-// (plan section 7). Pure functions; Phase 5 export reuses renderMomentFull.
-import type { MomentView, Mood, Tag } from '../model.ts'
+// (plan section 7). Pure functions; the export reuses renderMomentFull.
+import type { MomentView } from '../model.ts'
+import { type MoodFace, moodFace } from '../services/mood-face.ts'
 import { yamlFlowList, yamlString } from './yaml.ts'
 
 /** A photo as written in the front matter; import rebuilds the attachment row from it. */
@@ -17,7 +18,7 @@ export interface MomentPhoto {
 }
 
 export interface RenderFullOptions {
-  /** Defaults to none: photo files are not stored until the upload phase. */
+  /** Defaults to none: only the export has the photo files at hand. */
   photos?: MomentPhoto[]
 }
 
@@ -26,12 +27,11 @@ export function renderMomentFull(moment: MomentView, options: RenderFullOptions 
     `id: ${moment.id}`,
     `title: ${yamlString(moment.title)}`,
     `date: ${moment.occurredOn}`,
-    ...(moment.endsOn === null ? [] : [`ends_on: ${moment.endsOn}`]),
-    ...(moment.mood === null ? [] : [`mood: ${moment.mood}`]),
     `highlight: ${moment.highlight}`,
+    `place: ${moment.place ? yamlString(moment.place.name) : 'null'}`,
     `people: ${yamlFlowList(names(moment.people))}`,
-    `places: ${yamlFlowList(names(moment.places))}`,
-    `themes: ${yamlFlowList(names(moment.themes))}`,
+    `moods: ${yamlFlowList(names(moment.moods))}`,
+    `tags: ${yamlFlowList(names(moment.tags))}`,
     ...photoLines(options.photos ?? []),
     `author: ${yamlString(moment.author)}`,
     `source: ${moment.source}`,
@@ -56,40 +56,34 @@ function photoLines(photos: MomentPhoto[]): string[] {
   ]
 }
 
-const MOOD_FACES = {
+const FACE_EMOJI = {
   1: '😣',
   2: '🙁',
   3: '😐',
   4: '🙂',
   5: '😄',
-} as const satisfies Record<Mood, string>
+} as const satisfies Record<MoodFace, string>
 
 /**
  * ```
  * - 2019-03-14 · **Met Maya at the climbing gym** (m_7f3k2a9q) · 🙂4 · ★
- *   Maya, Jasper · Joe Rockheads · #climbing · 2 photos
+ *   Joe Rockheads · Maya, Jasper · excited, nervous · #climbing · 2 photos
  * ```
  * The second line is left out when the moment has nothing to show on it.
  */
 export function renderMomentLine(moment: MomentView): string {
-  const when =
-    moment.endsOn === null ? moment.occurredOn : `${moment.occurredOn} → ${moment.endsOn}`
+  const face = moodFace(moment.moods)
   const first = [
-    when,
+    moment.occurredOn,
     `**${moment.title}** (${moment.id})`,
-    ...(moment.mood === null ? [] : [`${MOOD_FACES[moment.mood]}${moment.mood}`]),
+    ...(face === null ? [] : [`${FACE_EMOJI[face]}${face}`]),
     ...(moment.highlight ? ['★'] : []),
   ]
   const second = [
+    ...(moment.place ? [moment.place.name] : []),
     ...(moment.people.length ? [names(moment.people).join(', ')] : []),
-    ...(moment.places.length ? [names(moment.places).join(', ')] : []),
-    ...(moment.themes.length
-      ? [
-          names(moment.themes)
-            .map((name) => `#${name}`)
-            .join(' '),
-        ]
-      : []),
+    ...(moment.moods.length ? [names(moment.moods).join(', ')] : []),
+    ...(moment.tags.length ? [moment.tags.map((tag) => `#${tag.name}`).join(' ')] : []),
     ...(moment.photos.length > 0 ? [photoCountText(moment.photos.length)] : []),
   ]
   const lines = [`- ${first.join(' · ')}`, ...(second.length ? [`  ${second.join(' · ')}`] : [])]
@@ -100,6 +94,6 @@ function photoCountText(count: number): string {
   return count === 1 ? '1 photo' : `${count} photos`
 }
 
-function names(tags: Tag[]): string[] {
-  return tags.map((tag) => tag.name)
+function names(items: { name: string }[]): string[] {
+  return items.map((item) => item.name)
 }

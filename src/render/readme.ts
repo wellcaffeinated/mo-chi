@@ -7,6 +7,9 @@ const FORMAT_VERSION_LINE = /^Format version: (\d+)$/m
 
 export interface ExportCounts {
   moments: number
+  people: number
+  places: number
+  moods: number
   tags: number
   photos: number
 }
@@ -18,14 +21,15 @@ export function renderExportReadme(options: { exportedOn: string; counts: Export
     '',
     `Format version: ${EXPORT_FORMAT_VERSION}`,
     '',
-    `Exported on ${exportedOn}: ${counts.moments} moments, ${counts.tags} tags, ${counts.photos} photos.`,
+    `Exported on ${exportedOn}: ${counts.moments} moments, ${counts.people} people, ${counts.places} places, ${counts.moods} moods, ${counts.tags} tags, ${counts.photos} photos.`,
     '',
     '- `moments/` has one markdown file per moment. The front matter holds every field and the',
     '  note is the body.',
     '- `photos/` has the photo files, named by attachment id. Each moment lists its photos.',
-    '- `tags.yaml` has every person, place and theme with its description, emoji and coordinates.',
+    '- `people.yaml`, `places.yaml`, `moods.yaml` and `tags.yaml` have every person, place,',
+    '  mood and tag with its details. Moments name them; names match by slug (tags by text).',
     '',
-    'Importing this folder (zipped) into an empty mo-chi brings back every moment, tag and photo',
+    'Importing this folder (zipped) into an empty mo-chi brings back every moment, name and photo',
     'exactly as it was, ids and timestamps included.',
     '',
   ].join('\n')

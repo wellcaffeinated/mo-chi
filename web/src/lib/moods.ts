@@ -1,6 +1,18 @@
-// The word for each mood (1 rough to 5 wonderful), shared by the mochi face and the detail page.
-export const MOOD_LABELS = ['no mood', 'rough', 'low', 'okay', 'good', 'wonderful'] as const
+// The word for each mochi face (1 rough to 5 wonderful), shared by the face and the detail page.
+import type { MoodFace } from '../../../src/services/mood-face.ts'
 
-export function moodLabel(mood: number | null): string {
-  return MOOD_LABELS[mood ?? 0] ?? MOOD_LABELS[0]
+const FACE_LABELS = {
+  1: 'rough',
+  2: 'low',
+  3: 'okay',
+  4: 'good',
+  5: 'wonderful',
+} as const satisfies Record<MoodFace, string>
+
+const NO_FACE_LABEL = 'no mood'
+
+export function faceLabel(face: MoodFace | null): string {
+  return face === null ? NO_FACE_LABEL : FACE_LABELS[face]
 }
+
+export { type MoodFace, moodFace } from '../../../src/services/mood-face.ts'

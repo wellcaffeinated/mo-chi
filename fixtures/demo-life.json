@@ -1,339 +1,296 @@
 {
-  "version": 1,
+  "version": 2,
   "about": "Fictional demo data for mo-chi. Not real people.",
-  "tags": [
+  "people": [
     {
-      "kind": "person",
       "name": "Sam Rivera",
       "description": "partner, climbs too",
       "emoji": "🌿"
     },
     {
-      "kind": "person",
       "name": "Maya Chen",
       "description": "friend from the climbing gym",
       "emoji": "🧗"
     },
     {
-      "kind": "person",
       "name": "Dani Kowalski",
       "description": "climbing gym friend, Tuesday crew"
     },
     {
-      "kind": "person",
       "name": "Owen Mercer",
       "description": "Tuesday crew, plays bass"
     },
     {
-      "kind": "person",
       "name": "Leah Park",
       "description": "photo club friend from Montréal"
     },
     {
-      "kind": "person",
       "name": "Dev Shah",
       "description": "belay coach at the gym"
     },
     {
-      "kind": "person",
       "name": "Zoë Laurent",
       "description": "best friend from Concordia",
       "emoji": "🎨"
     },
     {
-      "kind": "person",
       "name": "Priya Raman",
       "description": "roommate in Montréal, now in Calgary"
     },
     {
-      "kind": "person",
       "name": "Tomás Ruiz",
       "description": "roommate in Montréal, makes terrible lasagne"
     },
     {
-      "kind": "person",
       "name": "Ahmed Haddad",
       "description": "classmate from Stats 201"
     },
     {
-      "kind": "person",
       "name": "Ines Moreau",
       "description": "artist with a small gallery in Montréal"
     },
     {
-      "kind": "person",
       "name": "Marcus Hill",
       "description": "ex, 2016 to 2018"
     },
     {
-      "kind": "person",
       "name": "Sofia Marchetti",
       "description": "running club, Sunday long runs",
       "emoji": "🏃"
     },
     {
-      "kind": "person",
       "name": "Hannah Lowe",
       "description": "manager at Lumen Health"
     },
     {
-      "kind": "person",
       "name": "Nadia Rahman",
       "description": "coworker, design lead"
     },
     {
-      "kind": "person",
       "name": "Winston Feng",
       "description": "landlord on Kensington"
     },
     {
-      "kind": "person",
       "name": "Lucía Ferreira",
       "description": "neighbour in Riverdale"
     },
     {
-      "kind": "person",
       "name": "Jordan Pike",
       "description": "high school friend from Halifax"
     },
     {
-      "kind": "person",
       "name": "Bea Thornton",
       "description": "childhood friend from Halifax"
     },
     {
-      "kind": "person",
       "name": "Ngozi Okafor",
       "description": "mum",
       "emoji": "🌺"
     },
     {
-      "kind": "person",
       "name": "Emeka Okafor",
       "description": "dad"
     },
     {
-      "kind": "person",
       "name": "Chidi Okafor",
       "description": "older brother"
     },
     {
-      "kind": "person",
       "name": "Ify Okafor",
       "description": "cousin, grew up next door to Nana"
     },
     {
-      "kind": "person",
       "name": "Obinna Okafor",
       "description": "uncle"
     },
     {
-      "kind": "person",
       "name": "Ada Okafor",
       "description": "Nana, Dad's mum"
-    },
+    }
+  ],
+  "places": [
     {
-      "kind": "place",
       "name": "Joe Rockheads",
       "description": "climbing gym on the waterfront",
       "lat": 43.64,
       "lng": -79.38
     },
     {
-      "kind": "place",
       "name": "Point Pleasant Park",
       "description": "the big park at the end of the peninsula in Halifax",
       "lat": 44.63,
       "lng": -63.58
     },
     {
-      "kind": "place",
       "name": "Nana's house",
       "description": "Halifax, where Nana lived for forty years",
       "lat": 44.65,
       "lng": -63.6
     },
     {
-      "kind": "place",
       "name": "Dartmouth Ferry",
       "description": "the harbour ferry we took every summer",
       "lat": 44.67,
       "lng": -63.56
     },
     {
-      "kind": "place",
       "name": "Dalhousie University",
       "lat": 44.636,
       "lng": -63.591
     },
     {
-      "kind": "place",
       "name": "Mont-Royal lookout",
       "description": "where we watched the sunsets in Montréal",
       "lat": 45.504,
       "lng": -73.587
     },
     {
-      "kind": "place",
       "name": "Concordia University",
       "description": "where I did my degree",
       "lat": 45.495,
       "lng": -73.578
     },
     {
-      "kind": "place",
       "name": "Jean-Talon Market",
       "description": "Saturday market in Montréal",
       "lat": 45.536,
       "lng": -73.615
     },
     {
-      "kind": "place",
       "name": "Le Petit Atelier Café",
       "description": "study spot with bad wifi and good croissants",
       "lat": 45.52,
       "lng": -73.58
     },
     {
-      "kind": "place",
       "name": "Trinity Bellwoods Park",
       "description": "picnics and cheap wine",
       "lat": 43.647,
       "lng": -79.415
     },
     {
-      "kind": "place",
       "name": "Kensington Market",
       "description": "where I lived for two years",
       "lat": 43.654,
       "lng": -79.402
     },
     {
-      "kind": "place",
       "name": "Toronto Islands",
       "description": "ferry ride away from downtown",
       "lat": 43.627,
       "lng": -79.378
     },
     {
-      "kind": "place",
       "name": "Riverdale Farm",
       "description": "free farm in the middle of the city",
       "lat": 43.67,
       "lng": -79.358
     },
     {
-      "kind": "place",
       "name": "Scarborough Bluffs",
       "description": "cold walks on the cliffs",
       "lat": 43.707,
       "lng": -79.24
     },
     {
-      "kind": "place",
       "name": "Lake Joseph cottage",
       "description": "Sam's family cottage in Muskoka"
     },
     {
-      "kind": "place",
       "name": "Algonquin Park",
       "description": "canoe trips and bad weather",
       "lat": 45.58,
       "lng": -78.35
     },
     {
-      "kind": "place",
       "name": "Lisbon",
       "description": "trip with Maya and Dani",
       "lat": 38.72,
       "lng": -9.14
     },
     {
-      "kind": "place",
       "name": "Oaxaca",
       "description": "trip with Sam, a very long bus ride",
       "lat": 17.06,
       "lng": -96.73
     },
     {
-      "kind": "place",
       "name": "Lumen Health office",
       "description": "King Street West, the job from 2017",
       "lat": 43.645,
       "lng": -79.396
     },
     {
-      "kind": "place",
       "name": "The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale",
       "description": "neighbourhood co-op bakery downstairs from the Parkdale flat",
       "lat": 43.637,
       "lng": -79.44
     },
     {
-      "kind": "place",
       "name": "Victoria General Hospital",
       "description": "Halifax hospital",
       "lat": 44.64,
       "lng": -63.579
+    }
+  ],
+  "moods": [
+    {
+      "name": "nostalgic",
+      "valence": 1,
+      "emoji": "🥹"
     },
     {
-      "kind": "theme",
+      "name": "nervous",
+      "valence": -1
+    },
+    {
+      "name": "proud"
+    }
+  ],
+  "tags": [
+    {
       "name": "climbing"
     },
     {
-      "kind": "theme",
       "name": "running"
     },
     {
-      "kind": "theme",
       "name": "cooking"
     },
     {
-      "kind": "theme",
       "name": "family"
     },
     {
-      "kind": "theme",
       "name": "grief"
     },
     {
-      "kind": "theme",
       "name": "moving"
     },
     {
-      "kind": "theme",
       "name": "work"
     },
     {
-      "kind": "theme",
       "name": "travel"
     },
     {
-      "kind": "theme",
       "name": "music"
     },
     {
-      "kind": "theme",
       "name": "photography"
     },
     {
-      "kind": "theme",
       "name": "school"
     },
     {
-      "kind": "theme",
       "name": "birthdays"
     },
     {
-      "kind": "theme",
       "name": "friendship"
     },
     {
-      "kind": "theme",
       "name": "reading"
     },
     {
-      "kind": "theme",
       "name": "winter"
     }
   ],
@@ -341,10 +298,11 @@
     {
       "title": "First day of school in Halifax",
       "date": "1999-09-07",
+      "note": "Mum ironed my shirt twice. I cried at the gate and had forgotten about it by lunch.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["school"],
-      "mood": 3,
+      "moods": ["calm"],
+      "tags": ["school"],
       "photos": [
         {
           "caption": "Backpack bigger than me"
@@ -352,33 +310,31 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Mum ironed my shirt twice. I cried at the gate and had forgotten about it by lunch."
+      ]
     },
     {
       "title": "Chidi's bike crash on Quinpool",
       "date": "2000",
+      "note": "He insisted he was fine, then fainted at the dinner table.",
       "author": "robin",
       "people": ["Chidi Okafor"],
-      "themes": ["family"],
-      "mood": 2,
+      "moods": ["anxious", "nervous"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Chidi's bike, bent wheel"
         }
-      ],
-      "note": "He insisted he was fine, then fainted at the dinner table."
+      ]
     },
     {
       "title": "Nana's summer, the first one I remember",
       "date": "2001-07-02",
-      "ends_on": "2001-08-31",
       "note": "Tomato stakes, porch swing, and Nana singing while she weeded.",
-      "mood": 5,
       "author": "robin",
+      "place": "Nana's house",
       "people": ["Ada Okafor", "Ify Okafor"],
-      "places": ["Nana's house"],
-      "themes": ["family"],
+      "moods": ["excited"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Nana's garden with the tomato stakes"
@@ -404,10 +360,11 @@
     {
       "title": "Walk in Point Pleasant with Dad",
       "date": "2002-10-12",
+      "note": "Dad named every bird we saw, including two he made up. The heron was the only real one.",
       "author": "robin",
+      "place": "Point Pleasant Park",
       "people": ["Emeka Okafor"],
-      "places": ["Point Pleasant Park"],
-      "themes": ["family"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Dad pointing at a heron"
@@ -415,16 +372,15 @@
         {
           "caption": "Path through the spruce"
         }
-      ],
-      "note": "Dad named every bird we saw, including two he made up. The heron was the only real one."
+      ]
     },
     {
       "title": "Ferry ride with Dad",
       "date": "2003-05-18",
       "author": "robin",
+      "place": "Dartmouth Ferry",
       "people": ["Emeka Okafor"],
-      "places": ["Dartmouth Ferry"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
       "photos": [
         {
           "caption": "Gulls fighting over a chip"
@@ -434,23 +390,22 @@
     {
       "title": "Mum's birthday, my first cake",
       "date": "2003-06-22",
+      "note": "The icing was thick enough to stand a spoon in. She ate two slices anyway.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays", "cooking"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["birthdays", "cooking"],
       "photos": [
         {
           "caption": "Cake with too much icing"
         }
-      ],
-      "note": "The icing was thick enough to stand a spoon in. She ate two slices anyway."
+      ]
     },
     {
       "title": "Grade 4 science fair, volcano",
       "date": "2004",
       "author": "robin",
-      "themes": ["school"],
-      "photos": []
+      "tags": ["school"]
     },
     {
       "title": "Learned to ride without training wheels",
@@ -465,11 +420,12 @@
     {
       "title": "Obinna's wedding",
       "date": "2005-09-10",
+      "note": "Long night, longer speeches.\n\nThe best part was watching Dad dance to music he had picked himself. Mum ended up holding his shoes for most of the second half.",
+      "highlight": true,
       "author": "robin",
       "people": ["Obinna Okafor", "Ngozi Okafor", "Emeka Okafor"],
-      "themes": ["family"],
-      "mood": 5,
-      "highlight": true,
+      "moods": ["happy", "proud"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "The whole table, mid-dance"
@@ -489,14 +445,13 @@
         {
           "caption": "Sparklers in the car park"
         }
-      ],
-      "note": "Long night, longer speeches.\n\nThe best part was watching Dad dance to music he had picked himself. Mum ended up holding his shoes for most of the second half."
+      ]
     },
     {
       "title": "Recorder concert",
       "date": "2005-12-15",
       "author": "robin",
-      "themes": ["music"],
+      "tags": ["music"],
       "photos": [
         {
           "caption": "Recorder, slightly bent"
@@ -506,11 +461,11 @@
     {
       "title": "Nana's stories over the stove",
       "date": "2006",
+      "note": "She made me say the recipe back to her before I was allowed to taste it.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["family", "cooking"],
-      "mood": 4,
-      "note": "She made me say the recipe back to her before I was allowed to taste it.",
+      "moods": ["content", "nostalgic"],
+      "tags": ["family", "cooking"],
       "photos": [
         {
           "caption": "Nana's pot, dented and perfect"
@@ -521,16 +476,16 @@
       "title": "Read Dad's old atlas cover to cover",
       "date": "2006",
       "author": "robin",
-      "themes": ["reading"],
-      "photos": []
+      "tags": ["reading"]
     },
     {
       "title": "Sleepover in the basement with Ify",
       "date": "2007-02-03",
+      "note": "We stayed up telling ghost stories, then both slept with the light on.",
       "author": "robin",
       "people": ["Ify Okafor"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Sleeping bags in a row"
@@ -538,16 +493,15 @@
         {
           "caption": ""
         }
-      ],
-      "note": "We stayed up telling ghost stories, then both slept with the light on."
+      ]
     },
     {
       "title": "Broke my arm at the park",
       "date": "2007-07",
-      "author": "robin",
-      "places": ["Point Pleasant Park"],
-      "mood": 1,
       "note": "Dad carried me the whole way back.",
+      "author": "robin",
+      "place": "Point Pleasant Park",
+      "moods": ["sad"],
       "photos": [
         {
           "caption": "Cast, signed by everyone"
@@ -557,25 +511,25 @@
     {
       "title": "Mum's birthday, the sponge cake disaster",
       "date": "2008-06-22",
+      "note": "It sank in the middle. We covered it in strawberries and called it a choice.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays", "cooking"],
-      "mood": 3,
+      "moods": ["content", "tired"],
+      "tags": ["birthdays", "cooking"],
       "photos": [
         {
           "caption": "The cake that sank"
         }
-      ],
-      "note": "It sank in the middle. We covered it in strawberries and called it a choice."
+      ]
     },
     {
       "title": "Nana's house, summer of the long evenings",
       "date": "2008-07-05",
-      "ends_on": "2008-08-10",
+      "note": "Ify and I counted fireflies until the jar was full, let them all go, and started again.",
       "author": "robin",
+      "place": "Nana's house",
       "people": ["Ada Okafor", "Ify Okafor"],
-      "places": ["Nana's house"],
-      "themes": ["family"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Fireflies in a jar"
@@ -586,16 +540,16 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Ify and I counted fireflies until the jar was full, let them all go, and started again."
+      ]
     },
     {
       "title": "Snowball fight on the Common with Bea",
       "date": "2009-01-17",
+      "note": "Bea hit me in the back of the neck with a perfect ball of ice. I still think she cheated.",
       "author": "robin",
       "people": ["Bea Thornton"],
-      "themes": ["winter", "friendship"],
-      "mood": 5,
+      "moods": ["happy", "proud"],
+      "tags": ["winter", "friendship"],
       "photos": [
         {
           "caption": "Bea mid-throw"
@@ -603,15 +557,14 @@
         {
           "caption": "Red mittens"
         }
-      ],
-      "note": "Bea hit me in the back of the neck with a perfect ball of ice. I still think she cheated."
+      ]
     },
     {
       "title": "First camera, a secondhand Pentax",
       "date": "2009-12",
-      "author": "robin",
-      "themes": ["photography"],
       "note": "Took four hundred photos of the same fence.",
+      "author": "robin",
+      "tags": ["photography"],
       "photos": [
         {
           "caption": "Test shot of the kitchen"
@@ -623,14 +576,13 @@
       "date": "2010",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["family"],
-      "photos": []
+      "tags": ["family"]
     },
     {
       "title": "Halifax snowstorm, school closed for three days",
       "date": "2010",
       "author": "robin",
-      "themes": ["winter"],
+      "tags": ["winter"],
       "photos": [
         {
           "caption": ""
@@ -641,59 +593,59 @@
       "title": "First job, folding flyers for a pizza place",
       "date": "2010",
       "author": "robin",
-      "themes": ["work"],
-      "mood": 2,
-      "photos": []
+      "moods": ["anxious", "nervous"],
+      "tags": ["work"]
     },
     {
       "title": "Chidi leaves for university",
       "date": "2010-08-29",
+      "note": "Mum made him take three tins of food and a rice cooker. He said he would not use the rice cooker. He did.",
       "author": "robin",
       "people": ["Chidi Okafor"],
-      "themes": ["family"],
-      "mood": 3,
+      "moods": ["calm"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Car packed to the roof"
         }
-      ],
-      "note": "Mum made him take three tins of food and a rice cooker. He said he would not use the rice cooker. He did."
+      ]
     },
     {
       "title": "Bea and I on the Dartmouth ferry",
       "date": "2011",
+      "note": "Bea wanted to ride to the far end and back twice. Nobody argued with her.",
       "author": "robin",
+      "place": "Dartmouth Ferry",
       "people": ["Bea Thornton"],
-      "places": ["Dartmouth Ferry"],
-      "themes": ["friendship"],
-      "note": "Bea wanted to ride to the far end and back twice. Nobody argued with her."
+      "tags": ["friendship"]
     },
     {
       "title": "Grade 9 band audition",
       "date": "2011-09-20",
       "author": "robin",
-      "themes": ["music", "school"],
-      "mood": 3
+      "moods": ["calm"],
+      "tags": ["music", "school"]
     },
     {
       "title": "Chords with Jordan on the back step",
       "date": "2011-11-04",
+      "note": "We played the same four chords for an hour. Jordan said that was the point.",
       "author": "robin",
       "people": ["Jordan Pike"],
-      "themes": ["music", "friendship"],
+      "tags": ["music", "friendship"],
       "photos": [
         {
           "caption": "Jordan's chord chart"
         }
-      ],
-      "note": "We played the same four chords for an hour. Jordan said that was the point."
+      ]
     },
     {
       "title": "Nana's 80th at the church hall",
       "date": "2012-03-04",
+      "note": "Nana gave a speech that was mostly about the price of eggs. It was the best speech of the night.\n\nWe ran out of cake before the second hour, and Ify swore it was her fault for not counting.",
       "author": "robin",
       "people": ["Ada Okafor", "Ngozi Okafor", "Obinna Okafor", "Ify Okafor"],
-      "themes": ["family"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Nana cutting the cake with a butter knife"
@@ -707,28 +659,27 @@
         {
           "caption": "Everyone in one photo, finally"
         }
-      ],
-      "note": "Nana gave a speech that was mostly about the price of eggs. It was the best speech of the night.\n\nWe ran out of cake before the second hour, and Ify swore it was her fault for not counting."
+      ]
     },
     {
       "title": "Mum's birthday, the lemon cake year",
       "date": "2012-06-22",
+      "note": "Lemon cake, extra zest, because the last one was too polite.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["birthdays"],
       "photos": [
         {
           "caption": "Lemon cake, halfway down"
         }
-      ],
-      "note": "Lemon cake, extra zest, because the last one was too polite."
+      ]
     },
     {
       "title": "Photo club at school",
       "date": "2012-09",
       "author": "robin",
-      "themes": ["photography", "school"],
+      "tags": ["photography", "school"],
       "photos": [
         {
           "caption": "Darkroom smell, red light"
@@ -739,8 +690,8 @@
       "title": "Tour of Dalhousie",
       "date": "2012-10-14",
       "author": "robin",
-      "places": ["Dalhousie University"],
-      "themes": ["school"],
+      "place": "Dalhousie University",
+      "tags": ["school"],
       "photos": [
         {
           "caption": "Old brick, new sign"
@@ -751,7 +702,7 @@
       "title": "First snow of 2012, nobody went to class",
       "date": "2012-11-20",
       "author": "robin",
-      "themes": ["winter", "school"],
+      "tags": ["winter", "school"],
       "photos": [
         {
           "caption": "School steps under snow"
@@ -764,34 +715,33 @@
     {
       "title": "Jordan's grad party",
       "date": "2013-06-21",
+      "note": "**Jordan's mum** made a sheet cake with our class photo on it, and nobody could find the knife.",
       "author": "robin",
       "people": ["Jordan Pike", "Bea Thornton"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "**Jordan's mum** made a sheet cake with our class photo on it, and nobody could find the knife."
+      ]
     },
     {
       "title": "The drive from Halifax to Montréal in one long push with Dad, a rented minivan that smelled of wet dog, two bad gas-station coffees, a detour through Fredericton, and finally agreeing on the radio",
       "date": "2013-08-24",
+      "note": "Dad drove the first six hours and I drove the rest. We argued about the radio from Fredericton to the Quebec border.\n\nWe stopped at the Fredericton services and bought the worst pie either of us has ever eaten. Dad still brings it up.",
       "author": "robin",
       "people": ["Emeka Okafor"],
-      "themes": ["moving", "travel"],
-      "mood": 3,
-      "note": "Dad drove the first six hours and I drove the rest. We argued about the radio from Fredericton to the Quebec border.\n\nWe stopped at the Fredericton services and bought the worst pie either of us has ever eaten. Dad still brings it up."
+      "moods": ["calm"],
+      "tags": ["moving", "travel"]
     },
     {
       "title": "Living in Montréal",
       "date": "2013-08-25",
-      "ends_on": "2017-05-15",
       "note": "Four winters, two apartments and one very loud radiator.",
       "author": "robin",
-      "places": ["Concordia University"],
-      "themes": ["moving", "school"],
+      "place": "Concordia University",
+      "tags": ["moving", "school"],
       "photos": [
         {
           "caption": "Our first apartment, the radiator"
@@ -801,11 +751,12 @@
     {
       "title": "First week at Concordia",
       "date": "2013-09-02",
+      "note": "Tomás and Priya found the same cheap couch on the same day. We carried it up four flights and it was worth it.",
       "author": "robin",
+      "place": "Concordia University",
       "people": ["Tomás Ruiz", "Priya Raman"],
-      "places": ["Concordia University"],
-      "themes": ["school", "friendship"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["school", "friendship"],
       "photos": [
         {
           "caption": "Orientation lanyard"
@@ -813,17 +764,16 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Tomás and Priya found the same cheap couch on the same day. We carried it up four flights and it was worth it."
+      ]
     },
     {
       "title": "Tomás's lasagne, round one",
       "date": "2013-10",
+      "note": "Tomás calls it deconstructed. It is not.",
       "author": "robin",
       "people": ["Tomás Ruiz"],
-      "themes": ["cooking"],
-      "mood": 2,
-      "note": "Tomás calls it deconstructed. It is not.",
+      "moods": ["anxious", "nervous"],
+      "tags": ["cooking"],
       "photos": [
         {
           "caption": "The lasagne, before it fell apart"
@@ -833,12 +783,12 @@
     {
       "title": "Mont-Royal sunset with Priya and Zoë",
       "date": "2013-10-19",
-      "author": "robin",
-      "people": ["Priya Raman", "Zoë Laurent"],
-      "places": ["Mont-Royal lookout"],
-      "themes": ["friendship"],
-      "mood": 5,
       "highlight": true,
+      "author": "robin",
+      "place": "Mont-Royal lookout",
+      "people": ["Priya Raman", "Zoë Laurent"],
+      "moods": ["excited"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "The three of us, squinting"
@@ -851,10 +801,11 @@
     {
       "title": "Saturday at Jean-Talon Market",
       "date": "2013-11-09",
+      "note": "Zoë haggled over a single peach. She won, and then she made me carry the bag.",
       "author": "robin",
+      "place": "Jean-Talon Market",
       "people": ["Zoë Laurent"],
-      "places": ["Jean-Talon Market"],
-      "themes": ["cooking"],
+      "tags": ["cooking"],
       "photos": [
         {
           "caption": "Strawberries nobody needed"
@@ -865,45 +816,45 @@
         {
           "caption": "Zoë haggling in bad French"
         }
-      ],
-      "note": "Zoë haggled over a single peach. She won, and then she made me carry the bag."
+      ]
     },
     {
       "title": "First snow, Montréal",
       "date": "2013-12-03",
       "author": "robin",
-      "themes": ["winter"],
-      "mood": 4
+      "moods": ["happy"],
+      "tags": ["winter"]
     },
     {
       "title": "Met Ahmed in Stats 201",
       "date": "2014-01-14",
+      "note": "He asked me to explain a p-value. I failed, and he laughed kindly.",
       "author": "robin",
       "people": ["Ahmed Haddad"],
-      "themes": ["school"],
-      "note": "He asked me to explain a p-value. I failed, and he laughed kindly."
+      "tags": ["school"]
     },
     {
       "title": "Study nights at Le Petit Atelier",
       "date": "2014-02",
+      "note": "The wifi went out every Thursday at 8pm, which was honestly the only quiet time we got.",
       "author": "robin",
+      "place": "Le Petit Atelier Café",
       "people": ["Ahmed Haddad"],
-      "places": ["Le Petit Atelier Café"],
-      "themes": ["school"],
-      "mood": 3,
+      "moods": ["calm"],
+      "tags": ["school"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "The wifi went out every Thursday at 8pm, which was honestly the only quiet time we got."
+      ]
     },
     {
       "title": "Pottery class with Ines",
       "date": "2014-02-22",
+      "note": "Ines's bowl was perfect. Mine looked like a potato that had given up.",
       "author": "robin",
       "people": ["Ines Moreau"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Lopsided bowl"
@@ -911,16 +862,16 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Ines's bowl was perfect. Mine looked like a potato that had given up."
+      ]
     },
     {
       "title": "Ahmed's 22nd, karaoke until 2am",
       "date": "2014-04-26",
+      "note": "Priya sang a whole power ballad, then all four of us sang it twice more to close the bar.",
       "author": "robin",
       "people": ["Ahmed Haddad", "Zoë Laurent", "Priya Raman", "Tomás Ruiz"],
-      "themes": ["music", "friendship"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["music", "friendship"],
       "photos": [
         {
           "caption": "Tomás on the bar stool"
@@ -934,46 +885,46 @@
         {
           "caption": "Zoë refusing to sing"
         }
-      ],
-      "note": "Priya sang a whole power ballad, then all four of us sang it twice more to close the bar."
+      ]
     },
     {
       "title": "Summer research assistant job",
       "date": "2014-06",
+      "note": "Mostly washing glassware and reading papers nobody else wanted. I liked it more than I expected.",
       "author": "robin",
-      "themes": ["work", "school"],
+      "tags": ["work", "school"],
       "photos": [
         {
           "caption": "Lab bench, labelled in marker"
         }
-      ],
-      "note": "Mostly washing glassware and reading papers nobody else wanted. I liked it more than I expected."
+      ]
     },
     {
       "title": "Mum's birthday on FaceTime from Montréal",
       "date": "2014-06-22",
+      "note": "The call dropped twice. A week later she told the whole church I was busy being a scientist.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays"],
-      "mood": 3,
-      "note": "The call dropped twice. A week later she told the whole church I was busy being a scientist."
+      "moods": ["calm"],
+      "tags": ["birthdays"]
     },
     {
       "title": "Ines's gallery opening",
       "date": "2014-07",
+      "note": "Crowded, warm, and the good wine ran out by eight. I bought a small print with my last twenty.",
       "author": "robin",
       "people": ["Ines Moreau"],
-      "themes": ["photography"],
-      "mood": 4,
-      "note": "Crowded, warm, and the good wine ran out by eight. I bought a small print with my last twenty."
+      "moods": ["content", "nostalgic"],
+      "tags": ["photography"]
     },
     {
       "title": "Halloween on the whole floor",
       "date": "2014-10-31",
+      "note": "Tomás went as a lighthouse and nobody could tell what he was. Priya made a pizza costume out of cardboard and a lot of tape.",
       "author": "robin",
       "people": ["Priya Raman", "Tomás Ruiz", "Zoë Laurent", "Ahmed Haddad"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Tomás as a very unconvincing lighthouse"
@@ -987,16 +938,15 @@
         {
           "caption": "Everyone in the hallway"
         }
-      ],
-      "note": "Tomás went as a lighthouse and nobody could tell what he was. Priya made a pizza costume out of cardboard and a lot of tape."
+      ]
     },
     {
       "title": "Zoë's short film, shot on a borrowed camera",
       "date": "2014-11-08",
       "author": "robin",
       "people": ["Zoë Laurent"],
-      "themes": ["photography", "work"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["photography", "work"],
       "photos": [
         {
           "caption": "Set, held together with tape"
@@ -1009,31 +959,30 @@
     {
       "title": "Ahmed's thesis draft",
       "date": "2015",
+      "note": "He sent it at 3am with the subject line 'please read.' I read it at 8.",
       "author": "robin",
       "people": ["Ahmed Haddad"],
-      "themes": ["school"],
+      "tags": ["school"],
       "photos": [
         {
           "caption": "Coffee-stained draft"
         }
-      ],
-      "note": "He sent it at 3am with the subject line 'please read.' I read it at 8."
+      ]
     },
     {
       "title": "Ines's residency year",
       "date": "2015",
+      "note": "A year in a shared studio with bad heating and very good light. She sent me a photo of every sunset.",
       "author": "robin",
       "people": ["Ines Moreau"],
-      "themes": ["photography"],
-      "photos": [],
-      "note": "A year in a shared studio with bad heating and very good light. She sent me a photo of every sunset."
+      "tags": ["photography"]
     },
     {
       "title": "Minus 30 and a broken scarf",
       "date": "2015-01",
       "author": "robin",
-      "themes": ["winter"],
-      "mood": 2,
+      "moods": ["tired"],
+      "tags": ["winter"],
       "photos": [
         {
           "caption": ""
@@ -1043,9 +992,10 @@
     {
       "title": "Ski weekend in the Laurentians",
       "date": "2015-01-24",
+      "note": "Priya fell off the chairlift once and then insisted on the chair again. We drank hot chocolate in a lodge that smelled of wet wool.\n\n- Cabin for four\n- Rented skis, two left feet\n- One very fast green run",
       "author": "robin",
       "people": ["Priya Raman"],
-      "themes": ["winter", "travel"],
+      "tags": ["winter", "travel"],
       "photos": [
         {
           "caption": "Chairlift, frozen eyelashes"
@@ -1053,18 +1003,17 @@
         {
           "caption": "Priya in a borrowed suit"
         }
-      ],
-      "note": "Priya fell off the chairlift once and then insisted on the chair again. We drank hot chocolate in a lodge that smelled of wet wool.\n\n- Cabin for four\n- Rented skis, two left feet\n- One very fast green run"
+      ]
     },
     {
       "title": "Algonquin canoe trip with Priya",
       "date": "2015-08-06",
-      "ends_on": "2015-08-09",
+      "note": "**Four portages, one swamp, zero regrets.** Priya's map was upside down for most of day two, which she still denies.",
       "author": "robin",
+      "place": "Algonquin Park",
       "people": ["Priya Raman"],
-      "places": ["Algonquin Park"],
-      "themes": ["travel", "friendship"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["travel", "friendship"],
       "photos": [
         {
           "caption": "Loading the canoe in the rain"
@@ -1081,58 +1030,55 @@
         {
           "caption": "Portage, number three"
         }
-      ],
-      "note": "**Four portages, one swamp, zero regrets.** Priya's map was upside down for most of day two, which she still denies."
+      ]
     },
     {
       "title": "Dad's knee surgery",
       "date": "2015-10-13",
+      "note": "He wouldn't use the walker until I threatened to tell Mum.",
       "author": "robin",
       "people": ["Emeka Okafor"],
-      "themes": ["family"],
-      "mood": 2,
+      "moods": ["anxious", "nervous"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Hospital car park, 6am"
         }
-      ],
-      "note": "He wouldn't use the walker until I threatened to tell Mum."
+      ]
     },
     {
       "title": "Lost my wallet on the Métro",
       "date": "2016",
       "author": "robin",
-      "places": [],
-      "mood": 2,
-      "photos": []
+      "moods": ["tired"]
     },
     {
       "title": "Nana Ada died",
       "date": "2016-03-11",
+      "note": "Mum held her hand. I got there an hour too late.",
       "author": "robin",
+      "place": "Victoria General Hospital",
       "people": ["Ada Okafor", "Ngozi Okafor"],
-      "places": ["Victoria General Hospital"],
-      "themes": ["grief", "family"],
-      "mood": 1,
-      "note": "Mum held her hand. I got there an hour too late."
+      "moods": ["sad", "anxious"],
+      "tags": ["grief", "family"]
     },
     {
       "title": "Nana's funeral week",
       "date": "2016-03-11",
-      "ends_on": "2016-03-16",
+      "note": "Ify read the eulogy. Nobody got through the second paragraph.",
       "author": "robin",
       "people": ["Ada Okafor", "Chidi Okafor", "Obinna Okafor", "Ify Okafor"],
-      "themes": ["grief", "family"],
-      "mood": 2,
-      "note": "Ify read the eulogy. Nobody got through the second paragraph."
+      "moods": ["tired"],
+      "tags": ["grief", "family"]
     },
     {
       "title": "Photo club show",
       "date": "2016-05-12",
+      "note": "Someone hung my diptych upside down. I've decided it's art either way.",
       "author": "robin",
       "people": ["Leah Park"],
-      "themes": ["photography"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["photography"],
       "photos": [
         {
           "caption": "Hung too low"
@@ -1143,58 +1089,57 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Someone hung my diptych upside down. I've decided it's art either way."
+      ]
     },
     {
       "title": "Canal bike ride with Leah",
       "date": "2016-08",
+      "note": "Leah kept stopping to photograph ducks. We made four kilometres in an hour.",
       "author": "robin",
       "people": ["Leah Park"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Canal in the late light"
         }
-      ],
-      "note": "Leah kept stopping to photograph ducks. We made four kilometres in an hour."
+      ]
     },
     {
       "title": "Met Marcus at a book fair",
       "date": "2016-09-03",
+      "note": "He was reading the same novel I'd just bought. He said the ending was the reason to keep going.",
       "author": "robin",
       "people": ["Marcus Hill"],
-      "themes": ["reading"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["reading"],
       "photos": [
         {
           "caption": "Stall with the blue tent"
         }
-      ],
-      "note": "He was reading the same novel I'd just bought. He said the ending was the reason to keep going."
+      ]
     },
     {
       "title": "Halloween, Marcus as a lighthouse",
       "date": "2016-10-31",
+      "note": "He wore the lighthouse costume all night and got stuck in the door twice.",
       "author": "robin",
       "people": ["Marcus Hill"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "He wore the lighthouse costume all night and got stuck in the door twice."
+      ]
     },
     {
       "title": "Winter solstice dinner at Zoë's",
       "date": "2016-12-21",
       "author": "robin",
       "people": ["Zoë Laurent", "Priya Raman", "Tomás Ruiz"],
-      "themes": ["cooking", "winter"],
-      "mood": 5,
+      "moods": ["happy", "proud"],
+      "tags": ["cooking", "winter"],
       "photos": [
         {
           "caption": "Candles on the wrong table"
@@ -1207,30 +1152,30 @@
     {
       "title": "Toronto apartment hunt, eleven viewings",
       "date": "2017",
+      "note": "Eleven apartments, one with a bathtub in the kitchen. The landlord of the twelfth asked me to call him 'chief.'",
       "author": "robin",
-      "themes": ["moving"],
-      "mood": 2,
-      "photos": [],
-      "note": "Eleven apartments, one with a bathtub in the kitchen. The landlord of the twelfth asked me to call him 'chief.'"
+      "moods": ["tired"],
+      "tags": ["moving"]
     },
     {
       "title": "Nana's first anniversary",
       "date": "2017-03-11",
+      "note": "Dad called. We didn't say much.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["grief", "family"],
-      "mood": 2,
-      "note": "Dad called. We didn't say much."
+      "moods": ["anxious", "nervous"],
+      "tags": ["grief", "family"]
     },
     {
       "title": "Convocation",
       "date": "2017-06-07",
-      "author": "robin",
-      "people": ["Ngozi Okafor", "Emeka Okafor"],
-      "places": ["Concordia University"],
-      "themes": ["school", "family"],
-      "mood": 5,
+      "note": "Mum cried before the speeches, then cried harder during them. Dad found the right row only after the anthem.",
       "highlight": true,
+      "author": "robin",
+      "place": "Concordia University",
+      "people": ["Ngozi Okafor", "Emeka Okafor"],
+      "moods": ["excited"],
+      "tags": ["school", "family"],
       "photos": [
         {
           "caption": "Gown, hat, and a very flat cap"
@@ -1247,28 +1192,26 @@
         {
           "caption": "Zoë waving from the back"
         }
-      ],
-      "note": "Mum cried before the speeches, then cried harder during them. Dad found the right row only after the anthem."
+      ]
     },
     {
       "title": "Packing the Montréal apartment with Zoë",
       "date": "2017-06-20",
+      "note": "Zoë labelled every box with a drawing. Two of them were drawings of me.",
       "author": "robin",
       "people": ["Zoë Laurent"],
-      "themes": ["moving"],
-      "mood": 2,
-      "note": "Zoë labelled every box with a drawing. Two of them were drawings of me."
+      "moods": ["anxious", "nervous"],
+      "tags": ["moving"]
     },
     {
       "title": "Living in Kensington",
       "date": "2017-07-01",
-      "ends_on": "2019-08-31",
       "note": "Winston fixes things with a butter knife and a prayer.",
       "author": "robin",
+      "place": "Kensington Market",
       "people": ["Winston Feng"],
-      "places": ["Kensington Market"],
-      "themes": ["moving"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["moving"],
       "photos": [
         {
           "caption": "Kitchen with the butter knife"
@@ -1278,39 +1221,40 @@
     {
       "title": "First day at Lumen Health",
       "date": "2017-07-10",
+      "note": "Hannah gave me a lanyard before a laptop, which felt like a sign of something.",
       "author": "robin",
+      "place": "Lumen Health office",
       "people": ["Hannah Lowe"],
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["work"],
       "photos": [
         {
           "caption": "Badge, bad photo"
         }
-      ],
-      "note": "Hannah gave me a lanyard before a laptop, which felt like a sign of something."
+      ]
     },
     {
       "title": "Toronto Islands, first summer",
       "date": "2017-07-22",
+      "note": "The ferry deck was full of strangers all singing the same bad song. I joined in.",
       "author": "robin",
-      "places": ["Toronto Islands"],
-      "themes": ["travel"],
+      "place": "Toronto Islands",
+      "tags": ["travel"],
       "photos": [
         {
           "caption": "Ferry deck, city behind"
         }
-      ],
-      "note": "The ferry deck was full of strangers all singing the same bad song. I joined in."
+      ]
     },
     {
       "title": "Trinity Bellwoods with a bottle of cheap wine",
       "date": "2017-08-12",
+      "note": "The wine was undrinkable and we drank it all anyway. Zoë sang the whole way home.\n\nA guy asked to borrow our corkscrew and never gave it back. We still have it.",
       "author": "robin",
+      "place": "Trinity Bellwoods Park",
       "people": ["Zoë Laurent"],
-      "places": ["Trinity Bellwoods Park"],
-      "themes": ["friendship"],
-      "mood": 5,
+      "moods": ["happy", "proud"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Two plastic cups"
@@ -1318,68 +1262,67 @@
         {
           "caption": ""
         }
-      ],
-      "note": "The wine was undrinkable and we drank it all anyway. Zoë sang the whole way home.\n\nA guy asked to borrow our corkscrew and never gave it back. We still have it."
+      ]
     },
     {
       "title": "Work dinner with Nadia",
       "date": "2017-10",
+      "note": "Nadia asked about my five-year plan. I said 'a bigger plant' and she wrote it down.",
       "author": "robin",
       "people": ["Nadia Rahman"],
-      "themes": ["work"],
+      "tags": ["work"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Nadia asked about my five-year plan. I said 'a bigger plant' and she wrote it down."
+      ]
     },
     {
       "title": "Got lost in Kensington Market",
       "date": "2017-11-04",
+      "note": "I followed a mural for ten minutes and ended up on the wrong street entirely. Found a good bakery, though.",
       "author": "robin",
-      "places": ["Kensington Market"],
-      "mood": 3,
+      "place": "Kensington Market",
+      "moods": ["content", "tired"],
       "photos": [
         {
           "caption": "Mural, wrong street"
         }
-      ],
-      "note": "I followed a mural for ten minutes and ended up on the wrong street entirely. Found a good bakery, though."
+      ]
     },
     {
       "title": "Winter at the Kensington flat, space heater war",
       "date": "2018-01-20",
+      "note": "Winston left a note on the fridge: 'One heater. No exceptions.' We ignored it on Tuesday and it was fine.",
       "author": "robin",
       "people": ["Winston Feng"],
-      "themes": ["winter", "moving"],
-      "photos": [],
-      "note": "Winston left a note on the fridge: 'One heater. No exceptions.' We ignored it on Tuesday and it was fine."
+      "tags": ["winter", "moving"]
     },
     {
       "title": "Breakup with Marcus, by phone",
       "date": "2018-02-14",
+      "note": "He said it kindly. That made it worse.",
       "author": "robin",
       "people": ["Marcus Hill"],
-      "themes": ["grief"],
-      "mood": 1,
-      "note": "He said it kindly. That made it worse."
+      "moods": ["sad", "anxious"],
+      "tags": ["grief"]
     },
     {
       "title": "Nana's second anniversary, quiet day",
       "date": "2018-03-11",
+      "note": "Dad and I went through the photo box and didn't say much. That was enough.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["grief", "family"],
-      "mood": 2,
-      "note": "Dad and I went through the photo box and didn't say much. That was enough."
+      "moods": ["tired"],
+      "tags": ["grief", "family"]
     },
     {
       "title": "Brunch at Owen's",
       "date": "2018-04-22",
+      "note": "**Owen's pancakes** were heavy and lovely. Dani brought a whole tray of maple bacon.",
       "author": "robin",
       "people": ["Owen Mercer", "Dani Kowalski"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Pancakes, three ways"
@@ -1387,66 +1330,62 @@
         {
           "caption": ""
         }
-      ],
-      "note": "**Owen's pancakes** were heavy and lovely. Dani brought a whole tray of maple bacon."
+      ]
     },
     {
       "title": "Tuesday climbing night 🧗 back on the wall after the sprain",
       "date": "2018-06-12",
+      "note": "Dani held the rope and said nothing, which was the right call.",
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Dani Kowalski", "Owen Mercer"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing", "friendship"],
+      "tags": ["climbing", "friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Dani held the rope and said nothing, which was the right call."
+      ]
     },
     {
       "title": "Work offsite at Scarborough Bluffs",
       "date": "2018-08-05",
+      "note": "The bluffs were beautiful and the flip chart did not survive the wind.",
       "author": "robin",
+      "place": "Scarborough Bluffs",
       "people": ["Hannah Lowe", "Nadia Rahman"],
-      "places": ["Scarborough Bluffs"],
-      "themes": ["work"],
-      "photos": [],
-      "note": "The bluffs were beautiful and the flip chart did not survive the wind."
+      "tags": ["work"]
     },
     {
       "title": "Thanksgiving at the Islands with Maya",
       "date": "2018-10-08",
+      "note": "Maya brought a pumpkin pie from a bakery she swore was secret. It was not secret.",
       "author": "robin",
+      "place": "Toronto Islands",
       "people": ["Maya Chen"],
-      "places": ["Toronto Islands"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Maya brought a pumpkin pie from a bakery she swore was secret. It was not secret."
+      ]
     },
     {
       "title": "Winter comp at Joe Rockheads",
       "date": "2019-01-19",
       "author": "robin",
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "photos": []
+      "place": "Joe Rockheads",
+      "tags": ["climbing"]
     },
     {
       "title": "Met Maya at the climbing gym",
       "date": "2019-03-14",
-      "ends_on": "2019-03-20",
       "note": "She talked me into the purple route.",
-      "mood": 4,
       "highlight": true,
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Maya Chen"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
+      "moods": ["happy"],
+      "tags": ["climbing"],
       "photos": [
         {
           "caption": "First time on the purple route"
@@ -1458,61 +1397,59 @@
       "date": "2019-04-07",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "mood": 4
+      "moods": ["content", "nostalgic"],
+      "tags": ["running"]
     },
     {
       "title": "Ferry to the Islands with Maya",
       "date": "2019-05",
+      "note": "The ferry was packed with bikes. We got a seat by the rail and didn't move until the dock.",
       "author": "robin",
+      "place": "Toronto Islands",
       "people": ["Maya Chen"],
-      "places": ["Toronto Islands"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "The ferry was packed with bikes. We got a seat by the rail and didn't move until the dock."
+      ]
     },
     {
       "title": "Mum's birthday, from Halifax by video",
       "date": "2019-06-22",
+      "note": "Dad held the phone at the wrong angle the whole time. Mum said it was perfect.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays"],
-      "note": "Dad held the phone at the wrong angle the whole time. Mum said it was perfect."
+      "tags": ["birthdays"]
     },
     {
       "title": "Street food in Kensington with Maya",
       "date": "2019-07-27",
+      "note": "Three tacos for four dollars, and we both pretended we weren't full at the second stall.",
       "author": "robin",
+      "place": "Kensington Market",
       "people": ["Maya Chen"],
-      "places": ["Kensington Market"],
-      "themes": ["cooking"],
-      "mood": 4,
-      "photos": [],
-      "note": "Three tacos for four dollars, and we both pretended we weren't full at the second stall."
+      "moods": ["happy"],
+      "tags": ["cooking"]
     },
     {
       "title": "Moved into Parkdale",
       "date": "2019-09-01",
-      "ends_on": "2021-07-31",
       "note": "Neighbourhood co-op bakery downstairs. Dangerous.",
       "author": "robin",
-      "places": ["The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale"],
-      "themes": ["moving"],
-      "mood": 3
+      "place": "The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale",
+      "moods": ["content", "tired"],
+      "tags": ["moving"]
     },
     {
       "title": "Lisbon with Maya and Dani",
       "date": "2019-10-04",
-      "ends_on": "2019-10-12",
+      "note": "**Lisbon, the short version:** trams, tiles, too many custard tarts.\n\nDani got lost on the second day and found the best fado bar by accident. We never found it again.",
       "author": "robin",
+      "place": "Lisbon",
       "people": ["Maya Chen", "Dani Kowalski"],
-      "places": ["Lisbon"],
-      "themes": ["travel", "friendship"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["travel", "friendship"],
       "photos": [
         {
           "caption": "Tram 28, packed to the doors"
@@ -1544,58 +1481,57 @@
         {
           "caption": "Last morning, bags packed"
         }
-      ],
-      "note": "**Lisbon, the short version:** trams, tiles, too many custard tarts.\n\nDani got lost on the second day and found the best fado bar by accident. We never found it again."
+      ]
     },
     {
       "title": "Scarborough Bluffs, first cold walk",
       "date": "2019-10-27",
+      "note": "The wind nearly took my hat off on the lookout. Worth the cold hands.",
       "author": "robin",
-      "places": ["Scarborough Bluffs"],
-      "themes": ["winter"],
+      "place": "Scarborough Bluffs",
+      "tags": ["winter"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "The wind nearly took my hat off on the lookout. Worth the cold hands."
+      ]
     },
     {
       "title": "Met Sam at the trivia night",
       "date": "2019-11-02",
-      "author": "robin",
-      "people": ["Sam Rivera"],
-      "places": ["Joe Rockheads"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "note": "Sam beat us on the bouldering quiz by one point.",
       "highlight": true,
-      "note": "Sam beat us on the bouldering quiz by one point."
+      "author": "robin",
+      "place": "Joe Rockheads",
+      "people": ["Sam Rivera"],
+      "moods": ["happy"],
+      "tags": ["friendship"]
     },
     {
       "title": "Dev teaches me to belay",
       "date": "2019-12",
+      "note": "Dev made me practise catches fifty times. By the end I could tell a good catch from a lucky one.",
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "mood": 4,
-      "note": "Dev made me practise catches fifty times. By the end I could tell a good catch from a lucky one."
+      "moods": ["content", "nostalgic"],
+      "tags": ["climbing"]
     },
     {
       "title": "Winter break in Halifax with Chidi",
       "date": "2019-12-27",
+      "note": "Chidi taught Dad to use a streaming app, and Dad has not stopped watching cooking shows since.\n\nWe went to the old skating rink on the last night and Dad fell over twice. Nobody was surprised.",
       "author": "robin",
       "people": ["Chidi Okafor", "Ngozi Okafor", "Emeka Okafor"],
-      "themes": ["family", "winter"],
-      "mood": 4,
-      "note": "Chidi taught Dad to use a streaming app, and Dad has not stopped watching cooking shows since.\n\nWe went to the old skating rink on the last night and Dad fell over twice. Nobody was surprised."
+      "moods": ["happy"],
+      "tags": ["family", "winter"]
     },
     {
       "title": "Freelance photo gig, first paid shoot",
       "date": "2020",
       "author": "robin",
-      "themes": ["photography", "work"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["photography", "work"],
       "photos": [
         {
           "caption": ""
@@ -1605,34 +1541,34 @@
     {
       "title": "Promoted to senior designer",
       "date": "2020-01",
+      "highlight": true,
       "author": "robin",
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "mood": 5,
-      "highlight": true
+      "place": "Lumen Health office",
+      "moods": ["excited"],
+      "tags": ["work"]
     },
     {
       "title": "Stay-home week, sourdough starter named Gerald",
       "date": "2020-03-20",
       "author": "robin",
-      "themes": ["cooking"],
-      "mood": 3
+      "moods": ["content", "tired"],
+      "tags": ["cooking"]
     },
     {
       "title": "Sunday runs on empty streets with Sofia",
       "date": "2020-04",
+      "note": "Sofia set the pace at 5:30 and never once apologised for it.",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "note": "Sofia set the pace at 5:30 and never once apologised for it."
+      "tags": ["running"]
     },
     {
       "title": "Family video call, the whole crew",
       "date": "2020-05-10",
       "author": "robin",
       "people": ["Ngozi Okafor", "Emeka Okafor", "Chidi Okafor", "Ify Okafor", "Obinna Okafor"],
-      "themes": ["family"],
-      "mood": 3,
+      "moods": ["content", "tired"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": ""
@@ -1642,29 +1578,30 @@
     {
       "title": "Mum's birthday in the living room, masked",
       "date": "2020-06-22",
+      "note": "Mum wore a paper crown and a mask that matched it. We sang to her through the screen door.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays"],
-      "mood": 3,
-      "note": "Mum wore a paper crown and a mask that matched it. We sang to her through the screen door."
+      "moods": ["calm"],
+      "tags": ["birthdays"]
     },
     {
       "title": "Climbing gym reopened, Dev sets the route",
       "date": "2020-07-04",
+      "note": "The walls were brand new and so was everyone's nerves. Dev set a route he called 'Soft Landing'.",
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Dev Shah", "Maya Chen", "Dani Kowalski"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "mood": 5,
-      "note": "The walls were brand new and so was everyone's nerves. Dev set a route he called 'Soft Landing'."
+      "moods": ["happy", "proud"],
+      "tags": ["climbing"]
     },
     {
       "title": "Socially distanced camping in Algonquin",
       "date": "2020-08-14",
+      "note": "Nobody spoke for the first hour. Then Owen started telling bad jokes and we did not stop laughing for the rest of the trip.",
       "author": "robin",
+      "place": "Algonquin Park",
       "people": ["Dani Kowalski", "Owen Mercer"],
-      "places": ["Algonquin Park"],
-      "themes": ["travel"],
+      "tags": ["travel"],
       "photos": [
         {
           "caption": "Tent, two chairs, one kettle"
@@ -1672,25 +1609,25 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Nobody spoke for the first hour. Then Owen started telling bad jokes and we did not stop laughing for the rest of the trip."
+      ]
     },
     {
       "title": "Sam and I, the first real date",
       "date": "2020-09-18",
+      "note": "Remember when you tried to order the wine in Spanish and the waiter just nodded? That's the night I knew.",
+      "highlight": true,
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["friendship"],
-      "mood": 5,
-      "highlight": true,
-      "note": "Remember when you tried to order the wine in Spanish and the waiter just nodded? That's the night I knew."
+      "moods": ["happy", "proud"],
+      "tags": ["friendship"]
     },
     {
       "title": "Halloween on the balcony with the Tuesday crew",
       "date": "2020-10-31",
+      "note": "Owen dressed as a bass amp. Dani came as a climbing gym. Maya wore a sheet and nobody asked why.",
       "author": "robin",
       "people": ["Dani Kowalski", "Owen Mercer"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Masks on, two metres apart"
@@ -1701,94 +1638,90 @@
         {
           "caption": "Owen's pumpkin"
         }
-      ],
-      "note": "Owen dressed as a bass amp. Dani came as a climbing gym. Maya wore a sheet and nobody asked why."
+      ]
     },
     {
       "title": "Leah's zine launch on Zoom",
       "date": "2020-11",
+      "note": "Leah's laptop camera froze on the best page. We have all decided it was the most dramatic part.",
       "author": "robin",
       "people": ["Leah Park"],
-      "themes": ["photography"],
-      "mood": 3,
+      "moods": ["content", "tired"],
+      "tags": ["photography"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Leah's laptop camera froze on the best page. We have all decided it was the most dramatic part."
+      ]
     },
     {
       "title": "Winter in the bubble, Zoë on the laptop",
       "date": "2020-12",
+      "note": "We watched a film every Friday over video, and Zoë always picked the sad one.",
       "author": "robin",
       "people": ["Zoë Laurent"],
-      "themes": ["friendship", "winter"],
-      "note": "We watched a film every Friday over video, and Zoë always picked the sad one."
+      "tags": ["friendship", "winter"]
     },
     {
       "title": "Nana's garden in a photo album",
       "date": "2021",
+      "note": "Pages of tomato plants and one blurry photo of Nana laughing at the camera. I keep that one on my phone.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["family", "photography"],
-      "mood": 4,
-      "note": "Pages of tomato plants and one blurry photo of Nana laughing at the camera. I keep that one on my phone."
+      "moods": ["content", "nostalgic"],
+      "tags": ["family", "photography"]
     },
     {
       "title": "Dev's V5 project, finally sent",
       "date": "2021-02-06",
+      "note": "Three weeks on one move. Dev threw his chalk in the air when I finally stuck it.",
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "mood": 5,
-      "note": "Three weeks on one move. Dev threw his chalk in the air when I finally stuck it."
+      "moods": ["excited"],
+      "tags": ["climbing"]
     },
     {
       "title": "Owen's bass in the living room",
       "date": "2021-03",
+      "note": "He practised the same riff for two hours, then played it for us as if it were new.",
       "author": "robin",
       "people": ["Owen Mercer"],
-      "themes": ["music"],
+      "tags": ["music"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "He practised the same riff for two hours, then played it for us as if it were new."
+      ]
     },
     {
       "title": "Riverdale Farm spring lambs with Lucía",
       "date": "2021-04-17",
+      "note": "The lambs took turns climbing on everyone, and Lucía's kids named all of them after cheese.",
       "author": "robin",
+      "place": "Riverdale Farm",
       "people": ["Lucía Ferreira"],
-      "places": ["Riverdale Farm"],
-      "themes": ["family"],
-      "mood": 4,
-      "photos": [],
-      "note": "The lambs took turns climbing on everyone, and Lucía's kids named all of them after cheese."
+      "moods": ["happy"],
+      "tags": ["family"]
     },
     {
       "title": "Sofia's track session at the Fleet St lot",
       "date": "2021-05-29",
+      "note": "Eight by four hundred metres, then a walk, then one more because Sofia insisted.",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "photos": [],
-      "note": "Eight by four hundred metres, then a walk, then one more because Sofia insisted."
+      "tags": ["running"]
     },
     {
       "title": "Lake Joseph cottage week with Sam's family",
       "date": "2021-07-24",
-      "ends_on": "2021-07-31",
       "note": "Your uncle's boat, your aunt's jigsaw, my first time water-skiing.",
-      "author": "sam",
-      "people": ["Sam Rivera"],
-      "places": ["Lake Joseph cottage"],
-      "themes": ["family", "travel"],
-      "mood": 5,
       "highlight": true,
+      "author": "sam",
+      "place": "Lake Joseph cottage",
+      "people": ["Sam Rivera"],
+      "moods": ["excited"],
+      "tags": ["family", "travel"],
       "photos": [
         {
           "caption": "The dock at seven in the morning"
@@ -1813,20 +1746,20 @@
     {
       "title": "Moved into Riverdale, Lucía next door",
       "date": "2021-08",
+      "note": "Lucía left a loaf of bread on the step with a note saying 'you'll need this.' She was right.",
       "author": "robin",
       "people": ["Lucía Ferreira"],
-      "themes": ["moving"],
-      "mood": 4,
-      "note": "Lucía left a loaf of bread on the step with a note saying 'you'll need this.' She was right."
+      "moods": ["content", "nostalgic"],
+      "tags": ["moving"]
     },
     {
       "title": "Moving-day flood in Parkdale",
       "date": "2021-08-01",
+      "note": "Basement flooded the night before. Lost half the boxes and Mum's old recipe tins.",
       "author": "robin",
       "people": ["Winston Feng"],
-      "themes": ["moving"],
-      "mood": 1,
-      "note": "Basement flooded the night before. Lost half the boxes and Mum's old recipe tins.",
+      "moods": ["sad"],
+      "tags": ["moving"],
       "photos": [
         {
           "caption": ""
@@ -1836,70 +1769,68 @@
     {
       "title": "Sam and I, one year",
       "date": "2021-09-18",
+      "note": "A year of you, and I still don't regret the lemon cake.",
+      "highlight": true,
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["friendship"],
-      "mood": 5,
-      "highlight": true,
-      "note": "A year of you, and I still don't regret the lemon cake."
+      "moods": ["happy", "proud"],
+      "tags": ["friendship"]
     },
     {
       "title": "Sunday long run with Sofia, first 15k",
       "date": "2021-10-03",
+      "note": "At kilometre twelve I thought I'd stop. Sofia said 'you have three more,' and I did.",
+      "highlight": true,
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "mood": 5,
-      "highlight": true,
+      "moods": ["excited"],
+      "tags": ["running"],
       "photos": [
         {
           "caption": "Mile 9, legs gone"
         }
-      ],
-      "note": "At kilometre twelve I thought I'd stop. Sofia said 'you have three more,' and I did."
+      ]
     },
     {
       "title": "Trivia night with Hannah and Nadia",
       "date": "2021-11",
+      "note": "We came second by one point and blamed the sports round, which Nadia says was rigged.",
       "author": "robin",
       "people": ["Hannah Lowe", "Nadia Rahman"],
-      "themes": ["work", "friendship"],
+      "tags": ["work", "friendship"],
       "photos": [
         {
           "caption": "Team name on the chalkboard"
         }
-      ],
-      "note": "We came second by one point and blamed the sports round, which Nadia says was rigged."
+      ]
     },
     {
       "title": "First Christmas with Sam's family",
       "date": "2021-12-25",
+      "note": "Your aunt put me on the good chair. I'm still not sure why.",
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["family", "winter"],
-      "mood": 4,
-      "note": "Your aunt put me on the good chair. I'm still not sure why.",
-      "photos": []
+      "moods": ["happy"],
+      "tags": ["family", "winter"]
     },
     {
       "title": "Snowshoeing the Scarborough Bluffs",
       "date": "2022-01-15",
+      "note": "You kept stopping to photograph the snow on the cliffs, and I kept stopping to watch you do it. Remember the hot chocolate at the top?",
       "author": "sam",
+      "place": "Scarborough Bluffs",
       "people": ["Sam Rivera"],
-      "places": ["Scarborough Bluffs"],
-      "themes": ["winter"],
-      "note": "You kept stopping to photograph the snow on the cliffs, and I kept stopping to watch you do it. Remember the hot chocolate at the top?"
+      "tags": ["winter"]
     },
     {
       "title": "Oaxaca with Sam",
       "date": "2022-02-10",
-      "ends_on": "2022-02-20",
       "note": "Night bus, two rounds of mezcal and one very confident taxi driver.",
       "author": "sam",
+      "place": "Oaxaca",
       "people": ["Sam Rivera"],
-      "places": ["Oaxaca"],
-      "themes": ["travel"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["travel"],
       "photos": [
         {
           "caption": "Market stall with too many chillies"
@@ -1916,37 +1847,33 @@
       "title": "Just a Thursday",
       "date": "2022-03-03",
       "note": "",
-      "author": "robin",
-      "people": [],
-      "places": [],
-      "themes": [],
-      "photos": []
+      "author": "robin"
     },
     {
       "title": "Bought the good knife",
       "date": "2022-04-02",
+      "note": "It cost more than my first laptop. I've used it every day since.",
       "author": "robin",
-      "themes": ["cooking"],
-      "mood": 4,
-      "photos": [],
-      "note": "It cost more than my first laptop. I've used it every day since."
+      "moods": ["happy"],
+      "tags": ["cooking"]
     },
     {
       "title": "Sam cooks for the Tuesday crew",
       "date": "2022-05-14",
+      "note": "Remember when the lentils turned to paste and you kept calling them 'textured'? Everyone ate them anyway, and Maya asked for the recipe.",
       "author": "sam",
       "people": ["Sam Rivera", "Maya Chen", "Dani Kowalski", "Owen Mercer"],
-      "themes": ["cooking", "friendship"],
-      "mood": 4,
-      "note": "Remember when the lentils turned to paste and you kept calling them 'textured'? Everyone ate them anyway, and Maya asked for the recipe."
+      "moods": ["content", "nostalgic"],
+      "tags": ["cooking", "friendship"]
     },
     {
       "title": "Trinity Bellwoods picnic with Dani",
       "date": "2022-06",
+      "note": "Dani brought bread still warm from the bakery and forgot the knife. We tore it with our hands and called it rustic.",
       "author": "robin",
+      "place": "Trinity Bellwoods Park",
       "people": ["Dani Kowalski"],
-      "places": ["Trinity Bellwoods Park"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Picnic blanket, too small"
@@ -1954,16 +1881,16 @@
         {
           "caption": "Dani with the bread"
         }
-      ],
-      "note": "Dani brought bread still warm from the bakery and forgot the knife. We tore it with our hands and called it rustic."
+      ]
     },
     {
       "title": "Hannah's wedding in Oakville",
       "date": "2022-07-30",
+      "note": "**Hannah's vows** made Nadia cry before anyone else. Then the DJ played the same song twice.",
       "author": "robin",
       "people": ["Hannah Lowe", "Nadia Rahman"],
-      "themes": ["friendship"],
-      "mood": 5,
+      "moods": ["happy", "proud"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Hannah's dress, the train in the wind"
@@ -1971,53 +1898,52 @@
         {
           "caption": ""
         }
-      ],
-      "note": "**Hannah's vows** made Nadia cry before anyone else. Then the DJ played the same song twice."
+      ]
     },
     {
       "title": "Sunset kayak round the Islands",
       "date": "2022-08-13",
+      "note": "You paddled and I steered, and we drifted into the wrong channel. Remember the ferry captain's face? Worth it.",
       "author": "sam",
+      "place": "Toronto Islands",
       "people": ["Sam Rivera"],
-      "places": ["Toronto Islands"],
-      "themes": ["travel"],
+      "tags": ["travel"],
       "photos": [
         {
           "caption": "Paddle, mid-splash"
         }
-      ],
-      "note": "You paddled and I steered, and we drifted into the wrong channel. Remember the ferry captain's face? Worth it."
+      ]
     },
     {
       "title": "Sam and I, two years",
       "date": "2022-09-18",
+      "note": "Two years, and I still think you were right about the bus.",
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["friendship"],
-      "mood": 4,
-      "note": "Two years, and I still think you were right about the bus."
+      "moods": ["content", "nostalgic"],
+      "tags": ["friendship"]
     },
     {
       "title": "Ada's stew, the first time I made it myself",
       "date": "2022-10-16",
+      "note": "Nana never wrote the recipe down. I got the salt right by tasting, the way she taught me.\n\nI made it again for Mum last spring and she said it was close. Good enough for a first try.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["cooking", "family"],
+      "tags": ["cooking", "family"],
       "photos": [
         {
           "caption": "Pot of stew, not quite right"
         }
-      ],
-      "note": "Nana never wrote the recipe down. I got the salt right by tasting, the way she taught me.\n\nI made it again for Mum last spring and she said it was close. Good enough for a first try."
+      ]
     },
     {
       "title": "Dad's blood pressure scare",
       "date": "2022-11-19",
+      "note": "Two nights in observation. He was furious about the gown.",
       "author": "robin",
       "people": ["Emeka Okafor"],
-      "themes": ["family"],
-      "mood": 1,
-      "note": "Two nights in observation. He was furious about the gown.",
+      "moods": ["sad", "anxious"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": ""
@@ -2027,37 +1953,37 @@
     {
       "title": "Lumen layoffs week",
       "date": "2023-02",
+      "note": "Hannah called us in one by one. My team lost two people.",
       "author": "robin",
+      "place": "Lumen Health office",
       "people": ["Hannah Lowe"],
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "mood": 1,
-      "note": "Hannah called us in one by one. My team lost two people."
+      "moods": ["sad"],
+      "tags": ["work"]
     },
     {
       "title": "Hosted the Tuesday crew for dinner",
       "date": "2023-03-14",
+      "note": "Owen brought a bass, and nobody ate until we had sung the first verse. The lamb was dry, and we didn't care.",
       "author": "robin",
       "people": ["Maya Chen", "Dani Kowalski", "Owen Mercer"],
-      "themes": ["cooking", "friendship"],
-      "mood": 4,
-      "note": "Owen brought a bass, and nobody ate until we had sung the first verse. The lamb was dry, and we didn't care."
+      "moods": ["content", "nostalgic"],
+      "tags": ["cooking", "friendship"]
     },
     {
       "title": "Ines's zine arrives in the post",
       "date": "2023-04-22",
+      "note": "The cover photo is from the Montréal studio. I held it up to the window for a long time.",
       "author": "robin",
       "people": ["Ines Moreau"],
-      "themes": ["photography"],
-      "photos": [],
-      "note": "The cover photo is from the Montréal studio. I held it up to the window for a long time."
+      "tags": ["photography"]
     },
     {
       "title": "Photo club walk with Leah",
       "date": "2023-05",
+      "note": "We walked the whole west end and shot almost nothing in focus. Good day anyway.",
       "author": "robin",
       "people": ["Leah Park"],
-      "themes": ["photography"],
+      "tags": ["photography"],
       "photos": [
         {
           "caption": "Brick wall, late afternoon"
@@ -2065,17 +1991,16 @@
         {
           "caption": "Leah's shadow"
         }
-      ],
-      "note": "We walked the whole west end and shot almost nothing in focus. Good day anyway."
+      ]
     },
     {
       "title": "Mum's birthday in Halifax",
       "date": "2023-06-22",
+      "note": "We drove down in the rented car and your mum made us sing twice.",
       "author": "sam",
       "people": ["Ngozi Okafor", "Emeka Okafor"],
-      "themes": ["birthdays", "family"],
-      "mood": 5,
-      "note": "We drove down in the rented car and your mum made us sing twice.",
+      "moods": ["excited"],
+      "tags": ["birthdays", "family"],
       "photos": [
         {
           "caption": "Mum with the candles"
@@ -2086,10 +2011,10 @@
       "title": "Lake Joseph cottage, again, with the crew",
       "date": "2023-07-15",
       "author": "sam",
+      "place": "Lake Joseph cottage",
       "people": ["Sam Rivera", "Maya Chen", "Dani Kowalski", "Owen Mercer"],
-      "places": ["Lake Joseph cottage"],
-      "themes": ["friendship"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": ""
@@ -2099,13 +2024,13 @@
     {
       "title": "Jordan's wedding in Halifax",
       "date": "2023-08-18",
-      "ends_on": "2023-08-20",
-      "author": "robin",
-      "people": ["Jordan Pike", "Bea Thornton"],
-      "places": ["Point Pleasant Park"],
-      "themes": ["friendship", "travel"],
-      "mood": 5,
+      "note": "Jordan's dad cried into the cake before the speeches. Bea and I danced to every song that played, including the bad ones.",
       "highlight": true,
+      "author": "robin",
+      "place": "Point Pleasant Park",
+      "people": ["Jordan Pike", "Bea Thornton"],
+      "moods": ["excited"],
+      "tags": ["friendship", "travel"],
       "photos": [
         {
           "caption": "Jordan's dad, crying into the cake"
@@ -2119,15 +2044,15 @@
         {
           "caption": "The walk home along the Common"
         }
-      ],
-      "note": "Jordan's dad cried into the cake before the speeches. Bea and I danced to every song that played, including the bad ones."
+      ]
     },
     {
       "title": "Cooking class with Maya and Dani",
       "date": "2023-09-09",
+      "note": "The dumplings looked like small sad boats. We ate eleven of them.",
       "author": "robin",
       "people": ["Maya Chen", "Dani Kowalski"],
-      "themes": ["cooking", "friendship"],
+      "tags": ["cooking", "friendship"],
       "photos": [
         {
           "caption": "Dumplings, badly folded"
@@ -2135,16 +2060,16 @@
         {
           "caption": ""
         }
-      ],
-      "note": "The dumplings looked like small sad boats. We ate eleven of them."
+      ]
     },
     {
       "title": "Sofia's first 10k race",
       "date": "2023-10-22",
+      "note": "Sofia finished two minutes ahead of her plan and I finished eight minutes behind mine. We both cried a little at the end.",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["running"],
       "photos": [
         {
           "caption": "Bib number, crooked"
@@ -2152,25 +2077,25 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Sofia finished two minutes ahead of her plan and I finished eight minutes behind mine. We both cried a little at the end."
+      ]
     },
     {
       "title": "Sam's bouldering comp",
       "date": "2023-11-04",
+      "note": "You fell off the last move on your third try and laughed about it the whole car ride. I'm proud of you for laughing.\n\nI watched from the bench with Dev, who kept saying 'good effort' like a coach in a film.",
       "author": "sam",
+      "place": "Joe Rockheads",
       "people": ["Sam Rivera", "Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "note": "You fell off the last move on your third try and laughed about it the whole car ride. I'm proud of you for laughing.\n\nI watched from the bench with Dev, who kept saying 'good effort' like a coach in a film."
+      "tags": ["climbing"]
     },
     {
       "title": "Okafor Christmas dinner, winter table",
       "date": "2023-12-25",
+      "note": "Dad carved the turkey with a steak knife and somehow it worked. Chidi's gravy had lumps, and we ate them.",
       "author": "robin",
       "people": ["Ngozi Okafor", "Emeka Okafor", "Chidi Okafor", "Ify Okafor", "Obinna Okafor"],
-      "themes": ["family", "winter"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["family", "winter"],
       "photos": [
         {
           "caption": "Dad carving the wrong bird"
@@ -2178,31 +2103,29 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Dad carved the turkey with a steak knife and somehow it worked. Chidi's gravy had lumps, and we ate them."
+      ]
     },
     {
       "title": "Nana's birthday cake recipe, found in a tin",
       "date": "2024",
+      "note": "**Found in a tin**, under the old buttons. The handwriting is Nana's, with a stain on the corner I'm sure is vanilla.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["cooking", "family"],
-      "note": "**Found in a tin**, under the old buttons. The handwriting is Nana's, with a stain on the corner I'm sure is vanilla."
+      "tags": ["cooking", "family"]
     },
     {
       "title": "Sofia's coaching plan, written on a napkin",
       "date": "2024",
+      "note": "Sofia drew a chart on a napkin: four runs a week, one rest day, and a little star for every week I didn't skip.",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "photos": [],
-      "note": "Sofia drew a chart on a napkin: four runs a week, one rest day, and a little star for every week I didn't skip."
+      "tags": ["running"]
     },
     {
       "title": "First book of the reading club",
       "date": "2024-01",
       "author": "robin",
-      "themes": ["reading"],
+      "tags": ["reading"],
       "photos": [
         {
           "caption": ""
@@ -2212,32 +2135,31 @@
     {
       "title": "First snowboard day with Sam",
       "date": "2024-02",
+      "note": "You spent most of the morning on your back, and you still went up again after lunch. That is a big part of why I love you.",
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["winter"],
-      "note": "You spent most of the morning on your back, and you still went up again after lunch. That is a big part of why I love you."
+      "tags": ["winter"]
     },
     {
       "title": "Lead climbing for the first time",
       "date": "2024-02-17",
-      "author": "robin",
-      "people": ["Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "mood": 5,
+      "note": "Dev held the rope and didn't let go even when I shouted. The top was a relief and a little embarrassing.",
       "highlight": true,
-      "note": "Dev held the rope and didn't let go even when I shouted. The top was a relief and a little embarrassing."
+      "author": "robin",
+      "place": "Joe Rockheads",
+      "people": ["Dev Shah"],
+      "moods": ["happy", "proud"],
+      "tags": ["climbing"]
     },
     {
       "title": "Mum's surgery, three weeks in Halifax",
       "date": "2024-03-04",
-      "ends_on": "2024-03-30",
       "note": "Sat by the bed most days. Dad brought soup every morning.",
       "author": "robin",
+      "place": "Victoria General Hospital",
       "people": ["Ngozi Okafor", "Emeka Okafor"],
-      "places": ["Victoria General Hospital"],
-      "themes": ["family"],
-      "mood": 2,
+      "moods": ["tired"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Hospital view, grey harbour"
@@ -2247,11 +2169,11 @@
     {
       "title": "Cooking Ada's stew for Mum in the hospital kitchen",
       "date": "2024-03-20",
+      "note": "Mum said it wasn't right. It was close.",
       "author": "robin",
       "people": ["Ngozi Okafor", "Ada Okafor"],
-      "themes": ["cooking", "family", "grief"],
-      "mood": 3,
-      "note": "Mum said it wasn't right. It was close.",
+      "moods": ["content", "tired"],
+      "tags": ["cooking", "family", "grief"],
       "photos": [
         {
           "caption": "Borrowed pot"
@@ -2261,34 +2183,34 @@
     {
       "title": "Scarborough Bluffs solo walk",
       "date": "2024-04-06",
+      "note": "A quiet morning. I took photos of the grey light and didn't check my phone once.",
       "author": "robin",
-      "places": ["Scarborough Bluffs"],
-      "themes": ["photography"],
-      "mood": 3,
+      "place": "Scarborough Bluffs",
+      "moods": ["calm"],
+      "tags": ["photography"],
       "photos": [
         {
           "caption": "Cliff edge, grey light"
         }
-      ],
-      "note": "A quiet morning. I took photos of the grey light and didn't check my phone once."
+      ]
     },
     {
       "title": "New design system at Lumen",
       "date": "2024-05",
+      "note": "Nadia and I spent six weeks arguing about the button radius. We both won.",
       "author": "robin",
+      "place": "Lumen Health office",
       "people": ["Nadia Rahman"],
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "note": "Nadia and I spent six weeks arguing about the button radius. We both won."
+      "tags": ["work"]
     },
     {
       "title": "Riverdale Farm with Lucía",
       "date": "2024-05-11",
       "author": "robin",
+      "place": "Riverdale Farm",
       "people": ["Lucía Ferreira"],
-      "places": ["Riverdale Farm"],
-      "themes": ["family"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["family"],
       "photos": [
         {
           "caption": "Goats on the fence"
@@ -2301,10 +2223,11 @@
     {
       "title": "Toronto Islands with Sam, ferry to the bike rentals",
       "date": "2024-06-08",
+      "note": "We rented bikes with bad brakes and rode the whole loop. Remember the shortcut that was a dead end? Worth every minute.",
       "author": "sam",
+      "place": "Toronto Islands",
       "people": ["Sam Rivera"],
-      "places": ["Toronto Islands"],
-      "themes": ["travel"],
+      "tags": ["travel"],
       "photos": [
         {
           "caption": "Bikes with bad brakes"
@@ -2312,41 +2235,40 @@
         {
           "caption": ""
         }
-      ],
-      "note": "We rented bikes with bad brakes and rode the whole loop. Remember the shortcut that was a dead end? Worth every minute."
+      ]
     },
     {
       "title": "Sam's birthday picnic in Trinity Bellwoods",
       "date": "2024-07-19",
+      "note": "Sam's sister brought a cake shaped like a climbing hold. We ate it before the candles were lit.",
       "author": "robin",
+      "place": "Trinity Bellwoods Park",
       "people": ["Sam Rivera"],
-      "places": ["Trinity Bellwoods Park"],
-      "themes": ["birthdays", "friendship"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["birthdays", "friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Sam's sister brought a cake shaped like a climbing hold. We ate it before the candles were lit."
+      ]
     },
     {
       "title": "Sam and I, three years",
       "date": "2024-09-18",
+      "note": "Three years. You still hate pineapple on pizza, and I'm still not sorry.",
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["friendship"],
-      "mood": 5,
-      "note": "Three years. You still hate pineapple on pizza, and I'm still not sorry."
+      "moods": ["happy", "proud"],
+      "tags": ["friendship"]
     },
     {
       "title": "Concordia reunion weekend",
       "date": "2024-10-05",
-      "ends_on": "2024-10-06",
+      "note": "Strange seeing the library with new carpet. Zoë, Priya, Tomás and Ahmed made the same jokes they made in first year, and it still worked.\n\nWe ended up in the same booth as the first-year study group. Priya said it felt like no time had passed, and Tomás said that was the problem.",
       "author": "robin",
+      "place": "Concordia University",
       "people": ["Zoë Laurent", "Priya Raman", "Tomás Ruiz", "Ahmed Haddad"],
-      "places": ["Concordia University"],
-      "themes": ["school", "friendship"],
+      "tags": ["school", "friendship"],
       "photos": [
         {
           "caption": "Old lecture hall, new carpet"
@@ -2354,77 +2276,75 @@
         {
           "caption": ""
         }
-      ],
-      "note": "Strange seeing the library with new carpet. Zoë, Priya, Tomás and Ahmed made the same jokes they made in first year, and it still worked.\n\nWe ended up in the same booth as the first-year study group. Priya said it felt like no time had passed, and Tomás said that was the problem."
+      ]
     },
     {
       "title": "Ines's show in Montréal, with Zoë",
       "date": "2024-10-12",
+      "note": "Ines hung the new series in a room with one big window. Zoë stood in front of the same print for ages.",
       "author": "robin",
       "people": ["Ines Moreau", "Zoë Laurent"],
-      "themes": ["photography", "friendship"],
-      "mood": 5,
-      "note": "Ines hung the new series in a room with one big window. Zoë stood in front of the same print for ages."
+      "moods": ["happy", "proud"],
+      "tags": ["photography", "friendship"]
     },
     {
       "title": "Lumen holiday party at the King Street office",
       "date": "2024-11-16",
+      "note": "Hannah's speech was short and kind, which made it the best one we've had.",
       "author": "robin",
+      "place": "Lumen Health office",
       "people": ["Hannah Lowe", "Nadia Rahman"],
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "photos": [],
-      "note": "Hannah's speech was short and kind, which made it the best one we've had."
+      "tags": ["work"]
     },
     {
       "title": "Found Nana's home videos",
       "date": "2025",
+      "note": "**Eight tapes**, labelled in pencil. The third is just Nana talking to the camera for an hour, and I can't stop watching it.",
       "author": "robin",
       "people": ["Ada Okafor"],
-      "themes": ["grief", "photography"],
-      "mood": 3,
+      "moods": ["content", "tired"],
+      "tags": ["grief", "photography"],
       "photos": [
         {
           "caption": "Still from a VHS tape"
         }
-      ],
-      "note": "**Eight tapes**, labelled in pencil. The third is just Nana talking to the camera for an hour, and I can't stop watching it."
+      ]
     },
     {
       "title": "New year's climbing resolution, lead every week",
       "date": "2025-01-04",
+      "note": "Lead every week, no excuses. I'm on week six and my fingers are fine.",
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["climbing"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Lead every week, no excuses. I'm on week six and my fingers are fine."
+      ]
     },
     {
       "title": "Lumen restructure, second round",
       "date": "2025-02-11",
+      "note": "Less drama than the first time, but more quiet packing in the kitchen. Nadia brought biscuits.",
       "author": "robin",
+      "place": "Lumen Health office",
       "people": ["Nadia Rahman"],
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "mood": 2,
-      "note": "Less drama than the first time, but more quiet packing in the kitchen. Nadia brought biscuits."
+      "moods": ["anxious", "nervous"],
+      "tags": ["work"]
     },
     {
       "title": "Maya's first podium at the climbing comp",
       "date": "2025-03-08",
-      "author": "robin",
-      "people": ["Maya Chen", "Dani Kowalski", "Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing"],
-      "mood": 5,
-      "highlight": true,
       "note": "Maya took second. She is insufferable about it.",
+      "highlight": true,
+      "author": "robin",
+      "place": "Joe Rockheads",
+      "people": ["Maya Chen", "Dani Kowalski", "Dev Shah"],
+      "moods": ["excited"],
+      "tags": ["climbing"],
       "photos": [
         {
           "caption": "Maya on the final boulder"
@@ -2443,55 +2363,53 @@
     {
       "title": "Owen's birthday at the bar",
       "date": "2025-05",
+      "note": "Owen made everyone sing before he had even blown out the candle.",
       "author": "robin",
       "people": ["Owen Mercer"],
-      "themes": ["birthdays"],
+      "tags": ["birthdays"],
       "photos": [
         {
           "caption": "Cake under the neon sign"
         }
-      ],
-      "note": "Owen made everyone sing before he had even blown out the candle."
+      ]
     },
     {
       "title": "Tomás moves back to Montréal",
       "date": "2025-05-30",
       "author": "robin",
       "people": ["Tomás Ruiz"],
-      "themes": ["moving", "friendship"],
-      "mood": 3,
-      "photos": []
+      "moods": ["calm"],
+      "tags": ["moving", "friendship"]
     },
     {
       "title": "Mum's birthday, first in person since the surgery",
       "date": "2025-06-22",
+      "note": "Mum wore the blue cardigan, and Dad made the cake from the bottom of the drawer.\n\nShe walked the whole length of the garden by herself, twice.",
       "author": "robin",
       "people": ["Ngozi Okafor", "Emeka Okafor"],
-      "themes": ["birthdays", "family"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["birthdays", "family"],
       "photos": [
         {
           "caption": "Mum in the garden chair"
         }
-      ],
-      "note": "Mum wore the blue cardigan, and Dad made the cake from the bottom of the drawer.\n\nShe walked the whole length of the garden by herself, twice."
+      ]
     },
     {
       "title": "Okafor family reunion in Halifax",
       "date": "2025-07-10",
-      "ends_on": "2025-07-14",
       "author": "robin",
+      "place": "Nana's house",
       "people": ["Ngozi Okafor", "Emeka Okafor", "Chidi Okafor", "Obinna Okafor", "Ify Okafor"],
-      "places": ["Nana's house"],
-      "themes": ["family", "travel"],
-      "mood": 4
+      "moods": ["happy"],
+      "tags": ["family", "travel"]
     },
     {
       "title": "Summer tomatoes on the Riverdale balcony",
       "date": "2025-08",
       "author": "robin",
       "people": ["Lucía Ferreira"],
-      "themes": ["cooking"],
+      "tags": ["cooking"],
       "photos": [
         {
           "caption": "First ripe tomato"
@@ -2504,24 +2422,25 @@
     {
       "title": "Dani's birthday on the Islands",
       "date": "2025-08-15",
+      "note": "Dani wanted a picnic and got one, complete with a gust that flipped the table. We ate the sandwiches off the grass.",
       "author": "robin",
+      "place": "Toronto Islands",
       "people": ["Dani Kowalski"],
-      "places": ["Toronto Islands"],
-      "themes": ["birthdays", "friendship"],
+      "tags": ["birthdays", "friendship"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Dani wanted a picnic and got one, complete with a gust that flipped the table. We ate the sandwiches off the grass."
+      ]
     },
     {
       "title": "Ahmed's wedding in Ottawa",
       "date": "2025-08-23",
+      "note": "**Ahmed's speech** ran longer than the ceremony. Tomás danced with the flower girl until she needed a drink.",
       "author": "robin",
       "people": ["Ahmed Haddad", "Zoë Laurent", "Tomás Ruiz", "Priya Raman"],
-      "themes": ["friendship", "travel"],
-      "mood": 5,
+      "moods": ["happy", "proud"],
+      "tags": ["friendship", "travel"],
       "photos": [
         {
           "caption": "The four of us, older"
@@ -2541,26 +2460,25 @@
         {
           "caption": "Cake, finally"
         }
-      ],
-      "note": "**Ahmed's speech** ran longer than the ceremony. Tomás danced with the flower girl until she needed a drink."
+      ]
     },
     {
       "title": "Night market in Kensington",
       "date": "2025-09-06",
+      "note": "You bought a jacket you didn't need and wore it all night. I think I'll remember that jacket longer than most of the food.",
       "author": "sam",
+      "place": "Kensington Market",
       "people": ["Sam Rivera"],
-      "places": ["Kensington Market"],
-      "themes": ["travel"],
-      "mood": 4,
-      "note": "You bought a jacket you didn't need and wore it all night. I think I'll remember that jacket longer than most of the food."
+      "moods": ["happy"],
+      "tags": ["travel"]
     },
     {
       "title": "Sam and I, four years",
       "date": "2025-09-18",
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["friendship"],
-      "mood": 5,
+      "moods": ["happy", "proud"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Our table by the window, finally"
@@ -2570,10 +2488,11 @@
     {
       "title": "Half marathon with Sofia",
       "date": "2025-10-19",
+      "note": "Sofia ran the first ten with me, then sprinted off at mile twelve and left me to cheer from the side. Which I did, loudly.",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["running"],
       "photos": [
         {
           "caption": "Mile 12, still smiling"
@@ -2584,29 +2503,29 @@
         {
           "caption": "Finish line, arms up"
         }
-      ],
-      "note": "Sofia ran the first ten with me, then sprinted off at mile twelve and left me to cheer from the side. Which I did, loudly."
+      ]
     },
     {
       "title": "Halloween in Riverdale, Lucía's street",
       "date": "2025-10-26",
+      "note": "Lucía's kids dressed as a pizza and a lighthouse. Clearly a theme this year.",
       "author": "robin",
       "people": ["Lucía Ferreira"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Pumpkins in a row"
         }
-      ],
-      "note": "Lucía's kids dressed as a pizza and a lighthouse. Clearly a theme this year."
+      ]
     },
     {
       "title": "Leah's visit, Christmas market",
       "date": "2025-12-13",
+      "note": "We ate roasted chestnuts on the stairs and argued about whether the bratwurst was worth the line. It was.",
       "author": "robin",
       "people": ["Leah Park"],
-      "themes": ["photography", "winter"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["photography", "winter"],
       "photos": [
         {
           "caption": "Mulled wine stall"
@@ -2614,14 +2533,13 @@
         {
           "caption": "Leah's hands around the cup"
         }
-      ],
-      "note": "We ate roasted chestnuts on the stairs and argued about whether the bratwurst was worth the line. It was."
+      ]
     },
     {
       "title": "Forty books in a year",
       "date": "2025-12-31",
       "author": "robin",
-      "themes": ["reading"],
+      "tags": ["reading"],
       "photos": [
         {
           "caption": "Stack of finished books"
@@ -2631,59 +2549,58 @@
     {
       "title": "Algonquin, the second winter",
       "date": "2026-01-16",
+      "note": "Dani and I skied the whole loop and didn't see another person. The silence was enormous.",
       "author": "robin",
+      "place": "Algonquin Park",
       "people": ["Dani Kowalski"],
-      "places": ["Algonquin Park"],
-      "themes": ["winter", "travel"],
-      "mood": 3,
+      "moods": ["calm"],
+      "tags": ["winter", "travel"],
       "photos": [
         {
           "caption": "Snow on the canoe rack"
         }
-      ],
-      "note": "Dani and I skied the whole loop and didn't see another person. The silence was enormous."
+      ]
     },
     {
       "title": "Chidi moves to Vancouver",
       "date": "2026-02",
+      "note": "Mum packed him three tins again, and he said he would eat them in the truck. He did.",
       "author": "robin",
       "people": ["Chidi Okafor"],
-      "themes": ["moving", "family"],
-      "mood": 3,
+      "moods": ["content", "tired"],
+      "tags": ["moving", "family"],
       "photos": [
         {
           "caption": "Chidi beside the moving truck"
         }
-      ],
-      "note": "Mum packed him three tins again, and he said he would eat them in the truck. He did."
+      ]
     },
     {
       "title": "Bumped into Marcus on Dundas",
       "date": "2026-02-03",
+      "note": "Coffee was polite. We're both fine.",
       "author": "robin",
       "people": ["Marcus Hill"],
-      "themes": ["friendship"],
-      "mood": 3,
-      "note": "Coffee was polite. We're both fine."
+      "moods": ["calm"],
+      "tags": ["friendship"]
     },
     {
       "title": "Snowshoeing at Algonquin with Sam",
       "date": "2026-02-14",
+      "note": "You led the whole way and kept saying 'almost there' every twenty minutes. We were almost there twice. Remember the moose?\n\nWe did the lake loop on the second day, and it was quieter than anywhere I've ever been.",
       "author": "sam",
+      "place": "Algonquin Park",
       "people": ["Sam Rivera"],
-      "places": ["Algonquin Park"],
-      "themes": ["winter", "travel"],
-      "mood": 4,
-      "photos": [],
-      "note": "You led the whole way and kept saying 'almost there' every twenty minutes. We were almost there twice. Remember the moose?\n\nWe did the lake loop on the second day, and it was quieter than anywhere I've ever been."
+      "moods": ["content", "nostalgic"],
+      "tags": ["winter", "travel"]
     },
     {
       "title": "First talk at the design meetup",
       "date": "2026-03",
       "author": "robin",
-      "places": ["Lumen Health office"],
-      "themes": ["work"],
-      "mood": 4,
+      "place": "Lumen Health office",
+      "moods": ["happy"],
+      "tags": ["work"],
       "photos": [
         {
           "caption": ""
@@ -2695,61 +2612,59 @@
       "date": "2026-03-21",
       "author": "robin",
       "people": ["Ines Moreau"],
-      "themes": ["photography"],
-      "photos": []
+      "tags": ["photography"]
     },
     {
       "title": "Mum's garden plan on the kitchen table",
       "date": "2026-04-04",
+      "note": "Mum drew the beds on the back of a bill. Tomatoes on the sunny side, obviously.",
       "author": "robin",
       "people": ["Ngozi Okafor"],
-      "themes": ["family", "cooking"],
-      "mood": 4,
-      "photos": [],
-      "note": "Mum drew the beds on the back of a bill. Tomatoes on the sunny side, obviously."
+      "moods": ["happy"],
+      "tags": ["family", "cooking"]
     },
     {
       "title": "Spring 5k with the running club",
       "date": "2026-04-12",
+      "note": "Sofia handed me a cold banana at the finish line. It was the best banana I have ever had.",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
+      "tags": ["running"],
       "photos": [
         {
           "caption": "Start line, cold hands"
         }
-      ],
-      "note": "Sofia handed me a cold banana at the finish line. It was the best banana I have ever had."
+      ]
     },
     {
       "title": "Sofia and Dani, 10k in the rain",
       "date": "2026-05",
+      "note": "We got soaked before the first kilometre and kept going anyway. Dani's socks squelched for the rest of the day.",
       "author": "robin",
       "people": ["Sofia Marchetti", "Dani Kowalski"],
-      "themes": ["running"],
-      "note": "We got soaked before the first kilometre and kept going anyway. Dani's socks squelched for the rest of the day."
+      "tags": ["running"]
     },
     {
       "title": "Dev's new job setting routes",
       "date": "2026-05-14",
+      "note": "Dev is setting the wall we used to fight on. He says the top hold is still a jerk.",
       "author": "robin",
+      "place": "Joe Rockheads",
       "people": ["Dev Shah"],
-      "places": ["Joe Rockheads"],
-      "themes": ["climbing", "work"],
+      "tags": ["climbing", "work"],
       "photos": [
         {
           "caption": ""
         }
-      ],
-      "note": "Dev is setting the wall we used to fight on. He says the top hold is still a jerk."
+      ]
     },
     {
       "title": "Riverdale block party",
       "date": "2026-06",
       "author": "robin",
       "people": ["Lucía Ferreira"],
-      "themes": ["friendship"],
+      "tags": ["friendship"],
       "photos": [
         {
           "caption": "Folding tables down the middle of the street"
@@ -2762,48 +2677,48 @@
     {
       "title": "Mum's birthday, the new garden on video",
       "date": "2026-06-22",
+      "note": "Your mum wanted to see the new garden. She sang the whole song, twice.",
       "author": "sam",
       "people": ["Ngozi Okafor"],
-      "themes": ["birthdays", "family"],
-      "mood": 5,
-      "note": "Your mum wanted to see the new garden. She sang the whole song, twice."
+      "moods": ["happy", "proud"],
+      "tags": ["birthdays", "family"]
     },
     {
       "title": "Priya's visit from Calgary",
       "date": "2026-07-10",
-      "ends_on": "2026-07-17",
+      "note": "We sat on the Islands ferry in both directions and didn't care. Priya fell asleep on my shoulder before the dock.",
       "author": "robin",
       "people": ["Priya Raman"],
-      "themes": ["friendship", "travel"],
-      "mood": 5,
+      "moods": ["excited"],
+      "tags": ["friendship", "travel"],
       "photos": [
         {
           "caption": "Priya on the Islands ferry"
         }
-      ],
-      "note": "We sat on the Islands ferry in both directions and didn't care. Priya fell asleep on my shoulder before the dock."
+      ]
     },
     {
       "title": "Nadia's leaving drinks",
       "date": "2026-08",
+      "note": "Nadia's sheet cake had the wrong name spelled on top, and she laughed harder than anyone.",
       "author": "robin",
       "people": ["Nadia Rahman"],
-      "themes": ["work", "friendship"],
+      "tags": ["work", "friendship"],
       "photos": [
         {
           "caption": "Sheet cake with the wrong name"
         }
-      ],
-      "note": "Nadia's sheet cake had the wrong name spelled on top, and she laughed harder than anyone."
+      ]
     },
     {
       "title": "Lake Joseph with the Tuesday crew",
       "date": "2026-08-08",
+      "note": "The dock held five people for the first time this summer. Owen's bass carried over the water, and Leah filmed it all.\n\nWe stayed up until the loons went quiet, which was past two.",
       "author": "robin",
+      "place": "Lake Joseph cottage",
       "people": ["Maya Chen", "Dani Kowalski", "Owen Mercer", "Leah Park"],
-      "places": ["Lake Joseph cottage"],
-      "themes": ["friendship", "travel"],
-      "mood": 4,
+      "moods": ["happy"],
+      "tags": ["friendship", "travel"],
       "photos": [
         {
           "caption": "Dock, four pairs of feet"
@@ -2814,18 +2729,18 @@
         {
           "caption": "Owen's bass on the porch"
         }
-      ],
-      "note": "The dock held five people for the first time this summer. Owen's bass carried over the water, and Leah filmed it all.\n\nWe stayed up until the loons went quiet, which was past two."
+      ]
     },
     {
       "title": "Dad's 60th at the Dartmouth ferry",
       "date": "2026-09-06",
-      "author": "robin",
-      "people": ["Emeka Okafor", "Chidi Okafor", "Obinna Okafor", "Ify Okafor"],
-      "places": ["Dartmouth Ferry"],
-      "themes": ["birthdays", "family"],
-      "mood": 5,
+      "note": "We rode the ferry out and back three times. Dad wouldn't stop waving at the other passengers, which was the whole point.\n\nAfter the third ride he admitted he had never once been on the ferry in winter. Obinna is still teasing him about it.",
       "highlight": true,
+      "author": "robin",
+      "place": "Dartmouth Ferry",
+      "people": ["Emeka Okafor", "Chidi Okafor", "Obinna Okafor", "Ify Okafor"],
+      "moods": ["happy", "proud"],
+      "tags": ["birthdays", "family"],
       "photos": [
         {
           "caption": "Dad at the rail, pretending not to be emotional"
@@ -2842,33 +2757,31 @@
         {
           "caption": "Obinna's jacket in the wind"
         }
-      ],
-      "note": "We rode the ferry out and back three times. Dad wouldn't stop waving at the other passengers, which was the whole point.\n\nAfter the third ride he admitted he had never once been on the ferry in winter. Obinna is still teasing him about it."
+      ]
     },
     {
       "title": "Sam and I, five years",
       "date": "2026-09-18",
       "author": "sam",
       "people": ["Sam Rivera"],
-      "themes": ["friendship"],
-      "mood": 5
+      "moods": ["excited"],
+      "tags": ["friendship"]
     },
     {
       "title": "Owen's gig under the Kensington awning",
       "date": "2026-10-10",
       "author": "robin",
+      "place": "Kensington Market",
       "people": ["Owen Mercer"],
-      "places": ["Kensington Market"],
-      "themes": ["music"],
-      "mood": 5,
-      "photos": []
+      "moods": ["happy", "proud"],
+      "tags": ["music"]
     },
     {
       "title": "Sofia's marathon training long run",
       "date": "2026-10-24",
       "author": "robin",
       "people": ["Sofia Marchetti"],
-      "themes": ["running"],
+      "tags": ["running"],
       "photos": [
         {
           "caption": ""
@@ -2878,16 +2791,16 @@
     {
       "title": "Rain on Kensington, Sam's umbrella",
       "date": "2026-11-02",
+      "note": "Your umbrella had one bent spoke and you held it over me anyway. I got the wetter side, and I'd do it again.",
       "author": "sam",
+      "place": "Kensington Market",
       "people": ["Sam Rivera"],
-      "places": ["Kensington Market"],
-      "mood": 4,
+      "moods": ["content", "nostalgic"],
       "photos": [
         {
           "caption": "Wet umbrella, one spoke bent"
         }
-      ],
-      "note": "Your umbrella had one bent spoke and you held it over me anyway. I got the wetter side, and I'd do it again."
+      ]
     }
   ]
 }

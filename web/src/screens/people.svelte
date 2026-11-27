@@ -3,21 +3,21 @@
   import Avatar from '../components/avatar.svelte'
   import TabBar from '../components/tab-bar.svelte'
   import TopBar from '../components/top-bar.svelte'
-  import type { TagWithCount } from '../lib/api.ts'
+  import type { Person, WithCount } from '../lib/api.ts'
+  import { rankByCount, storyPath } from '../lib/name-lists.ts'
   import type { ScreenProps } from '../lib/screens.ts'
-  import { rankPeople } from '../lib/tag-lists.ts'
 
   let { api }: ScreenProps = $props()
 
-  let people = $state<TagWithCount[] | null>(null)
+  let people = $state<WithCount<Person>[] | null>(null)
   let error = $state<string | null>(null)
   let query = $state('')
 
-  const shown = $derived(rankPeople(people ?? [], query))
+  const shown = $derived(rankByCount(people ?? [], query))
 
   async function load() {
     try {
-      people = await api.listTags('person')
+      people = await api.listPeople()
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught)
     }
@@ -43,8 +43,8 @@
     <ul>
       {#each shown as person (person.id)}
         <li>
-          <a href="/tags/person/{person.slug}">
-            <Avatar tag={person} size={44} />
+          <a href={storyPath('person', person.slug)}>
+            <Avatar named={person} size={44} />
             <span class="text">
               <span class="name">{person.name}</span>
               {#if person.description}<span class="description">{person.description}</span>{/if}

@@ -12,85 +12,100 @@ const climbing = {
   title: 'Met Maya at the climbing gym',
   date: '2019-03-14',
   people: ['Maya', 'Jasper'],
-  places: ['Joe Rockheads'],
-  themes: ['climbing'],
+  place: 'Joe Rockheads',
+  moods: ['excited'],
+  tags: ['Climbing'],
 }
 
+const names = (items: { name: string }[]) => items.map((item) => item.name)
+
 describe('add', () => {
-  it('stores the moment with its tags and reports the tags it created', async () => {
-    const { moment, createdTags } = await services.moments.add(climbing, TEST_AUTHOR)
+  it('stores the moment with its names and reports the ones it created', async () => {
+    const { moment, created } = await services.moments.add(climbing, TEST_AUTHOR)
     expect(moment).toMatchObject({
       title: 'Met Maya at the climbing gym',
       occurredOn: '2019-03-14',
       author: 'sarah@example.com',
       source: 'mcp',
       highlight: false,
-      mood: null,
       photos: [],
     })
     expect(moment.id).toMatch(/^m_[a-z2-7]{8}$/)
-    expect(moment.people.map((tag) => tag.name)).toEqual(['Jasper', 'Maya'])
-    expect(moment.places.map((tag) => tag.name)).toEqual(['Joe Rockheads'])
-    expect(createdTags).toHaveLength(4)
+    expect(names(moment.people)).toEqual(['Jasper', 'Maya'])
+    expect(moment.place?.name).toBe('Joe Rockheads')
+    expect(moment.place?.id).toMatch(/^l_/)
+    expect(names(moment.moods)).toEqual(['excited'])
+    expect(moment.tags).toEqual([{ name: 'climbing', emoji: null }])
+    expect(created).toEqual({
+      people: ['Maya', 'Jasper'],
+      places: ['Joe Rockheads'],
+      moods: ['excited'],
+      tags: ['climbing'],
+    })
   })
 
-  it('reuses existing tags across spellings and keeps the first spelling', async () => {
+  it('reuses existing names across spellings and keeps the first spelling', async () => {
     await services.moments.add(climbing, TEST_AUTHOR)
-    const { moment, createdTags } = await services.moments.add(
-      { title: 'Bouldering again', date: '2019-04', people: ['maya'], themes: ['Climbing'] },
+    const { moment, created } = await services.moments.add(
+      {
+        title: 'Bouldering again',
+        date: '2019-04',
+        people: ['maya', 'MAYA'],
+        place: 'joe rockheads',
+        tags: [' CLIMBING '],
+      },
       TEST_AUTHOR,
     )
-    expect(createdTags).toEqual([])
-    expect(moment.people.map((tag) => tag.name)).toEqual(['Maya'])
+    expect(created).toEqual({ people: [], places: [], moods: [], tags: [] })
+    expect(names(moment.people)).toEqual(['Maya'])
+    expect(moment.place?.name).toBe('Joe Rockheads')
+    expect(names(moment.tags)).toEqual(['climbing'])
   })
 
   it('rejects bad input with a message saying how to fix it', async () => {
-    const add = (input: Partial<typeof climbing> & { mood?: number; endsOn?: string }) =>
+    const add = (input: Partial<typeof climbing>) =>
       services.moments.add({ ...climbing, ...input }, TEST_AUTHOR)
     await expect(add({ date: 'March 2019' })).rejects.toThrow(/YYYY-MM-DD/)
     await expect(add({ title: '   ' })).rejects.toThrow(/needs a title/)
     await expect(add({ title: 'x'.repeat(201) })).rejects.toThrow(/under 200/)
-    await expect(add({ mood: 6 })).rejects.toThrow(/1 \(rough\) to 5/)
-    await expect(add({ endsOn: '2019-02' })).rejects.toThrow(/before the date/)
+    await expect(add({ tags: ['!!'] })).rejects.toThrow(/letter or digit/)
   })
 
   it('writes nothing when one part of the write fails', async () => {
     await expect(
       services.moments.add({ ...climbing, people: ['Maya', ''] }, TEST_AUTHOR),
     ).rejects.toThrow()
-    expect(await services.tags.list()).toEqual([])
+    expect(await services.people.list()).toEqual([])
+    expect(await services.places.list()).toEqual([])
+    expect((await services.moments.find({})).total).toBe(0)
   })
 })
 
 describe('update', () => {
-  it('changes fields, replaces a tag kind and adds or removes single tags', async () => {
+  it('changes fields, replaces a list and adds or removes single names', async () => {
     const { moment } = await services.moments.add(climbing, TEST_AUTHOR)
-    const { moment: updated, createdTags } = await services.moments.update(moment.id, {
+    const { moment: updated, created } = await services.moments.update(moment.id, {
       title: 'Met Maya',
-      mood: 4,
       people: ['Maya'],
-      addTags: [{ kind: 'theme', name: 'friendship' }],
-      removeTags: [{ kind: 'theme', name: 'climbing' }],
+      add: { tags: ['friendship'], moods: ['nervous'] },
+      remove: { tags: ['climbing'] },
     })
     expect(updated.title).toBe('Met Maya')
-    expect(updated.mood).toBe(4)
-    expect(updated.people.map((tag) => tag.name)).toEqual(['Maya'])
-    expect(updated.themes.map((tag) => tag.name)).toEqual(['friendship'])
-    expect(updated.places.map((tag) => tag.name)).toEqual(['Joe Rockheads'])
-    expect(createdTags).toEqual([{ kind: 'theme', name: 'friendship' }])
+    expect(names(updated.people)).toEqual(['Maya'])
+    expect(names(updated.moods)).toEqual(['excited', 'nervous'])
+    expect(names(updated.tags)).toEqual(['friendship'])
+    expect(updated.place?.name).toBe('Joe Rockheads')
+    expect(created).toEqual({ people: [], places: [], moods: ['nervous'], tags: ['friendship'] })
     expect(updated.updatedAt > moment.updatedAt).toBe(true)
   })
 
-  it('clears mood and ends_on with null', async () => {
-    const { moment } = await services.moments.add(
-      { ...climbing, mood: 3, endsOn: '2019-03-20' },
-      TEST_AUTHOR,
-    )
-    const { moment: updated } = await services.moments.update(moment.id, {
-      mood: null,
-      endsOn: null,
-    })
-    expect(updated).toMatchObject({ mood: null, endsOn: null })
+  it('moves the moment to a new place, then clears it with null', async () => {
+    const { moment } = await services.moments.add(climbing, TEST_AUTHOR)
+    const moved = await services.moments.update(moment.id, { place: 'Cottage' })
+    expect(moved.moment.place?.name).toBe('Cottage')
+    expect(moved.created.places).toEqual(['Cottage'])
+    const cleared = await services.moments.update(moment.id, { place: null })
+    expect(cleared.moment.place).toBeNull()
   })
 
   it('reports an unknown id', async () => {
@@ -159,7 +174,17 @@ describe('find', () => {
     ])
   })
 
+  it('filters by place, mood and tag', async () => {
+    await services.moments.add(
+      { title: 'Gym day', date: '2021', place: 'Gym', moods: ['tired'], tags: ['climbing'] },
+      TEST_AUTHOR,
+    )
+    expect(titles(await services.moments.find({ place: 'gym' }))).toEqual(['Gym day'])
+    expect(titles(await services.moments.find({ moods: ['Tired'] }))).toEqual(['Gym day'])
+    expect(titles(await services.moments.find({ tags: ['Climbing'] }))).toEqual(['Gym day'])
+  })
+
   it('reports an unknown tag name', async () => {
-    await expect(services.moments.find({ people: ['Nobody'] })).rejects.toThrow(/list_tags/)
+    await expect(services.moments.find({ people: ['Nobody'] })).rejects.toThrow(/list_names/)
   })
 })

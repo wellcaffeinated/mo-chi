@@ -35,13 +35,11 @@ const frontMatterSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
   date: yearOrText,
-  // biome-ignore lint/style/useNamingConvention: front matter keys are snake_case in the export format
-  ends_on: yearOrText.optional(),
-  mood: z.number().int().min(1).max(5).optional(),
   highlight: z.boolean(),
+  place: z.string().nullable(),
   people: z.array(z.string()),
-  places: z.array(z.string()),
-  themes: z.array(z.string()),
+  moods: z.array(z.string()),
+  tags: z.array(z.string()),
   photos: z.array(photoSchema),
   author: z.string(),
   source: z.enum(MOMENT_SOURCES),
@@ -61,11 +59,13 @@ export interface ParsedPhoto {
 }
 
 export interface ParsedMoment {
+  /** placeId is left null: the importer resolves `place` by name. */
   moment: Moment
-  /** Tag names by kind, as written in the file. */
+  /** Names as written in the file. */
+  place: string | null
   people: string[]
-  places: string[]
-  themes: string[]
+  moods: string[]
+  tags: string[]
   photos: ParsedPhoto[]
 }
 
@@ -77,18 +77,18 @@ export function parseMomentMarkdown(source: string): ParsedMoment {
       id: data.id,
       title: data.title,
       occurredOn: assertPartialDate(data.date, 'date'),
-      endsOn: data.ends_on === undefined ? null : assertPartialDate(data.ends_on, 'ends_on'),
       note: body,
-      mood: data.mood === undefined ? null : toMood(data.mood),
       highlight: data.highlight,
+      placeId: null,
       author: data.author,
       source: data.source,
       createdAt: data.created,
       updatedAt: data.updated,
     },
+    place: data.place,
     people: data.people,
-    places: data.places,
-    themes: data.themes,
+    moods: data.moods,
+    tags: data.tags,
     photos: data.photos.map(toParsedPhoto),
   }
 }
@@ -105,13 +105,6 @@ function splitFrontMatter(source: string): { frontMatter: string; body: string }
     frontMatter: source.slice(FRONT_MATTER_OPENING.length, end),
     body: body.endsWith('\n') ? body.slice(0, -1) : body,
   }
-}
-
-function toMood(value: number): NonNullable<Moment['mood']> {
-  const moods = [1, 2, 3, 4, 5] as const
-  const match = moods.find((mood) => mood === value)
-  if (match === undefined) throw new InputError(`mood: ${value} is not from 1 to 5`)
-  return match
 }
 
 function toParsedPhoto(photo: z.output<typeof photoSchema>): ParsedPhoto {

@@ -5,10 +5,10 @@
   import MomentCard from '../components/moment-card.svelte'
   import TabBar from '../components/tab-bar.svelte'
   import TopBar from '../components/top-bar.svelte'
+  import type { NamedKind, Story } from '../lib/api.ts'
   import { displayDate } from '../lib/moment-dates.ts'
-  import type { Story, TagKind } from '../lib/api.ts'
+  import { type MomentOrder, orderMoments, storyPath } from '../lib/name-lists.ts'
   import type { ScreenProps } from '../lib/screens.ts'
-  import { type MomentOrder, orderMoments } from '../lib/tag-lists.ts'
 
   let { api, params }: ScreenProps = $props()
 
@@ -19,29 +19,37 @@
   let draft = $state('')
   let saving = $state(false)
 
-  const kind = $derived(params.kind as TagKind)
-  const slug = $derived(params.slug ?? '')
+  // The route only matches the four kinds the API knows; anything else gets a 400 message.
+  const kind = $derived(params.kind as NamedKind)
+  const key = $derived(params.key ?? '')
   const moments = $derived(story ? orderMoments(story.moments, order) : [])
+  const subject = $derived(story?.subject ?? null)
+  const description = $derived(
+    subject && 'description' in subject.item ? subject.item.description : null,
+  )
+  const title = $derived(
+    subject ? `${subject.kind === 'tag' ? '#' : ''}${subject.item.name}` : '',
+  )
 
-  async function load(forKind: TagKind, forSlug: string) {
+  async function load(forKind: NamedKind, forKey: string) {
     story = null
     error = null
     editing = false
     try {
-      const loaded = await api.getStory(forKind, forSlug)
-      if (forKind === kind && forSlug === slug) story = loaded
+      const loaded = await api.getStory(forKind, forKey)
+      if (forKind === kind && forKey === key) story = loaded
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught)
     }
   }
 
   $effect(() => {
-    const [forKind, forSlug] = [kind, slug]
-    untrack(() => load(forKind, forSlug))
+    const [forKind, forKey] = [kind, key]
+    untrack(() => load(forKind, forKey))
   })
 
   function startEditing() {
-    draft = story?.tag.description ?? ''
+    draft = description ?? ''
     editing = true
   }
 
@@ -49,9 +57,8 @@
     if (!story || saving) return
     saving = true
     try {
-      const { tag } = await api.updateTag(kind, slug, { description: draft })
-      story = { ...story, tag: { ...story.tag, description: tag.description } }
-      editing = false
+      await api.updateName(kind, key, { description: draft })
+      await load(kind, key)
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught)
     } finally {
@@ -64,7 +71,7 @@
   }
 </script>
 
-<TopBar title={story?.tag.name ?? ''}>
+<TopBar {title}>
   {#snippet left()}
     <button class="round-button" onclick={() => history.back()} aria-label="Back">←</button>
   {/snippet}
@@ -74,12 +81,12 @@
   {#if error}
     <p class="status">Something went wrong: {error}</p>
   {/if}
-  {#if !story}
+  {#if !story || !subject}
     {#if !error}<p class="status">Loading…</p>{/if}
   {:else}
     <header class="head">
-      <Avatar tag={story.tag} size={72} />
-      <h2>{story.tag.name}</h2>
+      <Avatar named={{ name: subject.item.name, emoji: subject.item.emoji }} size={72} />
+      <h2>{title}</h2>
 
       {#if editing}
         <form
@@ -95,9 +102,9 @@
             <button type="button" onclick={() => (editing = false)}>Cancel</button>
           </div>
         </form>
-      {:else}
+      {:else if description !== null}
         <p class="description">
-          {story.tag.description || 'No description yet.'}
+          {description || 'No description yet.'}
           <button class="link" onclick={startEditing}>edit</button>
         </p>
       {/if}
@@ -111,8 +118,8 @@
       <section>
         <h3>Often with</h3>
         <div class="chips">
-          {#each story.oftenWith as { tag, count } (tag.id)}
-            <Chip href="/tags/person/{tag.slug}">{tag.name} · {count}</Chip>
+          {#each story.oftenWith as { item, count } (item.id)}
+            <Chip href={storyPath('person', item.slug)}>{item.name} · {count}</Chip>
           {/each}
         </div>
       </section>
@@ -122,8 +129,8 @@
       <section>
         <h3>Places together</h3>
         <div class="chips">
-          {#each story.places as { tag, count } (tag.id)}
-            <Chip href="/tags/place/{tag.slug}">{tag.name} · {count}</Chip>
+          {#each story.places as { item, count } (item.id)}
+            <Chip href={storyPath('place', item.slug)}>{item.name} · {count}</Chip>
           {/each}
         </div>
       </section>

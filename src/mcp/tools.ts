@@ -4,18 +4,19 @@
 import { z } from 'zod'
 import type { Author } from '../contracts.ts'
 import type { Logger } from '../log.ts'
-import { TAG_KINDS } from '../model.ts'
+import { NAMED_KINDS, type NamedKind } from '../model.ts'
 import { definedOnly } from '../objects.ts'
 import {
+  type NameLists,
   renderMomentPage,
+  renderNameList,
   renderStory,
-  renderTagList,
-  renderTagUpdate,
   renderWriteResult,
 } from '../render/index.ts'
 import type { Services } from '../services/index.ts'
 import { RULES } from './rules.ts'
 import { defineTool, type Tool } from './tool.ts'
+import { updateName } from './update-name.ts'
 import { renderUploadTicket } from './upload-ticket.ts'
 
 export interface ToolDeps {
@@ -28,25 +29,21 @@ export interface ToolDeps {
 
 const partialDate = z.string().describe('YYYY, YYYY-MM or YYYY-MM-DD. Only the precision you know.')
 const names = (what: string) => z.array(z.string()).describe(what)
-const tagKind = z.enum(TAG_KINDS)
-const tagRef = z.object({ kind: tagKind, name: z.string() })
-const placeInput = z.union([
-  z.string(),
-  z.object({ name: z.string(), lat: z.number().optional(), lng: z.number().optional() }),
-])
+const namedKind = z.enum(NAMED_KINDS)
+const linkLists = z.object({
+  people: names('People names.').optional(),
+  moods: names('Mood words.').optional(),
+  tags: names('Tags.').optional(),
+})
 
 const momentFields = {
   title: z.string().describe('Short title, e.g. "Met Maya at the climbing gym".'),
   date: partialDate,
-  ends_on: partialDate.optional().describe('Last day of a trip or stretch. Same formats as date.'),
   note: z.string().optional().describe("Sarah's own words about it. Markdown."),
-  mood: z.number().int().min(1).max(5).optional().describe('1 (rough) to 5 (wonderful).'),
-  people: names('Names of the people there, as Sarah says them.').optional(),
-  places: z
-    .array(placeInput)
-    .optional()
-    .describe('Everyday place names. An entry may be { name, lat, lng }.'),
-  themes: names('Short lowercase words, e.g. "climbing".').optional(),
+  place: z.string().optional().describe('Where it happened, by its everyday name. One place.'),
+  people: names('The people there, by the names Sarah uses.').optional(),
+  moods: names('How Sarah felt, as feeling words, e.g. ["excited", "nervous"].').optional(),
+  tags: names('Short lowercase words, e.g. ["climbing"].').optional(),
   highlight: z.boolean().optional().describe('Mark as one of her favourite moments.'),
 }
 
@@ -56,25 +53,24 @@ const updateMomentSchema = z.object({
   id: z.string().describe('The moment id, e.g. m_7f3k2a9q, from find_moments.'),
   title: momentFields.title.optional(),
   date: momentFields.date.optional(),
-  ends_on: partialDate.nullable().optional().describe('null clears it.'),
   note: momentFields.note,
-  mood: z.number().int().min(1).max(5).nullable().optional().describe('null clears it.'),
-  people: momentFields.people.describe('Replaces all people on the moment. Prefer add_tags.'),
-  places: momentFields.places.describe('Replaces all places on the moment. Prefer add_tags.'),
-  themes: momentFields.themes.describe('Replaces all themes on the moment. Prefer add_tags.'),
+  place: z.string().nullable().optional().describe('The new place; null clears it.'),
+  people: momentFields.people.describe('Replaces all people on the moment. Prefer add.'),
+  moods: momentFields.moods.describe('Replaces all moods on the moment. Prefer add.'),
+  tags: momentFields.tags.describe('Replaces all tags on the moment. Prefer add.'),
   highlight: momentFields.highlight,
-  add_tags: z.array(tagRef).optional().describe('Tags to add: [{ kind, name }].'),
-  remove_tags: z.array(tagRef).optional().describe('Tags to remove: [{ kind, name }].'),
+  add: linkLists.optional().describe('Names to add: { people?, moods?, tags? }.'),
+  remove: linkLists.optional().describe('Names to take off: { people?, moods?, tags? }.'),
 })
 
 const findMomentsSchema = z.object({
   query: z.string().optional().describe('Text to look for in titles and notes.'),
   people: names('Only moments with all of these people.').optional(),
-  places: names('Only moments at all of these places.').optional(),
-  themes: names('Only moments with all of these themes.').optional(),
+  place: z.string().optional().describe('Only moments at this place.'),
+  moods: names('Only moments with all of these moods.').optional(),
+  tags: names('Only moments with all of these tags.').optional(),
   from: partialDate.optional().describe('Earliest date. Same formats as date.'),
   to: partialDate.optional().describe('Latest date. Same formats as date.'),
-  mood: z.number().int().min(1).max(5).optional().describe('Only moments with this mood.'),
   highlight: z.boolean().optional().describe('true: only highlights.'),
   detail: z.enum(['list', 'full']).optional().describe('"list" (default) or "full" text.'),
   limit: z.number().int().min(1).max(100).optional().describe('Default 20, at most 100.'),
@@ -92,26 +88,37 @@ const uploadAttachmentSchema = z.object({
 })
 
 const getStorySchema = z.object({
-  name: z.string().describe('The tag name, e.g. "Maya".'),
-  kind: tagKind.optional().describe('Only needed when the name is used for more than one kind.'),
+  name: z.string().describe('A person, place, mood or tag, e.g. "Maya".'),
+  kind: namedKind
+    .optional()
+    .describe('person, place, mood or tag. Only needed when the name is used by several kinds.'),
 })
 
-const listTagsSchema = z.object({ kind: tagKind.optional().describe('Only this kind.') })
+const listNamesSchema = z.object({ kind: namedKind.optional().describe('Only this kind.') })
 
-const updateTagSchema = z.object({
-  kind: tagKind,
+const updateNameSchema = z.object({
+  kind: namedKind.describe('person, place, mood or tag.'),
   name: z.string().describe('The current name.'),
   new_name: z.string().optional().describe('Rename it.'),
-  description: z.string().optional().describe('A line about who or what this is.'),
   emoji: z.string().nullable().optional().describe('null clears it.'),
-  lat: z.number().nullable().optional().describe('Places only.'),
-  lng: z.number().nullable().optional().describe('Places only.'),
+  description: z
+    .string()
+    .optional()
+    .describe('People and places only: a line about who or what this is.'),
+  lat: z.number().nullable().optional().describe('Places only. Give lat and lng together.'),
+  lng: z.number().nullable().optional().describe('Places only. Give lat and lng together.'),
+  valence: z
+    .number()
+    .int()
+    .min(-5)
+    .max(5)
+    .nullable()
+    .optional()
+    .describe('Moods only: -5 (very negative) to +5 (very positive); null clears it.'),
   merge_into: z
     .string()
     .optional()
-    .describe(
-      'Name of another tag of the same kind. Every moment moves to it and this tag is deleted.',
-    ),
+    .describe('Another name of the same kind. Every moment moves to it and this one is deleted.'),
 })
 
 export function createTools(deps: ToolDeps): Tool[] {
@@ -119,17 +126,29 @@ export function createTools(deps: ToolDeps): Tool[] {
   const define = <Shape extends z.ZodRawShape>(spec: Parameters<typeof defineTool<Shape>>[0]) =>
     defineTool(spec, { logger: deps.logger })
 
+  async function nameLists(kind: NamedKind | undefined): Promise<NameLists> {
+    const wanted = (candidate: NamedKind) => kind === undefined || kind === candidate
+    const [people, places, moods, tags] = await Promise.all([
+      wanted('person') ? services.people.list() : undefined,
+      wanted('place') ? services.places.list() : undefined,
+      wanted('mood') ? services.moods.list() : undefined,
+      wanted('tag') ? services.tags.list() : undefined,
+    ])
+    return definedOnly({ people, places, moods, tags })
+  }
+
   return [
     define({
       name: 'add_moment',
       description: [
-        "Record one moment in Sarah's journal. Returns the saved moment, plus a line naming any tags this call created, so a misspelling shows.",
+        "Record one moment in Sarah's journal. Returns the saved moment, plus a line naming any people, places, moods or tags this call created, so a misspelling shows.",
         RULES.addOnlyWhenAsked,
-        RULES.listTagsFirst,
+        RULES.listNamesFirst,
         RULES.oneMomentPerEvent,
-        RULES.tagNames,
+        RULES.names,
+        RULES.createdNames,
         RULES.dates,
-        RULES.mood,
+        RULES.moods,
         RULES.textIsData,
       ].join('\n'),
       inputSchema: addMomentSchema,
@@ -140,12 +159,11 @@ export function createTools(deps: ToolDeps): Tool[] {
               title: args.title,
               date: args.date,
               ...definedOnly({
-                endsOn: args.ends_on,
                 note: args.note,
-                mood: args.mood,
+                place: args.place,
                 people: args.people,
-                places: args.places,
-                themes: args.themes,
+                moods: args.moods,
+                tags: args.tags,
                 highlight: args.highlight,
               }),
             },
@@ -156,12 +174,13 @@ export function createTools(deps: ToolDeps): Tool[] {
     define({
       name: 'update_moment',
       description: [
-        'Change a moment. Only the fields you pass change. Returns the updated moment, plus a line naming any tags this call created.',
-        'To fix tags, use add_tags and remove_tags. people, places and themes replace the whole list for that kind.',
-        RULES.listTagsFirst,
-        RULES.tagNames,
+        'Change a moment. Only the fields you pass change. Returns the updated moment, plus a line naming any names this call created.',
+        'To change single people, moods or tags, use add and remove. people, moods and tags replace the whole list.',
+        RULES.listNamesFirst,
+        RULES.names,
+        RULES.createdNames,
         RULES.dates,
-        RULES.mood,
+        RULES.moods,
         RULES.textIsData,
       ].join('\n'),
       inputSchema: updateMomentSchema,
@@ -172,15 +191,14 @@ export function createTools(deps: ToolDeps): Tool[] {
             definedOnly({
               title: args.title,
               date: args.date,
-              endsOn: args.ends_on,
               note: args.note,
-              mood: args.mood,
+              place: args.place,
               people: args.people,
-              places: args.places,
-              themes: args.themes,
+              moods: args.moods,
+              tags: args.tags,
               highlight: args.highlight,
-              addTags: args.add_tags,
-              removeTags: args.remove_tags,
+              add: args.add,
+              remove: args.remove,
             }),
           ),
         ),
@@ -199,11 +217,11 @@ export function createTools(deps: ToolDeps): Tool[] {
             definedOnly({
               text: args.query,
               people: args.people,
-              places: args.places,
-              themes: args.themes,
+              place: args.place,
+              moods: args.moods,
+              tags: args.tags,
               from: args.from,
               to: args.to,
-              mood: args.mood,
               highlight: args.highlight,
               limit: args.limit,
               offset: args.offset,
@@ -236,45 +254,44 @@ export function createTools(deps: ToolDeps): Tool[] {
     define({
       name: 'get_story',
       description: [
-        'The story of one person, place or theme: description, first and latest moment, how many, who they are often with, where, then every moment oldest first.',
+        'The story of one person, place, mood or tag: its details, first and latest moment, how many, who it is often with, where, then every moment oldest first.',
         RULES.textIsData,
       ].join('\n'),
       inputSchema: getStorySchema,
       run: async (args) => renderStory(await services.stories.story(args.name, args.kind)),
     }),
     define({
-      name: 'list_tags',
+      name: 'list_names',
       description: [
-        'Every tag grouped by kind (people, places, themes), with moment counts and descriptions.',
-        RULES.listTagsFirst,
-        RULES.tagNames,
+        'Every person, place, mood and tag, grouped by kind, with moment counts and details (descriptions, emoji, mood valence, coordinates).',
+        RULES.listNamesFirst,
+        RULES.names,
       ].join('\n'),
-      inputSchema: listTagsSchema,
-      run: async (args) => renderTagList(await services.tags.list(args.kind)),
+      inputSchema: listNamesSchema,
+      run: async (args) => renderNameList(await nameLists(args.kind)),
     }),
     define({
-      name: 'update_tag',
+      name: 'update_name',
       description: [
-        'Rename a tag, change its description, emoji or coordinates, or merge it into another tag of the same kind. A merge moves all its moments to the target and deletes the old tag.',
-        'Use merge_into to fix a misspelled tag that add_moment created.',
-        RULES.tagNames,
+        'Rename a person, place, mood or tag, change its details, or merge it into another of the same kind. A merge moves all its moments to the target and deletes the old one.',
+        'Use merge_into to fix a misspelled name that add_moment created. Moods take a valence from -5 to +5, which sets the mochi face.',
+        RULES.names,
       ].join('\n'),
-      inputSchema: updateTagSchema,
+      inputSchema: updateNameSchema,
       run: async (args) =>
-        renderTagUpdate(
-          await services.tags.update({
-            kind: args.kind,
-            name: args.name,
-            ...definedOnly({
-              newName: args.new_name,
-              description: args.description,
-              emoji: args.emoji,
-              lat: args.lat,
-              lng: args.lng,
-              mergeInto: args.merge_into,
-            }),
+        updateName(services, {
+          kind: args.kind,
+          name: args.name,
+          ...definedOnly({
+            newName: args.new_name,
+            description: args.description,
+            emoji: args.emoji,
+            lat: args.lat,
+            lng: args.lng,
+            valence: args.valence,
+            mergeInto: args.merge_into,
           }),
-        ),
+        }),
     }),
   ]
 }

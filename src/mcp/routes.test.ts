@@ -62,9 +62,9 @@ describe('/mcp', () => {
       'add_moment',
       'find_moments',
       'get_story',
-      'list_tags',
+      'list_names',
       'update_moment',
-      'update_tag',
+      'update_name',
       'upload_attachment',
     ])
   })

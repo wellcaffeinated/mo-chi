@@ -11,45 +11,51 @@ import { createStore } from '../src/store/index.ts'
 import { createPlaceholderPhoto } from './placeholder-photo.ts'
 
 const FIXTURE_PATH = join(import.meta.dirname, '../fixtures/demo-life.json')
+const MIGRATION_PATH = join(import.meta.dirname, '../migrations/0001_init.sql')
 const SEED = 1
 const SEED_START = '2026-11-01T12:00:00.000Z'
 const PHOTO_PREFIX = 'attachments/'
 const R2_LIST_PAGE_SIZE = 1000
 const DEMO_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 const DEMO_UPLOAD_TOKEN_TTL_SECONDS = 900
-const TABLES_CHILD_FIRST = ['moment_tags', 'attachments', 'moments', 'tags']
+const TABLES_CHILD_FIRST = [
+  'moment_people',
+  'moment_moods',
+  'moment_tags',
+  'attachments',
+  'moments',
+  'people',
+  'places',
+  'moods',
+  'tags',
+]
+// The migration is the one place the starter moods are written down.
+const STARTER_MOODS_INSERT = /INSERT INTO moods[^;]+;/
 
 const AUTHORS = {
   robin: { email: 'robin@example.com', source: 'import' },
   sam: { email: 'sam@example.com', source: 'import' },
 } as const satisfies Record<string, Author>
 
-interface FixtureTag {
-  kind: 'person' | 'place' | 'theme'
-  name: string
-  description?: string
-  emoji?: string
-  lat?: number
-  lng?: number
-}
-
 interface FixtureMoment {
   title: string
   date: string
-  // biome-ignore lint/style/useNamingConvention: mirrors the key in demo-life.json
-  ends_on?: string
   note?: string
-  mood?: number
   highlight?: boolean
   author: keyof typeof AUTHORS
+  place?: string
   people?: string[]
-  places?: string[]
-  themes?: string[]
+  moods?: string[]
+  tags?: string[]
   photos?: { caption: string }[]
 }
 
 interface Fixture {
-  tags: FixtureTag[]
+  people: { name: string; description?: string; emoji?: string }[]
+  places: { name: string; description?: string; emoji?: string; lat?: number; lng?: number }[]
+  /** Moods beyond the starter set, with the details set after the moments create them. */
+  moods: { name: string; emoji?: string; valence?: number }[]
+  tags: { name: string; emoji?: string }[]
   moments: FixtureMoment[]
 }
 
@@ -71,9 +77,16 @@ async function main() {
       },
     })
     const photoCount = await insertMoments(services, fixture.moments)
-    await describeTags(services, fixture.tags)
+    await describeNames(services, fixture)
+    const counts = await Promise.all([
+      services.people.list(),
+      services.places.list(),
+      services.moods.list(),
+      services.tags.list(),
+    ])
+    const [people, places, moods, tags] = counts.map((list) => list.length)
     process.stdout.write(
-      `Seeded ${fixture.moments.length} moments, ${fixture.tags.length} tags, ${photoCount} photos.\n`,
+      `Seeded ${fixture.moments.length} moments, ${people} people, ${places} places, ${moods} moods, ${tags} tags, ${photoCount} photos.\n`,
     )
   } finally {
     await proxy.dispose()
@@ -88,9 +101,13 @@ async function assertMigrated(db: D1Database) {
 }
 
 async function resetLocalData(options: { db: D1Database; photos: R2Bucket }) {
-  await options.db.batch(
-    TABLES_CHILD_FIRST.map((table) => options.db.prepare(`DELETE FROM ${table}`)),
-  )
+  const migration = await readFile(MIGRATION_PATH, 'utf8')
+  const starterMoods = STARTER_MOODS_INSERT.exec(migration)?.[0]
+  if (!starterMoods) throw new Error(`No starter moods INSERT found in ${MIGRATION_PATH}.`)
+  await options.db.batch([
+    ...TABLES_CHILD_FIRST.map((table) => options.db.prepare(`DELETE FROM ${table}`)),
+    options.db.prepare(starterMoods),
+  ])
   let cursor: string | undefined
   let truncated = true
   while (truncated) {
@@ -114,13 +131,12 @@ async function insertMoments(services: Services, moments: FixtureMoment[]): Prom
       {
         title: fixture.title,
         date: fixture.date,
-        endsOn: fixture.ends_on,
         note: fixture.note,
-        mood: fixture.mood,
         highlight: fixture.highlight,
+        place: fixture.place,
         people: fixture.people,
-        places: fixture.places,
-        themes: fixture.themes,
+        moods: fixture.moods,
+        tags: fixture.tags,
       },
       AUTHORS[fixture.author],
     )
@@ -147,16 +163,13 @@ async function addPlaceholderPhoto(
   })
 }
 
-async function describeTags(services: Services, tags: FixtureTag[]) {
-  for (const tag of tags) {
-    await services.tags.update({
-      kind: tag.kind,
-      name: tag.name,
-      description: tag.description,
-      emoji: tag.emoji,
-      lat: tag.lat,
-      lng: tag.lng,
-    })
+/** Sets descriptions, emoji, coordinates and valences on names the moments created. */
+async function describeNames(services: Services, fixture: Fixture) {
+  for (const person of fixture.people) await services.people.update(person)
+  for (const place of fixture.places) await services.places.update(place)
+  for (const mood of fixture.moods) await services.moods.update(mood)
+  for (const tag of fixture.tags) {
+    if (tag.emoji) await services.tags.update(tag)
   }
 }
 

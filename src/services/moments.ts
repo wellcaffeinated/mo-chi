@@ -1,69 +1,115 @@
 import type {
   Author,
+  CreatedNames,
   FindMomentsInput,
-  MomentTagInputs,
+  MomentLinks,
   MomentUpdateInput,
   MomentWriteResult,
   NewMomentInput,
-  TagField,
-  TagRef,
   YearCount,
 } from '../contracts.ts'
 import type { RuntimeDeps } from '../deps.ts'
 import { InputError, NotFoundError } from '../errors.ts'
-import type { Moment, MomentView, Mood, Page, PartialDate, TagKind } from '../model.ts'
+import type { Moment, MomentView, Page } from '../model.ts'
 import { definedOnly } from '../objects.ts'
 import type { Store } from '../store/index.ts'
 import type { MomentChanges, MomentFilter } from '../store/moments.ts'
-import { assertPartialDate, isOrderedSpan } from './dates.ts'
-import { slugify } from './slug.ts'
-import type { TagService } from './tags.ts'
+import { assertPartialDate } from './dates.ts'
+import type { MoodService } from './moods.ts'
+import { type EnsuredNames, normalizeName } from './names.ts'
+import type { PeopleService } from './people.ts'
+import type { PlaceService } from './places.ts'
+import { normalizeTag, type TagService } from './tags.ts'
 
 const MAX_TITLE_LENGTH = 200
 const MAX_NOTE_LENGTH = 20_000
 export const DEFAULT_PAGE_SIZE = 20
 export const MAX_PAGE_SIZE = 100
 
-const TAG_FIELDS = { people: 'person', places: 'place', themes: 'theme' } as const satisfies Record<
-  string,
-  TagKind
->
+const LINK_FIELDS = ['people', 'moods', 'tags'] as const satisfies (keyof MomentLinks)[]
+type LinkField = (typeof LINK_FIELDS)[number]
+
+/** How one list field of a moment is created, keyed and linked. */
+interface LinkKind {
+  ensure: (names: string[]) => Promise<EnsuredNames>
+  /** The key a name links by, without creating it. */
+  key: (name: string) => string
+  link: (momentId: string, key: string) => D1PreparedStatement
+  unlink: (momentId: string, key: string) => D1PreparedStatement
+  unlinkAll: (momentId: string) => D1PreparedStatement
+}
+
+interface LinkChanges {
+  ensure: D1PreparedStatement[]
+  unlink: D1PreparedStatement[]
+  link: D1PreparedStatement[]
+  created: CreatedNames
+}
 
 export function createMomentService(deps: {
   store: Store
-  tags: TagService
   runtime: RuntimeDeps
+  people: PeopleService
+  places: PlaceService
+  moods: MoodService
+  tags: TagService
 }) {
-  const { store, tags, runtime } = deps
+  const { store, runtime } = deps
+
+  const slugOf = (name: string) => normalizeName(name).slug
+  const LinkKinds: Record<LinkField, LinkKind> = {
+    people: {
+      ensure: deps.people.ensure,
+      key: slugOf,
+      link: (momentId, slug) => store.people.linkBySlugStatement({ momentId, slug }),
+      unlink: (momentId, slug) => store.people.unlinkBySlugStatement({ momentId, slug }),
+      unlinkAll: store.people.unlinkAllStatement,
+    },
+    moods: {
+      ensure: deps.moods.ensure,
+      key: slugOf,
+      link: (momentId, slug) => store.moods.linkBySlugStatement({ momentId, slug }),
+      unlink: (momentId, slug) => store.moods.unlinkBySlugStatement({ momentId, slug }),
+      unlinkAll: store.moods.unlinkAllStatement,
+    },
+    tags: {
+      ensure: deps.tags.ensure,
+      key: normalizeTag,
+      link: (momentId, tag) => store.tags.linkStatement({ momentId, tag }),
+      unlink: (momentId, tag) => store.tags.unlinkStatement({ momentId, tag }),
+      unlinkAll: store.tags.unlinkAllStatement,
+    },
+  }
 
   async function add(input: NewMomentInput, author: Author): Promise<MomentWriteResult> {
     const id = runtime.ids('m')
     const fields = validateNewMoment(input)
-    const tagged = await tagStatements({ momentId: id, replace: input })
+    const [links, place] = await Promise.all([linkChanges(id, input), placeChange(id, input.place)])
     const insert = store.moments.insertStatement({
       id,
       ...fields,
+      placeId: null,
       author: author.email,
       source: author.source,
       createdAt: runtime.clock.now(),
     })
-    await store.batch([...tagged.ensure, insert, ...tagged.link])
-    return { moment: await get(id), createdTags: tagged.created }
+    await store.batch([...links.ensure, ...place.ensure, insert, ...links.link, ...place.set])
+    return { moment: await get(id), created: { ...links.created, places: place.created } }
   }
 
   async function update(id: string, input: MomentUpdateInput): Promise<MomentWriteResult> {
-    const current = await store.moments.get(id)
-    if (!current) throw notFound(id)
-    const changes = validateChanges(current, input)
-    const tagged = await tagStatements({
-      momentId: id,
-      replace: input,
-      add: input.addTags,
-      remove: input.removeTags,
-    })
-    const updateMoment = store.moments.updateStatement(id, changes, runtime.clock.now())
-    await store.batch([...tagged.ensure, ...tagged.unlink, ...tagged.link, updateMoment])
-    return { moment: await get(id), createdTags: tagged.created }
+    if (!(await store.moments.get(id))) throw notFound(id)
+    const changes = validateChanges(input)
+    const [links, place] = await Promise.all([linkChanges(id, input), placeChange(id, input.place)])
+    await store.batch([
+      ...links.ensure,
+      ...place.ensure,
+      ...links.unlink,
+      ...links.link,
+      ...place.set,
+      store.moments.updateStatement(id, changes, runtime.clock.now()),
+    ])
+    return { moment: await get(id), created: { ...links.created, places: place.created } }
   }
 
   async function get(id: string): Promise<MomentView> {
@@ -96,65 +142,96 @@ export function createMomentService(deps: {
 
   async function hydrate(moments: Moment[]): Promise<MomentView[]> {
     const ids = moments.map((moment) => moment.id)
-    const [tagsByMoment, photosByMoment] = await Promise.all([
-      store.tags.tagsForMoments(ids),
+    const placeIds = [...new Set(moments.flatMap((moment) => moment.placeId ?? []))]
+    const [people, moods, tags, places, photos] = await Promise.all([
+      store.people.forMoments(ids),
+      store.moods.forMoments(ids),
+      store.tags.forMoments(ids),
+      store.places.getMany(placeIds),
       store.attachments.readyForMoments(ids),
     ])
-    return moments.map((moment) => {
-      const momentTags = tagsByMoment.get(moment.id) ?? []
-      const ofKind = (kind: TagKind) => momentTags.filter((tag) => tag.kind === kind)
-      return {
-        ...moment,
-        people: ofKind('person'),
-        places: ofKind('place'),
-        themes: ofKind('theme'),
-        photos: photosByMoment.get(moment.id) ?? [],
-      }
-    })
+    return moments.map((moment) => ({
+      ...moment,
+      place: moment.placeId ? (places.get(moment.placeId) ?? null) : null,
+      people: people.get(moment.id) ?? [],
+      moods: moods.get(moment.id) ?? [],
+      tags: tags.get(moment.id) ?? [],
+      photos: photos.get(moment.id) ?? [],
+    }))
   }
 
-  async function tagStatements(options: {
-    momentId: string
-    replace: MomentTagInputs
-    add?: TagRef[]
-    remove?: TagRef[]
-  }) {
-    const { momentId } = options
-    const additions = groupByKind(options.replace, options.add ?? [])
-    const ensured = await Promise.all(
-      additions.map(({ kind, inputs }) =>
-        tags.ensure(kind, inputs).then((result) => ({ kind, ...result })),
-      ),
+  /** Statements that create new names and replace, add or remove a moment's links. */
+  async function linkChanges(
+    momentId: string,
+    input: MomentLinks & Pick<MomentUpdateInput, 'add' | 'remove'>,
+  ): Promise<LinkChanges> {
+    const perField = await Promise.all(
+      LINK_FIELDS.map(async (field) => {
+        const kind = LinkKinds[field]
+        const replaced = input[field]
+        const named = [...(replaced ?? []), ...(input.add?.[field] ?? [])]
+        const ensured = named.length > 0 ? await kind.ensure(named) : null
+        const removed = (input.remove?.[field] ?? []).map(kind.key)
+        return {
+          field,
+          ensure: ensured?.statements ?? [],
+          created: ensured?.created ?? [],
+          unlink: [
+            ...(replaced === undefined ? [] : [kind.unlinkAll(momentId)]),
+            ...removed.map((key) => kind.unlink(momentId, key)),
+          ],
+          link: (ensured?.keys ?? []).map((key) => kind.link(momentId, key)),
+        }
+      }),
     )
-    const replacedKinds = tagFields(options.replace).map((field) => TAG_FIELDS[field])
+    const createdOf = (field: LinkField) =>
+      perField.find((entry) => entry.field === field)?.created ?? []
     return {
-      ensure: ensured.flatMap((result) => result.statements),
-      created: ensured.flatMap((result) => result.created),
-      unlink: [
-        ...replacedKinds.map((kind) => store.tags.unlinkKindStatement(momentId, kind)),
-        ...(options.remove ?? []).map((ref) =>
-          store.tags.unlinkBySlugStatement({ momentId, kind: ref.kind, slug: slugify(ref.name) }),
-        ),
-      ],
-      link: ensured.flatMap(({ kind, slugs }) =>
-        slugs.map((slug) => store.tags.linkBySlugStatement({ momentId, kind, slug })),
-      ),
+      ensure: perField.flatMap((entry) => entry.ensure),
+      unlink: perField.flatMap((entry) => entry.unlink),
+      link: perField.flatMap((entry) => entry.link),
+      created: {
+        people: createdOf('people'),
+        places: [],
+        moods: createdOf('moods'),
+        tags: createdOf('tags'),
+      },
+    }
+  }
+
+  /** Statements that create a new place and point the moment at it; null clears it. */
+  async function placeChange(momentId: string, place: string | null | undefined) {
+    if (place === undefined) return { ensure: [], set: [], created: [] }
+    if (place === null) {
+      return {
+        ensure: [],
+        set: [store.moments.setPlaceBySlugStatement({ momentId, slug: null })],
+        created: [],
+      }
+    }
+    const ensured = await deps.places.ensure([place])
+    return {
+      ensure: ensured.statements,
+      set: ensured.keys.map((slug) => store.moments.setPlaceBySlugStatement({ momentId, slug })),
+      created: ensured.created,
     }
   }
 
   async function momentFilter(input: FindMomentsInput): Promise<MomentFilter> {
-    const named = [
-      ...(input.people ?? []).map((name) => tags.findByName(name, 'person')),
-      ...(input.places ?? []).map((name) => tags.findByName(name, 'place')),
-      ...(input.themes ?? []).map((name) => tags.findByName(name, 'theme')),
-    ]
-    const tagIds = (await Promise.all(named)).map((tag) => tag.id)
+    const [people, place, moods, tags] = await Promise.all([
+      Promise.all((input.people ?? []).map(deps.people.findByName)),
+      input.place === undefined ? undefined : deps.places.findByName(input.place),
+      Promise.all((input.moods ?? []).map(deps.moods.findByName)),
+      Promise.all((input.tags ?? []).map(deps.tags.findByName)),
+    ])
     return definedOnly<MomentFilter>({
       text: input.text?.trim() || undefined,
-      tagIds: tagIds.length ? tagIds : undefined,
+      personIds: people.length ? people.map((person) => person.id) : undefined,
+      placeId: place?.id,
+      moodIds: moods.length ? moods.map((mood) => mood.id) : undefined,
+      tags: tags.length ? tags.map((tag) => tag.name) : undefined,
       from: input.from === undefined ? undefined : assertPartialDate(input.from, 'from'),
       to: input.to === undefined ? undefined : assertPartialDate(input.to, 'to'),
-      mood: input.mood === undefined ? undefined : assertMood(input.mood),
       highlight: input.highlight,
     })
   }
@@ -168,47 +245,20 @@ function notFound(id: string) {
   return new NotFoundError(`No moment with id ${id}. Use find_moments to look it up.`)
 }
 
-function tagFields(inputs: MomentTagInputs): TagField[] {
-  return (Object.keys(TAG_FIELDS) as TagField[]).filter((field) => inputs[field] !== undefined)
-}
-
-function groupByKind(replace: MomentTagInputs, add: TagRef[]) {
-  return (Object.keys(TAG_FIELDS) as TagField[])
-    .map((field) => {
-      const kind = TAG_FIELDS[field]
-      const added = add.filter((ref) => ref.kind === kind).map((ref) => ref.name)
-      return { kind, inputs: [...(replace[field] ?? []), ...added] }
-    })
-    .filter(({ inputs }) => inputs.length > 0)
-}
-
 function validateNewMoment(input: NewMomentInput) {
-  const occurredOn = assertPartialDate(input.date, 'date')
-  const endsOn = input.endsOn ? assertPartialDate(input.endsOn, 'ends_on') : null
-  assertSpan(occurredOn, endsOn)
   return {
     title: assertTitle(input.title),
-    occurredOn,
-    endsOn,
+    occurredOn: assertPartialDate(input.date, 'date'),
     note: assertNote(input.note ?? ''),
-    mood: input.mood == null ? null : assertMood(input.mood),
     highlight: input.highlight ?? false,
   }
 }
 
-function validateChanges(current: Moment, input: MomentUpdateInput): MomentChanges {
-  const occurredOn = input.date === undefined ? undefined : assertPartialDate(input.date, 'date')
-  const endsOn =
-    input.endsOn === undefined || input.endsOn === null
-      ? input.endsOn
-      : assertPartialDate(input.endsOn, 'ends_on')
-  assertSpan(occurredOn ?? current.occurredOn, endsOn === undefined ? current.endsOn : endsOn)
+function validateChanges(input: MomentUpdateInput): MomentChanges {
   return definedOnly<MomentChanges>({
     title: input.title === undefined ? undefined : assertTitle(input.title),
-    occurredOn,
-    endsOn,
+    occurredOn: input.date === undefined ? undefined : assertPartialDate(input.date, 'date'),
     note: input.note === undefined ? undefined : assertNote(input.note),
-    mood: input.mood === undefined || input.mood === null ? input.mood : assertMood(input.mood),
     highlight: input.highlight,
   })
 }
@@ -229,20 +279,6 @@ function assertNote(note: string): string {
     throw new InputError(`Note is ${note.length} characters; the limit is ${MAX_NOTE_LENGTH}.`)
   }
   return note
-}
-
-const MOODS = [1, 2, 3, 4, 5] as const satisfies Mood[]
-
-function assertMood(mood: number): Mood {
-  const match = MOODS.find((candidate) => candidate === mood)
-  if (match === undefined)
-    throw new InputError('Mood is a whole number from 1 (rough) to 5 (wonderful).')
-  return match
-}
-
-function assertSpan(occurredOn: PartialDate, endsOn: PartialDate | null) {
-  if (endsOn === null || isOrderedSpan(occurredOn, endsOn)) return
-  throw new InputError(`ends_on ${endsOn} is before the date ${occurredOn}.`)
 }
 
 function clampPageSize(limit: number | undefined): number {

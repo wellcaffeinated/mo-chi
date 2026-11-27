@@ -1,38 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import { BARE_MOMENT, mood, person, place, tag } from '../../test/names.ts'
 import type { MomentView } from '../model.ts'
 import { renderMomentFull } from './moment.ts'
 import { parseMomentMarkdown } from './moment-parse.ts'
 
 const BASE: MomentView = {
+  ...BARE_MOMENT,
   id: 'm_7f3k2a9q',
   title: 'Met Maya at the climbing gym',
   occurredOn: '2019-03-14',
-  endsOn: null,
   note: 'Maya talked me into it.',
-  mood: 4,
   highlight: true,
-  author: 'jasper@example.com',
-  source: 'mcp',
   createdAt: '2026-11-28T02:14:09.000Z',
   updatedAt: '2026-11-29T10:00:00.000Z',
-  people: [],
-  places: [],
-  themes: [],
-  photos: [],
-}
-
-function tag(kind: 'person' | 'place' | 'theme', name: string) {
-  return {
-    id: `t_${name}`,
-    kind,
-    name,
-    slug: name,
-    description: '',
-    emoji: null,
-    lat: null,
-    lng: null,
-    createdAt: '2026-11-28T02:14:09.000Z',
-  }
 }
 
 function roundTrip(moment: MomentView, photos = [] as Parameters<typeof renderMomentFull>[1]) {
@@ -43,10 +23,10 @@ describe('parseMomentMarkdown', () => {
   it('reads back what renderMomentFull wrote', () => {
     const moment = {
       ...BASE,
-      endsOn: '2019-03-16',
-      people: [tag('person', 'Maya'), tag('person', 'Zoë, "Z" [x]')],
-      places: [tag('place', 'Joe Rockheads')],
-      themes: [tag('theme', 'climbing')],
+      place: place('Joe: the gym'),
+      people: [person('Maya'), person('Zoë, "Z" [x]')],
+      moods: [mood('excited', 4)],
+      tags: [tag('climbing')],
     }
     const parsed = roundTrip(moment, {
       photos: [
@@ -64,18 +44,18 @@ describe('parseMomentMarkdown', () => {
       id: moment.id,
       title: moment.title,
       occurredOn: '2019-03-14',
-      endsOn: '2019-03-16',
       note: moment.note,
-      mood: 4,
       highlight: true,
+      placeId: null,
       author: moment.author,
       source: 'mcp',
       createdAt: moment.createdAt,
       updatedAt: moment.updatedAt,
     })
+    expect(parsed.place).toBe('Joe: the gym')
     expect(parsed.people).toEqual(['Maya', 'Zoë, "Z" [x]'])
-    expect(parsed.places).toEqual(['Joe Rockheads'])
-    expect(parsed.themes).toEqual(['climbing'])
+    expect(parsed.moods).toEqual(['excited'])
+    expect(parsed.tags).toEqual(['climbing'])
     expect(parsed.photos).toEqual([
       {
         id: 'a_x81kq2mz',
@@ -101,17 +81,15 @@ describe('parseMomentMarkdown', () => {
   })
 
   it.each(['2019', '0999', '2019-03', '2019-03-14'])('keeps the date %s', (date) => {
-    const { moment } = roundTrip({ ...BASE, occurredOn: date, endsOn: date })
+    const { moment } = roundTrip({ ...BASE, occurredOn: date })
     expect(moment.occurredOn).toBe(date)
-    expect(moment.endsOn).toBe(date)
   })
 
-  it('keeps an empty mood and no span', () => {
-    const { moment } = roundTrip({ ...BASE, mood: null, highlight: false, title: '.inf' })
-    expect(moment.mood).toBeNull()
-    expect(moment.endsOn).toBeNull()
-    expect(moment.highlight).toBe(false)
-    expect(moment.title).toBe('.inf')
+  it('keeps no place, no highlight and a title YAML would misread', () => {
+    const parsed = roundTrip({ ...BASE, highlight: false, title: '.inf' })
+    expect(parsed.place).toBeNull()
+    expect(parsed.moment.highlight).toBe(false)
+    expect(parsed.moment.title).toBe('.inf')
   })
 
   it('explains a file that is not a moment', () => {

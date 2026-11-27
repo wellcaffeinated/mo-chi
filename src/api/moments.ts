@@ -2,41 +2,33 @@ import { z } from 'zod'
 import type { MomentUpdateInput, NewMomentInput } from '../contracts.ts'
 import { json, type Route, route } from '../http.ts'
 import type { MomentService } from '../services/moments.ts'
-import { parseMomentQuery, parseWith, pathParam, readJsonBody, tagKindSchema } from './parse.ts'
+import { parseMomentQuery, parseWith, pathParam, readJsonBody } from './parse.ts'
 
-const tagInputSchema = z.union([
-  z.string(),
-  z.strictObject({ name: z.string(), lat: z.number().optional(), lng: z.number().optional() }),
-])
-
-const tagFields = {
-  people: z.array(tagInputSchema).optional(),
-  places: z.array(tagInputSchema).optional(),
-  themes: z.array(tagInputSchema).optional(),
-}
-
-const tagRefSchema = z.strictObject({ kind: tagKindSchema, name: z.string() })
+const names = z.array(z.string()).optional()
+const linkLists = z.strictObject({ people: names, moods: names, tags: names })
 
 const newMomentSchema = z.strictObject({
   title: z.string(),
   date: z.string(),
-  endsOn: z.string().nullable().optional(),
   note: z.string().optional(),
-  mood: z.number().nullable().optional(),
   highlight: z.boolean().optional(),
-  ...tagFields,
+  place: z.string().nullable().optional(),
+  people: names,
+  moods: names,
+  tags: names,
 })
 
 const momentUpdateSchema = z.strictObject({
   title: z.string().optional(),
   date: z.string().optional(),
-  endsOn: z.string().nullable().optional(),
   note: z.string().optional(),
-  mood: z.number().nullable().optional(),
   highlight: z.boolean().optional(),
-  ...tagFields,
-  addTags: z.array(tagRefSchema).optional(),
-  removeTags: z.array(tagRefSchema).optional(),
+  place: z.string().nullable().optional(),
+  people: names,
+  moods: names,
+  tags: names,
+  add: linkLists.optional(),
+  remove: linkLists.optional(),
 })
 
 export function createMomentRoutes(moments: MomentService): Route[] {

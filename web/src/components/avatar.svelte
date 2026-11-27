@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Tag } from '../../../src/model.ts'
-
-  let { tag, size = 28 }: { tag: Pick<Tag, 'name' | 'emoji'>; size?: number } = $props()
+  // A person's (or place's) emoji, or the initials of their name.
+  let { named, size = 28 }: { named: { name: string; emoji: string | null }; size?: number } =
+    $props()
 
   const initials = $derived(
-    tag.name
+    named.name
       .split(/\s+/)
       .slice(0, 2)
       .map((word) => word.charAt(0).toUpperCase())
@@ -12,8 +12,8 @@
   )
 </script>
 
-<span class="avatar" style:width="{size}px" style:height="{size}px" style:font-size="{size * 0.42}px" title={tag.name}>
-  {tag.emoji ?? initials}
+<span class="avatar" style:width="{size}px" style:height="{size}px" style:font-size="{size * 0.42}px" title={named.name}>
+  {named.emoji ?? initials}
 </span>
 
 <style>

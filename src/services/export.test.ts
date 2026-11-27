@@ -22,10 +22,17 @@ beforeEach(async () => {
 })
 
 describe('export', () => {
-  it('lays out README, tags.yaml, moments and photos as plan section 9 says', async () => {
+  it('lays out README, the names files, moments and photos as plan section 9 says', async () => {
     const services = createTestServices()
     const { moment } = await services.moments.add(
-      { title: 'Met Maya at the climbing gym', date: '2019-03-14', people: ['Maya'] },
+      {
+        title: 'Met Maya at the climbing gym',
+        date: '2019-03-14',
+        people: ['Maya'],
+        place: 'Gym',
+        moods: ['excited'],
+        tags: ['climbing'],
+      },
       TEST_AUTHOR,
     )
     const photo = await services.attachments.addImage({
@@ -43,14 +50,18 @@ describe('export', () => {
     expect([...files.keys()].sort()).toEqual([
       `${ROOT}/README.md`,
       `${ROOT}/moments/2019-03-14-met-maya-at-the-climbing-gym.md`,
+      `${ROOT}/moods.yaml`,
+      `${ROOT}/people.yaml`,
       `${ROOT}/photos/${photo.id}.jpg`,
+      `${ROOT}/places.yaml`,
       `${ROOT}/tags.yaml`,
     ])
     expect(textOf(files, `${ROOT}/README.md`)).toContain('Format version: 1')
     expect(files.get(`${ROOT}/photos/${photo.id}.jpg`)).toEqual(JPEG_BYTES)
     const markdown = textOf(files, `${ROOT}/moments/2019-03-14-met-maya-at-the-climbing-gym.md`)
     expect(markdown).toContain(`  - file: ../photos/${photo.id}.jpg`)
-    expect(markdown).toContain('people: [Maya]')
+    expect(markdown).toContain('place: Gym\npeople: [Maya]\nmoods: [excited]\ntags: [climbing]')
+    expect(textOf(files, `${ROOT}/people.yaml`)).toContain('name: Maya')
   })
 
   it('gives moments on the same day with the same title different file names', async () => {
@@ -100,7 +111,11 @@ describe('export', () => {
 
   it('exports an empty database as a valid archive', async () => {
     const { files } = await exportFiles()
-    expect([...files.keys()].sort()).toEqual([`${ROOT}/README.md`, `${ROOT}/tags.yaml`])
+    expect([...files.keys()].sort()).toEqual(
+      ['README.md', 'moods.yaml', 'people.yaml', 'places.yaml', 'tags.yaml'].map(
+        (file) => `${ROOT}/${file}`,
+      ),
+    )
     expect(textOf(files, `${ROOT}/tags.yaml`)).toBe('tags: []\n')
   })
 })

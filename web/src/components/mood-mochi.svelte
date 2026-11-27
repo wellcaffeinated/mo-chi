@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { moodLabel } from '../lib/moods.ts'
+  import { faceLabel, type MoodFace } from '../lib/moods.ts'
 
   // Five mochi from squished and sad (1) to round and beaming (5), plus a plain one for no mood.
-  let { mood, size = 28 }: { mood: number | null; size?: number } = $props()
+  let { face, size = 28 }: { face: MoodFace | null; size?: number } = $props()
 
   const SHAPES = {
     0: { rx: 13, ry: 11, cy: 17, mouth: 'M12 19 Q16 20 20 19', tint: 'var(--color-surface)' },
@@ -13,13 +13,13 @@
     5: { rx: 12, ry: 13, cy: 16, mouth: 'M11.5 18 Q16 24 20.5 18', tint: '#fff0ee' },
   } as const
 
-  const shape = $derived(SHAPES[(mood ?? 0) as keyof typeof SHAPES] ?? SHAPES[0])
-  const label = $derived(moodLabel(mood))
+  const shape = $derived(SHAPES[face ?? 0])
+  const label = $derived(faceLabel(face))
 </script>
 
 <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label={`mood: ${label}`}>
   <ellipse cx="16" cy={shape.cy} rx={shape.rx} ry={shape.ry} fill={shape.tint} stroke="var(--color-ink-soft)" stroke-width="1.2" />
-  {#if mood}
+  {#if face}
     <circle cx="11" cy={shape.cy + 1.5} r="1.8" fill="var(--color-sakura)" />
     <circle cx="21" cy={shape.cy + 1.5} r="1.8" fill="var(--color-sakura)" />
   {/if}

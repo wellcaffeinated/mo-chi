@@ -1,11 +1,15 @@
-// Export: the whole database as one zip of markdown, tags.yaml and photos (plan section 9).
+// Export: the whole database as one zip of markdown, one YAML file per kind of name, and
+// photos (plan section 9).
 import type { RuntimeDeps } from '../deps.ts'
 import { NotFoundError } from '../errors.ts'
-import type { MomentView, Tag } from '../model.ts'
+import type { MomentView, Mood, Person, Place, Tag } from '../model.ts'
 import {
   type MomentPhoto,
   renderExportReadme,
   renderMomentFull,
+  renderMoodsFile,
+  renderPeopleFile,
+  renderPlacesFile,
   renderTagsFile,
 } from '../render/index.ts'
 import type { Attachment } from '../store/attachments.ts'
@@ -54,39 +58,66 @@ export function createExportService(deps: {
 export type ExportService = ReturnType<typeof createExportService>
 
 interface ExportData {
+  people: Person[]
+  places: Place[]
+  moods: Mood[]
   tags: Tag[]
   moments: MomentView[]
   attachments: Attachment[]
 }
 
 async function loadAll(store: Store): Promise<ExportData> {
-  const [tags, moments, links, attachments] = await Promise.all([
-    store.tags.listAll(),
-    store.moments.listAll(),
-    store.tags.listLinks(),
-    store.attachments.listAllReady(),
-  ])
-  const tagsById = new Map(tags.map((tag) => [tag.id, tag] as const))
-  const linkedTags = new Map<string, Tag[]>()
-  for (const link of links) {
-    const tag = tagsById.get(link.tagId)
-    if (tag) linkedTags.set(link.momentId, [...(linkedTags.get(link.momentId) ?? []), tag])
-  }
-  const views = moments.map((moment): MomentView => {
-    const momentTags = [...(linkedTags.get(moment.id) ?? [])].sort(byName)
-    return {
+  const [people, places, moods, tags, moments, personLinks, moodLinks, tagLinks, attachments] =
+    await Promise.all([
+      store.people.listAll(),
+      store.places.listAll(),
+      store.moods.listAll(),
+      store.tags.listAll(),
+      store.moments.listAll(),
+      store.people.listLinks(),
+      store.moods.listLinks(),
+      store.tags.listLinks(),
+      store.attachments.listAllReady(),
+    ])
+  const peopleOf = linkedBy(personLinks, byId(people))
+  const moodsOf = linkedBy(moodLinks, byId(moods))
+  const tagsOf = linkedBy(
+    tagLinks.map((link) => ({ momentId: link.momentId, id: link.tag })),
+    new Map(tags.map((tag) => [tag.name, tag] as const)),
+  )
+  const placesById = byId(places)
+  const views = moments.map(
+    (moment): MomentView => ({
       ...moment,
-      people: momentTags.filter((tag) => tag.kind === 'person'),
-      places: momentTags.filter((tag) => tag.kind === 'place'),
-      themes: momentTags.filter((tag) => tag.kind === 'theme'),
+      place: moment.placeId ? (placesById.get(moment.placeId) ?? null) : null,
+      people: peopleOf(moment.id),
+      moods: moodsOf(moment.id),
+      tags: tagsOf(moment.id),
       photos: [],
-    }
-  })
-  return { tags, moments: views, attachments }
+    }),
+  )
+  return { people, places, moods, tags, moments: views, attachments }
 }
 
-function byName(a: Tag, b: Tag): number {
-  return a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
+function byId<T extends { id: string }>(items: T[]): Map<string, T> {
+  return new Map(items.map((item) => [item.id, item] as const))
+}
+
+/** A lookup from moment id to its linked rows, sorted by name. */
+function linkedBy<T extends { name: string }>(
+  links: { momentId: string; id: string }[],
+  rows: Map<string, T>,
+): (momentId: string) => T[] {
+  const grouped = new Map<string, T[]>()
+  for (const link of links) {
+    const row = rows.get(link.id)
+    if (row) grouped.set(link.momentId, [...(grouped.get(link.momentId) ?? []), row])
+  }
+  return (momentId) => [...(grouped.get(momentId) ?? [])].sort(byName)
+}
+
+function byName(a: { name: string }, b: { name: string }): number {
+  return a.name.localeCompare(b.name)
 }
 
 async function* archiveEntries(options: {
@@ -106,11 +137,17 @@ async function* archiveEntries(options: {
     exportedOn,
     counts: {
       moments: data.moments.length,
+      people: data.people.length,
+      places: data.places.length,
+      moods: data.moods.length,
       tags: data.tags.length,
       photos: data.attachments.length,
     },
   })
   yield text('README.md', readme)
+  yield text('people.yaml', renderPeopleFile(data.people))
+  yield text('places.yaml', renderPlacesFile(data.places))
+  yield text('moods.yaml', renderMoodsFile(data.moods))
   yield text('tags.yaml', renderTagsFile(data.tags))
   const photosByMoment = groupByMoment(data.attachments)
   const usedPaths = new Set<string>()
