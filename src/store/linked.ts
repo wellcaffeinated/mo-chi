@@ -121,6 +121,28 @@ export function createLinkedStore<Row extends { id: string; slug: string }, Item
       return db.prepare(`DELETE FROM ${linkTable} WHERE moment_id = ?`).bind(momentId)
     },
 
+    /** Other rows that share moments with `id`, most shared first ("often with"). */
+    async coOccurring(options: {
+      id: string
+      limit: number
+    }): Promise<{ item: Item; count: number }[]> {
+      const { results } = await db
+        .prepare(
+          `SELECT t.*, COUNT(*) AS shared
+           FROM ${linkTable} mine
+           JOIN ${linkTable} other
+             ON other.moment_id = mine.moment_id AND other.${linkColumn} != mine.${linkColumn}
+           JOIN ${table} t ON t.id = other.${linkColumn}
+           WHERE mine.${linkColumn} = ?
+           GROUP BY t.id
+           ORDER BY shared DESC, t.name COLLATE NOCASE
+           LIMIT ?`,
+        )
+        .bind(options.id, options.limit)
+        .all<Row & { shared: number }>()
+      return results.map((row) => ({ item: fromRow(row), count: row.shared }))
+    },
+
     /** Moves every moment from one row to another, then deletes the old row. */
     mergeStatements(fromId: string, intoId: string): D1PreparedStatement[] {
       return [
