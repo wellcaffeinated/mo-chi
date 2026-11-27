@@ -27,12 +27,12 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 |---|---|---|---|
 | 1.1 `store/` moments, tags | done | c90ae24 | store tests via services; attachments store: Sonnet worker `feat/seed` |
 | 1.2 `services/` moments, tags, stories | done | c90ae24 | 27 service tests against local D1 |
-| 1.3 `render/` | doing (Sonnet, `feat/mcp`) | | |
-| 1.4 `mcp/` tools (no upload) | doing (Sonnet, `feat/mcp`) | | |
-| 1.5 Tests | doing (with each task) | | |
+| 1.3 `render/` | done | bd8c048 | render tests; export-format front matter |
+| 1.4 `mcp/` tools (no upload) | done | 58900bc | `pnpm mcp --list`; find/story/list_tags/bad add against demo data read correctly |
+| 1.5 Tests | done | 58900bc | 114 tests: services, render, every tool, MCP initialize + tools/list |
 | 1.6 Demo fixture `fixtures/demo-life.json` | done | 0a0d262 | 190 moments, 61 tags, 150 notes; validator prints ok |
-| 1.6 `pnpm seed:demo` + attachment service | doing (Sonnet, `feat/seed`) | | |
-| 1.7 `pnpm mcp` inspection | doing (Sonnet, `feat/mcp`) | | |
+| 1.6 `pnpm seed:demo` + attachment service | done | 05b5dc4 | `Seeded 190 moments, 61 tags, 210 photos.`, same ids on rerun |
+| 1.7 `pnpm mcp` inspection | done | bd8c048 | `pnpm mcp --list`, `pnpm mcp <tool> '<json>'` |
 | 1.8 Connect Claude Code to deployed MCP | blocked: track D | | |
 
 ## Gate G1: schema review [Jasper]
@@ -53,8 +53,8 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
 
 | Task | State | Commit | Evidence |
 |---|---|---|---|
-| 3.1 `api/` (no attachments yet) | doing (Sonnet, `feat/api`) | | |
-| 3.2 `web/` scaffold, router, API client | doing (coordinator) | | |
+| 3.1 `api/` incl. photo serve/upload | done | 5d7e49c | 30 API route tests |
+| 3.2 `web/` scaffold, router, API client | done | 05b5dc4 | `pnpm build:web`; svelte-check in `pnpm typecheck` |
 | 3.3 Screens 1-6 | todo | | |
 | 3.4 Photo picker with resize | todo | | |
 | 3.5 Manifest and icons | todo | | |
@@ -88,3 +88,6 @@ the work. States: `todo`, `doing`, `done`, `blocked`. Evidence is the check that
   clear of same-day releases.
 - 2026-11-27: Phase 1 core (store, services) done by the coordinator. Three Sonnet
   workers started in `.worktrees/{mcp,seed,api}`.
+- 2026-11-27: Phase 1 done locally (all three workers merged). Shared request/response
+  types moved to `src/contracts.ts` so the web app can import them without server types.
+  `MomentView.photoCount` replaced by `photos` (ordered summaries). Next: web screens.
