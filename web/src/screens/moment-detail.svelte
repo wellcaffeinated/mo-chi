@@ -1,10 +1,284 @@
 <script lang="ts">
+  import DOMPurify from 'dompurify'
+  import { untrack } from 'svelte'
+  import Avatar from '../components/avatar.svelte'
+  import Chip from '../components/chip.svelte'
+  import MoodMochi from '../components/mood-mochi.svelte'
+  import { type MomentView, photoUrl } from '../lib/api.ts'
+  import { createMarkdownRenderer } from '../lib/markdown.ts'
+  import { authorName, durationDays, durationLabel } from '../lib/moment-facts.ts'
+  import { displaySpan, yearsAgo } from '../lib/moment-dates.ts'
+  import { moodLabel } from '../lib/moods.ts'
+  import { navigate } from '../lib/router.svelte.ts'
   import type { ScreenProps } from '../lib/screens.ts'
 
-  let { params }: ScreenProps = $props()
+  let { api, params }: ScreenProps = $props()
+
+  const renderNote = createMarkdownRenderer({ sanitize: (html) => DOMPurify.sanitize(html) })
+
+  let moment = $state<MomentView | null>(null)
+  let error = $state<string | null>(null)
+  let photoIndex = $state(0)
+
+  const placeLine = $derived(moment?.places.map((place) => place.name).join(' · ') ?? '')
+  const days = $derived(moment ? durationDays(moment.occurredOn, moment.endsOn) : null)
+  const noteHtml = $derived(moment ? renderNote(moment.note) : '')
+
+  async function load(id: string) {
+    moment = null
+    error = null
+    photoIndex = 0
+    try {
+      const loaded = await api.getMoment(id)
+      if (id === params.id) moment = loaded
+    } catch (caught) {
+      error = caught instanceof Error ? caught.message : String(caught)
+    }
+  }
+
+  $effect(() => {
+    const id = params.id ?? ''
+    untrack(() => load(id))
+  })
+
+  function goBack() {
+    if (history.length > 1) {
+      history.back()
+      return
+    }
+    navigate('/')
+  }
+
+  function trackPhoto(event: Event) {
+    const carousel = event.currentTarget as HTMLElement
+    photoIndex = Math.round(carousel.scrollLeft / carousel.clientWidth)
+  }
 </script>
 
+<header class="bar">
+  <button class="round-button" onclick={goBack} aria-label="Back">←</button>
+  {#if moment}
+    <a class="edit" href="/moments/{moment.id}/edit">Edit</a>
+  {/if}
+</header>
+
 <main>
-  <h1>moment-detail</h1>
-  <pre>{JSON.stringify(params)}</pre>
+  {#if error}
+    <p class="status">Could not load this mochi: {error}</p>
+  {:else if !moment}
+    <p class="status">Loading…</p>
+  {:else}
+    {#if moment.photos.length}
+      <div class="hero">
+        <div class="carousel" onscroll={trackPhoto}>
+          {#each moment.photos as photo (photo.id)}
+            <img src={photoUrl(photo.id)} alt={photo.caption} />
+          {/each}
+        </div>
+        {#if moment.photos.length > 1}
+          <div class="dots" aria-hidden="true">
+            {#each moment.photos as photo, index (photo.id)}
+              <span class="dot" class:active={index === photoIndex}></span>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="body">
+      {#if placeLine}<p class="place">📍 {placeLine}</p>{/if}
+      <h1>{moment.title}</h1>
+      {#if moment.themes.length}
+        <div class="chips">
+          {#each moment.themes as theme (theme.id)}
+            <Chip href="/tags/theme/{theme.slug}">#{theme.name}</Chip>
+          {/each}
+        </div>
+      {/if}
+
+      <section class="card info">
+        <p class="date">{displaySpan(moment.occurredOn, moment.endsOn)}</p>
+        <p class="soft">
+          {yearsAgo(moment.occurredOn, new Date())}{#if days !== null} · {durationLabel(days)}{/if}
+        </p>
+      </section>
+
+      {#if moment.people.length}
+        <section class="people">
+          {#each moment.people as person (person.id)}
+            <a href="/tags/person/{person.slug}">
+              <Avatar tag={person} size={44} />
+              <span>{person.name}</span>
+            </a>
+          {/each}
+        </section>
+      {/if}
+
+      {#if moment.note.trim()}
+        <section class="note">{@html noteHtml}</section>
+      {/if}
+
+      <section class="mood">
+        <MoodMochi mood={moment.mood} size={56} />
+        <span>{moodLabel(moment.mood)}</span>
+      </section>
+
+      <p class="badge">from {authorName(moment.author)}</p>
+    </div>
+  {/if}
 </main>
+
+<style>
+  .bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) 0;
+  }
+  .round-button,
+  .edit {
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 var(--space-3);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+  .status {
+    padding: calc(var(--bar-height) + var(--space-5)) var(--space-4) 0;
+    text-align: center;
+    color: var(--color-ink-soft);
+  }
+  .hero {
+    position: relative;
+  }
+  .carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carousel::-webkit-scrollbar {
+    display: none;
+  }
+  img {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    scroll-snap-align: center;
+    background: var(--color-kinako);
+  }
+  .dots {
+    position: absolute;
+    bottom: var(--space-3);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    opacity: 0.6;
+  }
+  .dot.active {
+    opacity: 1;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: calc(var(--bar-height) + var(--space-3) + env(safe-area-inset-top)) var(--space-4) 0;
+  }
+  .hero + .body {
+    padding-top: var(--space-4);
+  }
+  .place,
+  .soft {
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .card {
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+  }
+  .date {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+  .people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .people a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 72px;
+    text-decoration: none;
+    font-size: 12px;
+    text-align: center;
+  }
+  .note {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .note :global(p) {
+    margin: 0 0 var(--space-3);
+  }
+  .note :global(img) {
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+  }
+  .mood {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-ink-soft);
+  }
+  .badge {
+    align-self: flex-start;
+    margin: 0;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-kinako);
+    font-size: 13px;
+  }
+</style>

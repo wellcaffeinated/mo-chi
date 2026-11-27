@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { moodLabel } from '../lib/moods.ts'
+
   // Five mochi from squished and sad (1) to round and beaming (5), plus a plain one for no mood.
   let { mood, size = 28 }: { mood: number | null; size?: number } = $props()
 
@@ -11,10 +13,8 @@
     5: { rx: 12, ry: 13, cy: 16, mouth: 'M11.5 18 Q16 24 20.5 18', tint: '#fff0ee' },
   } as const
 
-  const LABELS = ['no mood', 'rough', 'low', 'okay', 'good', 'wonderful'] as const
-
   const shape = $derived(SHAPES[(mood ?? 0) as keyof typeof SHAPES] ?? SHAPES[0])
-  const label = $derived(LABELS[mood ?? 0] ?? 'no mood')
+  const label = $derived(moodLabel(mood))
 </script>
 
 <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label={`mood: ${label}`}>
