@@ -144,10 +144,12 @@ describe('PUT /u/<token>', () => {
     await expectRejected(await put(token, { body: huge }), 400, /Content-Length must be 8/)
   })
 
-  it('answers 400 when there is no body', async () => {
+  it('answers 400 when there is no body, but 404 for an unknown token', async () => {
     const { token } = await issueToken()
-    const response = await app.fetch(new Request(`${ORIGIN}/u/${token}`, { method: 'PUT' }))
-    expect(response.status).toBe(400)
+    const empty = await app.fetch(new Request(`${ORIGIN}/u/${token}`, { method: 'PUT' }))
+    expect(empty.status).toBe(400)
+    const unknown = await app.fetch(new Request(`${ORIGIN}/u/nonsense`, { method: 'PUT' }))
+    expect(unknown.status).toBe(404)
   })
 })
 
