@@ -4,8 +4,8 @@ import { crc32, deflateSync } from 'node:zlib'
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 const COLOR_TYPE_RGB = 2
 const BIT_DEPTH = 8
-const BYTES_PER_PIXEL = 3
-const FILTER_NONE = 0
+export const BYTES_PER_PIXEL = 3
+export const FILTER_NONE = 0
 const DEFAULT_WIDTH = 640
 const DEFAULT_HEIGHT = 480
 const HUE_DEGREES = 360
@@ -29,16 +29,27 @@ export function createPlaceholderPhoto(options: PlaceholderPhotoOptions): Uint8A
   const [from, to] = colorPair(options.caption)
   const angle = (hashText(`${options.seed}`) % HUE_DEGREES) * (Math.PI / 180)
   const pixels = gradientPixels({ width, height, from, to, angle })
+  return encodeRgbPng({ width, height, scanlines: pixels })
+}
+
+export interface RgbPngInput {
+  width: number
+  height: number
+  /** Raw RGB rows, each starting with a PNG filter byte (0 for none). */
+  scanlines: Buffer
+}
+
+export function encodeRgbPng(input: RgbPngInput): Uint8Array {
   const header = Buffer.alloc(13)
-  header.writeUInt32BE(width, 0)
-  header.writeUInt32BE(height, 4)
+  header.writeUInt32BE(input.width, 0)
+  header.writeUInt32BE(input.height, 4)
   header.writeUInt8(BIT_DEPTH, 8)
   header.writeUInt8(COLOR_TYPE_RGB, 9)
   return new Uint8Array(
     Buffer.concat([
       PNG_SIGNATURE,
       chunk('IHDR', header),
-      chunk('IDAT', deflateSync(pixels)),
+      chunk('IDAT', deflateSync(input.scanlines)),
       chunk('IEND', Buffer.alloc(0)),
     ]),
   )
