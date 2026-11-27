@@ -10,7 +10,7 @@
   const placeLine = $derived(moment.places.map((place) => place.name).join(' · '))
 </script>
 
-<a class="card" href="/moments/{moment.id}">
+<a class="card" data-testid="moment-card" href="/moments/{moment.id}">
   <h3>{moment.title}{#if moment.highlight}<span class="star" aria-label="highlight"> ★</span>{/if}</h3>
   {#if placeLine}<p class="place">{placeLine}</p>{/if}
   {#if moment.people.length}
