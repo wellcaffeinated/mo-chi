@@ -1,5 +1,6 @@
 import type { SortOrder, YearCount } from '../contracts.ts'
 import type { Moment, MomentSource, Mood, PartialDate } from '../model.ts'
+import { bulkInsertStatements } from './bulk.ts'
 import { likePattern, type MomentRow, momentFromRow } from './rows.ts'
 
 export interface MomentFilter {
@@ -44,6 +45,20 @@ const CHANGE_COLUMNS = {
   highlight: 'highlight',
 } satisfies Record<keyof MomentChanges, string>
 
+const MOMENT_COLUMNS = [
+  'id',
+  'title',
+  'occurred_on',
+  'ends_on',
+  'note',
+  'mood',
+  'highlight',
+  'author',
+  'source',
+  'created_at',
+  'updated_at',
+] as const
+
 const ORDER_SQL: Record<SortOrder, string> = {
   newest: 'occurred_on DESC, created_at DESC',
   oldest: 'occurred_on ASC, created_at ASC',
@@ -74,26 +89,25 @@ export function createMomentStore(db: D1Database) {
     },
 
     /** Inserts a moment exactly as exported, keeping its id, author, source and timestamps. */
-    insertImportedStatement(moment: Moment): D1PreparedStatement {
-      return db
-        .prepare(
-          `INSERT INTO moments (id, title, occurred_on, ends_on, note, mood, highlight, author,
-             source, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .bind(
-          moment.id,
-          moment.title,
-          moment.occurredOn,
-          moment.endsOn,
-          moment.note,
-          moment.mood,
-          moment.highlight ? 1 : 0,
-          moment.author,
-          moment.source,
-          moment.createdAt,
-          moment.updatedAt,
-        )
+    /** Inserts moments exactly as exported, keeping ids, authors and times. */
+    insertImportedStatements(moments: Moment[]): D1PreparedStatement[] {
+      return bulkInsertStatements(db, {
+        table: 'moments',
+        columns: MOMENT_COLUMNS,
+        rows: moments.map((moment) => ({
+          id: moment.id,
+          title: moment.title,
+          occurred_on: moment.occurredOn,
+          ends_on: moment.endsOn,
+          note: moment.note,
+          mood: moment.mood,
+          highlight: moment.highlight ? 1 : 0,
+          author: moment.author,
+          source: moment.source,
+          created_at: moment.createdAt,
+          updated_at: moment.updatedAt,
+        })),
+      })
     },
 
     /** Every moment, oldest first. */

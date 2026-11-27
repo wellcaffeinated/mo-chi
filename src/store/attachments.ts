@@ -2,6 +2,8 @@
 // arrived yet). Only the SHA-256 hash of an upload token is ever stored.
 import type { PhotoSummary } from '../model.ts'
 
+import { bulkInsertStatements } from './bulk.ts'
+
 const IDS_IN = 'IN (SELECT value FROM json_each(?))'
 
 /** A photo that has been stored in R2. The file itself lives at `r2Key`. */
@@ -136,26 +138,36 @@ export function createAttachmentStore(db: D1Database) {
     },
 
     /** Inserts a ready attachment exactly as exported, keeping its id, position and time. */
-    insertImportedStatement(attachment: Attachment): D1PreparedStatement {
-      return db
-        .prepare(
-          `INSERT INTO attachments
-             (id, moment_id, kind, content_type, size_bytes, filename, caption,
-              position, r2_key, status, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?)`,
-        )
-        .bind(
-          attachment.id,
-          attachment.momentId,
-          attachment.kind,
-          attachment.contentType,
-          attachment.sizeBytes,
-          attachment.filename,
-          attachment.caption,
-          attachment.position,
-          attachment.r2Key,
-          attachment.createdAt,
-        )
+    insertImportedStatements(attachments: Attachment[]): D1PreparedStatement[] {
+      return bulkInsertStatements(db, {
+        table: 'attachments',
+        columns: [
+          'id',
+          'moment_id',
+          'kind',
+          'content_type',
+          'size_bytes',
+          'filename',
+          'caption',
+          'position',
+          'r2_key',
+          'status',
+          'created_at',
+        ],
+        rows: attachments.map((attachment) => ({
+          id: attachment.id,
+          moment_id: attachment.momentId,
+          kind: attachment.kind,
+          content_type: attachment.contentType,
+          size_bytes: attachment.sizeBytes,
+          filename: attachment.filename,
+          caption: attachment.caption,
+          position: attachment.position,
+          r2_key: attachment.r2Key,
+          status: 'ready',
+          created_at: attachment.createdAt,
+        })),
+      })
     },
 
     /** Every ready attachment, grouped by moment in display order. */

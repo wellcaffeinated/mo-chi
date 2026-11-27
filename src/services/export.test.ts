@@ -8,7 +8,7 @@ const ROOT = 'mo-chi-export-2026-11-28'
 const JPEG_BYTES = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])
 
 async function exportFiles() {
-  const archive = await createTestServices(2).exporter.createArchive()
+  const archive = await createTestServices({ seed: 2 }).exporter.createArchive()
   const bytes = new Uint8Array(await new Response(archive.body).arrayBuffer())
   return { filename: archive.filename, files: readZip(bytes, LIMIT) }
 }

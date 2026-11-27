@@ -48,7 +48,7 @@ async function snapshotBucket() {
 }
 
 async function exportBytes(): Promise<Uint8Array> {
-  const archive = await createTestServices(2).exporter.createArchive()
+  const archive = await createTestServices({ seed: 2 }).exporter.createArchive()
   return new Uint8Array(await new Response(archive.body).arrayBuffer())
 }
 
@@ -135,7 +135,7 @@ describe('import', () => {
 
     await resetDatabase()
     await resetBucket()
-    const summary = await createTestServices(3).importer.importArchive(archive)
+    const summary = await createTestServices({ seed: 3 }).importer.importArchive(archive)
 
     expect(summary).toEqual({
       moments: 5,
@@ -151,14 +151,14 @@ describe('import', () => {
     const first = await exportBytes()
     await resetDatabase()
     await resetBucket()
-    await createTestServices(3).importer.importArchive(first)
+    await createTestServices({ seed: 3 }).importer.importArchive(first)
     const tables = await snapshotTables()
     const bucket = await snapshotBucket()
 
     const second = await exportBytes()
     await resetDatabase()
     await resetBucket()
-    await createTestServices(4).importer.importArchive(second)
+    await createTestServices({ seed: 4 }).importer.importArchive(second)
 
     expect(await snapshotTables()).toEqual(tables)
     expect(await snapshotBucket()).toEqual(bucket)
@@ -172,7 +172,7 @@ describe('import', () => {
     expect(before.tags).toHaveLength(1)
     const archive = await exportBytes()
     await resetDatabase()
-    await createTestServices(3).importer.importArchive(archive)
+    await createTestServices({ seed: 3 }).importer.importArchive(archive)
     expect(await snapshotTables()).toEqual(before)
   })
 
@@ -181,7 +181,7 @@ describe('import', () => {
     const archive = await exportBytes()
     const before = await snapshotTables()
     const bucketBefore = await snapshotBucket()
-    await expect(createTestServices(3).importer.importArchive(archive)).rejects.toThrow(
+    await expect(createTestServices({ seed: 3 }).importer.importArchive(archive)).rejects.toThrow(
       /only works on an empty mo-chi, and this one already has 5 moments and \d+ tags/,
     )
     expect(await snapshotTables()).toEqual(before)
@@ -193,7 +193,7 @@ describe('import', () => {
     await services.moments.add({ title: 'x', date: '2020', themes: ['t'] }, TEST_AUTHOR)
     const archive = await exportBytes()
     await env.DB.prepare('DELETE FROM moments').run()
-    await expect(createTestServices(3).importer.importArchive(archive)).rejects.toThrow(
+    await expect(createTestServices({ seed: 3 }).importer.importArchive(archive)).rejects.toThrow(
       /0 moments and 1 tags/,
     )
   })
@@ -213,7 +213,7 @@ describe('import', () => {
       change(files)
       await resetDatabase()
       await resetBucket()
-      return createTestServices(3).importer.importArchive(zipSync(files))
+      return createTestServices({ seed: 3 }).importer.importArchive(zipSync(files))
     }
 
     const find = (files: Record<string, Uint8Array>, part: string) => {

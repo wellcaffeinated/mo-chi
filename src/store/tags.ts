@@ -1,5 +1,6 @@
 import type { CoTagCount } from '../contracts.ts'
 import type { Tag, TagKind, TagWithCount } from '../model.ts'
+import { bulkInsertStatements } from './bulk.ts'
 import { type TagRow, tagFromRow } from './rows.ts'
 
 export interface NewTagRow {
@@ -71,23 +72,31 @@ export function createTagStore(db: D1Database) {
     },
 
     /** Inserts a tag exactly as exported, keeping its id and creation time. */
-    insertImportedStatement(tag: Tag): D1PreparedStatement {
-      return db
-        .prepare(
-          `INSERT INTO tags (id, kind, name, slug, description, emoji, lat, lng, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .bind(
-          tag.id,
-          tag.kind,
-          tag.name,
-          tag.slug,
-          tag.description,
-          tag.emoji,
-          tag.lat,
-          tag.lng,
-          tag.createdAt,
-        )
+    /** Inserts tags exactly as exported, keeping ids and times. */
+    insertImportedStatements(tags: Tag[]): D1PreparedStatement[] {
+      return bulkInsertStatements(db, {
+        table: 'tags',
+        columns: ['id', 'kind', 'name', 'slug', 'description', 'emoji', 'lat', 'lng', 'created_at'],
+        rows: tags.map((tag) => ({
+          id: tag.id,
+          kind: tag.kind,
+          name: tag.name,
+          slug: tag.slug,
+          description: tag.description,
+          emoji: tag.emoji,
+          lat: tag.lat,
+          lng: tag.lng,
+          created_at: tag.createdAt,
+        })),
+      })
+    },
+
+    insertImportedLinkStatements(links: { momentId: string; tagId: string }[]) {
+      return bulkInsertStatements(db, {
+        table: 'moment_tags',
+        columns: ['moment_id', 'tag_id'],
+        rows: links.map((link) => ({ moment_id: link.momentId, tag_id: link.tagId })),
+      })
     },
 
     async listAll(): Promise<Tag[]> {

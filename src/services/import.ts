@@ -61,14 +61,16 @@ async function assertDatabaseIsEmpty(store: Store) {
 }
 
 function rowStatements(store: Store, contents: ArchiveContents): D1PreparedStatement[] {
+  const links = contents.moments.flatMap((entry) =>
+    entry.tagIds.map((tagId) => ({ momentId: entry.moment.id, tagId })),
+  )
+  const attachments = contents.moments.flatMap((entry) =>
+    entry.photos.map((photo) => photo.attachment),
+  )
   return [
-    ...contents.tags.map((tag) => store.tags.insertImportedStatement(tag)),
-    ...contents.moments.map((entry) => store.moments.insertImportedStatement(entry.moment)),
-    ...contents.moments.flatMap((entry) =>
-      entry.tagIds.map((tagId) => store.tags.linkStatement(entry.moment.id, tagId)),
-    ),
-    ...contents.moments.flatMap((entry) =>
-      entry.photos.map((photo) => store.attachments.insertImportedStatement(photo.attachment)),
-    ),
+    ...store.tags.insertImportedStatements(contents.tags),
+    ...store.moments.insertImportedStatements(contents.moments.map((entry) => entry.moment)),
+    ...store.tags.insertImportedLinkStatements(links),
+    ...store.attachments.insertImportedStatements(attachments),
   ]
 }
