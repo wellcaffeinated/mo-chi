@@ -4,6 +4,11 @@ import type { MomentSource, MomentView, PartialDate, Tag, TagKind } from './mode
 
 export type SortOrder = 'newest' | 'oldest'
 
+export interface YearCount {
+  year: string
+  count: number
+}
+
 /** The moment fields that hold tags, and the kind each holds. */
 export type TagField = 'people' | 'places' | 'themes'
 

@@ -7,6 +7,7 @@ import type {
   NewMomentInput,
   TagField,
   TagRef,
+  YearCount,
 } from '../contracts.ts'
 import type { RuntimeDeps } from '../deps.ts'
 import { InputError, NotFoundError } from '../errors.ts'
@@ -85,6 +86,10 @@ export function createMomentService(deps: {
     return { items: await hydrate(moments), total, offset }
   }
 
+  async function yearCounts(input: FindMomentsInput): Promise<YearCount[]> {
+    return store.moments.countsByYear(await momentFilter(input))
+  }
+
   async function remove(id: string): Promise<void> {
     if (!(await store.moments.remove(id))) throw notFound(id)
   }
@@ -154,7 +159,7 @@ export function createMomentService(deps: {
     })
   }
 
-  return { add, update, get, find, remove }
+  return { add, update, get, find, yearCounts, remove }
 }
 
 export type MomentService = ReturnType<typeof createMomentService>

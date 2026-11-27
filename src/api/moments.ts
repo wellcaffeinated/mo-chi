@@ -45,6 +45,10 @@ export function createMomentRoutes(moments: MomentService): Route[] {
       const input = parseMomentQuery(new URL(request.url).searchParams)
       return json(await moments.find(input))
     }),
+    route('GET', '/api/moments/years', async (request) => {
+      const input = parseMomentQuery(new URL(request.url).searchParams)
+      return json(await moments.yearCounts(input))
+    }),
     route('GET', '/api/moments/:id', async (_request, context) =>
       json(await moments.get(pathParam(context, 'id'))),
     ),

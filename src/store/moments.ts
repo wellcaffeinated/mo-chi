@@ -1,4 +1,4 @@
-import type { SortOrder } from '../contracts.ts'
+import type { SortOrder, YearCount } from '../contracts.ts'
 import type { Moment, MomentSource, Mood, PartialDate } from '../model.ts'
 import { likePattern, type MomentRow, momentFromRow } from './rows.ts'
 
@@ -107,6 +107,19 @@ export function createMomentStore(db: D1Database) {
           .first<{ total: number }>(),
       ])
       return { moments: rows.results.map(momentFromRow), total: count?.total ?? 0 }
+    },
+
+    /** How many moments match per year, newest year first. */
+    async countsByYear(filter: MomentFilter): Promise<YearCount[]> {
+      const { where, values } = whereClause(filter)
+      const { results } = await db
+        .prepare(
+          `SELECT substr(occurred_on, 1, 4) AS year, COUNT(*) AS count FROM moments ${where}
+           GROUP BY year ORDER BY year DESC`,
+        )
+        .bind(...values)
+        .all<YearCount>()
+      return results
     },
 
     async remove(id: string): Promise<boolean> {

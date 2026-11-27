@@ -5,10 +5,11 @@ import type {
   MomentWriteResult,
   NewMomentInput,
   Story,
+  YearCount,
 } from '../../../src/contracts.ts'
 import type { MomentView, Page, TagKind, TagWithCount } from '../../../src/model.ts'
 
-export type { MomentView, Page, Story, TagKind, TagWithCount }
+export type { FindMomentsInput, MomentView, Page, Story, TagKind, TagWithCount, YearCount }
 
 export interface TagChangesInput {
   newName?: string
@@ -65,6 +66,8 @@ export function createApiClient(deps: { fetch: typeof fetch; baseUrl?: string })
   return {
     findMoments: (input: FindMomentsInput = {}) =>
       request<Page<MomentView>>(`/api/moments${momentQueryString(input)}`),
+    yearCounts: (input: FindMomentsInput = {}) =>
+      request<YearCount[]>(`/api/moments/years${momentQueryString(input)}`),
     getMoment: (id: string) => request<MomentView>(`/api/moments/${encodeURIComponent(id)}`),
     addMoment: (input: NewMomentInput) =>
       request<MomentWriteResult>('/api/moments', send('POST', input)),
@@ -78,6 +81,18 @@ export function createApiClient(deps: { fetch: typeof fetch; baseUrl?: string })
       request<{ tag: TagWithCount }>(`/api/tags/${tagPath(kind, slug)}`, send('PATCH', changes)),
     getStory: (kind: TagKind, slug: string) =>
       request<Story>(`/api/stories/${tagPath(kind, slug)}`),
+    uploadPhoto: (momentId: string, photo: { blob: Blob; filename: string; caption?: string }) => {
+      const query = new URLSearchParams({ filename: photo.filename, caption: photo.caption ?? '' })
+      return deps
+        .fetch(`${baseUrl}/api/moments/${encodeURIComponent(momentId)}/attachments?${query}`, {
+          method: 'POST',
+          headers: { 'content-type': photo.blob.type },
+          body: photo.blob,
+        })
+        .then(async (response) => {
+          if (!response.ok) throw new ApiError(await errorMessage(response), response.status)
+        })
+    },
   }
 }
 
@@ -91,4 +106,8 @@ async function errorMessage(response: Response): Promise<string> {
     // Not JSON: fall through to the status text.
   }
   return `${response.status} ${response.statusText}`
+}
+
+export function photoUrl(id: string): string {
+  return `/api/attachments/${encodeURIComponent(id)}`
 }

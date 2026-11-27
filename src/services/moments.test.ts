@@ -149,6 +149,16 @@ describe('find', () => {
     expect(titles(page)).toEqual(['Mid March', 'March'])
   })
 
+  it('counts moments per year under the same filter', async () => {
+    expect(await services.moments.yearCounts({})).toEqual([
+      { year: '2020', count: 1 },
+      { year: '2019', count: 3 },
+    ])
+    expect(await services.moments.yearCounts({ people: ['Sam'] })).toEqual([
+      { year: '2019', count: 2 },
+    ])
+  })
+
   it('reports an unknown tag name', async () => {
     await expect(services.moments.find({ people: ['Nobody'] })).rejects.toThrow(/list_tags/)
   })
