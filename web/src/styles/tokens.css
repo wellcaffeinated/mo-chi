@@ -65,9 +65,9 @@
      the sketch's black lacquer and gold, which the workbench keeps to compare). Drafts. */
   --ivory: #f8f2e4;
   --ivory-light: #fffcf4;
-  --steel: #9ea8b3;
-  --steel-light: #eef2f5;
-  --steel-dark: #5f6a76;
+  --steel: #b8c1ca;
+  --steel-light: #f2f5f8;
+  --steel-dark: #7f8a96;
   --lacquer: #231a20;
   --lacquer-light: #3b2c34;
   --gold: #c9a75e;
@@ -77,6 +77,9 @@
   --case-body: var(--ivory);
   --case-body-light: var(--ivory-light);
   --case-ink: #4d4552;
+  /* The wave pattern on the cornice: a soft yellow on the ivory (Jasper, 2026-11-28). */
+  --case-pattern: #dcb84a;
+  --case-pattern-strength: 40%;
   --metal: var(--steel);
   --metal-light: var(--steel-light);
   --metal-dark: var(--steel-dark);

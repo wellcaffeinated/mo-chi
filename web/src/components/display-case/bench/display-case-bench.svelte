@@ -51,8 +51,20 @@
     { value: 'lacquer-gold', label: 'black lacquer and gold (the sketch)' },
     { value: 'lacquer-steel', label: 'black lacquer and steel' },
   ] as const satisfies readonly { value: Finish; label: string }[]
-  const IVORY = { '--case-body': 'var(--ivory)', '--case-body-light': 'var(--ivory-light)', '--case-ink': '#4d4552' }
-  const LACQUER = { '--case-body': 'var(--lacquer)', '--case-body-light': 'var(--lacquer-light)', '--case-ink': 'var(--gold-ink)' }
+  const IVORY = {
+    '--case-body': 'var(--ivory)',
+    '--case-body-light': 'var(--ivory-light)',
+    '--case-ink': '#4d4552',
+    '--case-pattern': '#dcb84a',
+    '--case-pattern-strength': '40%',
+  }
+  const LACQUER = {
+    '--case-body': 'var(--lacquer)',
+    '--case-body-light': 'var(--lacquer-light)',
+    '--case-ink': 'var(--gold-ink)',
+    '--case-pattern': 'var(--gold)',
+    '--case-pattern-strength': '20%',
+  }
   const STEEL = { '--metal': 'var(--steel)', '--metal-light': 'var(--steel-light)', '--metal-dark': 'var(--steel-dark)' }
   const GOLD = { '--metal': 'var(--gold)', '--metal-light': 'var(--gold-light)', '--metal-dark': 'var(--gold-dark)' }
   const FINISHES = {

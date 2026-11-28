@@ -195,8 +195,9 @@ These came out of many rounds of feedback (sketches L to X in
 - **The windows move with the counter** ("we aren't on a train"). A fixed window frame
   looked like riding past the scenery.
 - **The case is ornate.** Plain wood looked corny. Lacquer and gold came next; on
-  2026-11-28 Jasper asked for something brighter, so the case is now ivory with steel
-  fittings (edges, brackets, year posts, pins), open to fine-tuning. The workbench can still
+  2026-11-28 Jasper asked for something brighter, so the case is now ivory with light
+  steel fittings (edges, brackets, year posts, pins) and a soft yellow wave pattern on the
+  cornice, open to fine-tuning. The workbench can still
   switch to lacquer and gold, or mix them. The glass effect is liked: keep it.
 - **The case sits flush with the bottom and holds the ruler in its base,** to save screen
   space; the scenery sits above the case so the case never hides it.

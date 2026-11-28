@@ -459,9 +459,10 @@
       radial-gradient(
           circle at 50% 100%,
           transparent 5px,
-          color-mix(in srgb, var(--metal-dark) 22%, transparent) 5.5px 6.5px,
+          color-mix(in srgb, var(--case-pattern) var(--case-pattern-strength), transparent) 5.5px 6.5px,
           transparent 7px 9px,
-          color-mix(in srgb, var(--metal-dark) 16%, transparent) 9.5px 10.5px,
+          color-mix(in srgb, var(--case-pattern) calc(var(--case-pattern-strength) * 0.75), transparent)
+            9.5px 10.5px,
           transparent 11px
         )
         calc(-1 * var(--case-offset)) 0 / 22px 11px,
