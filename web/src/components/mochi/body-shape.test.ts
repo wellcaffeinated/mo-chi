@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { quirksFor, squatFor } from './body-shape.ts'
+import { quirksFor, shineFor, squatFor } from './body-shape.ts'
+
+describe('shineFor', () => {
+  it('is glossy from about neutral up and matte on the darkest days', () => {
+    expect(shineFor(3)).toBe(1)
+    expect(shineFor(null)).toBe(1)
+    expect(shineFor(-5)).toBe(0)
+    expect(shineFor(-3)).toBeGreaterThan(0)
+    expect(shineFor(-3)).toBeLessThan(1)
+  })
+})
 
 describe('squatFor', () => {
   it('is flatter for heavier days', () => {

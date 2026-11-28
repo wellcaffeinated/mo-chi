@@ -14,6 +14,7 @@ export type MotionName =
   | 'blink'
   | 'sway'
   | 'hop'
+  | 'leap'
   | 'nod'
   | 'drop'
   | 'pop'
@@ -27,7 +28,8 @@ export interface MotionDefinition {
   part: MotionPart
   durationMs: number
   easing: string
-  keyframes: (amount: number) => Keyframe[]
+  /** `size` is the mochi's width in pixels, for motions that travel relative to it. */
+  keyframes: (amount: number, size: number) => Keyframe[]
 }
 
 export interface MotionTune {
@@ -47,6 +49,56 @@ const squash = (depth: number, rebound: number): Keyframe[] => [
   { scale: `${1 - rebound * 0.6} ${1 + rebound}`, offset: 0.55 },
   { scale: '1 1' },
 ]
+
+// A very happy mochi jumps this many times its own width, at amount 1.
+const LEAP_HEIGHT_PER_SIZE = 0.9
+const LEAP_WIGGLE_DEGREES = 7
+
+// Crouch, spring up, wiggle at the top, fall and land with a squash. Each keyframe's easing
+// shapes the stretch after it: slowing on the way up, speeding up on the way down.
+function leapFrames(amount: number, size: number, crouchUntil: number): Keyframe[] {
+  const height = LEAP_HEIGHT_PER_SIZE * size * amount
+  const wiggle = LEAP_WIGGLE_DEGREES * amount
+  const stretch = (by: number) => `${1 - by * 0.6 * amount} ${1 + by * amount}`
+  const squat = (by: number) => `${1 + by * amount} ${1 - by * amount}`
+  const airborne = 1 - crouchUntil
+  const at = (share: number) => crouchUntil + airborne * share
+  return [
+    { offset: 0, translate: '0 0', scale: '1 1', rotate: '0deg', easing: 'ease-in' },
+    {
+      offset: crouchUntil,
+      translate: '0 0',
+      scale: squat(0.2),
+      rotate: '0deg',
+      easing: 'ease-out',
+    },
+    {
+      offset: at(0.34),
+      translate: `0 ${-height}px`,
+      scale: stretch(0.08),
+      rotate: `${wiggle}deg`,
+      easing: 'ease-in-out',
+    },
+    {
+      offset: at(0.43),
+      translate: `0 ${-height * 0.98}px`,
+      scale: '1 1',
+      rotate: `${-wiggle}deg`,
+      easing: 'ease-in-out',
+    },
+    {
+      offset: at(0.52),
+      translate: `0 ${-height * 0.92}px`,
+      scale: '1 1',
+      rotate: `${wiggle * 0.5}deg`,
+      easing: 'ease-in',
+    },
+    { offset: at(0.76), translate: '0 0', scale: stretch(0.1), rotate: '0deg', easing: 'ease-out' },
+    { offset: at(0.86), translate: '0 0', scale: squat(0.22), rotate: '0deg' },
+    { offset: at(0.94), translate: '0 0', scale: stretch(0.04), rotate: '0deg' },
+    { offset: 1, translate: '0 0', scale: '1 1', rotate: '0deg' },
+  ]
+}
 
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
   squish: {
@@ -85,21 +137,12 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
       { scale: '1 1', rotate: '0deg' },
     ],
   },
+  // Tapped, a very happy mochi squashes deep and then leaps.
   'squish-bounce': {
     part: 'body',
-    durationMs: 900,
-    easing: 'ease-out',
-    keyframes: (amount) => [
-      { scale: '1 1', translate: '0 0' },
-      { scale: `${1 + 0.2 * amount} ${1 - 0.2 * amount}`, translate: '0 0', offset: 0.2 },
-      {
-        scale: `${1 - 0.08 * amount} ${1 + 0.12 * amount}`,
-        translate: `0 ${-18 * amount}px`,
-        offset: 0.5,
-      },
-      { scale: `${1 + 0.16 * amount} ${1 - 0.16 * amount}`, translate: '0 0', offset: 0.78 },
-      { scale: '1 1', translate: '0 0' },
-    ],
+    durationMs: 1600,
+    easing: 'linear',
+    keyframes: (amount, size) => leapFrames(amount, size, 0.22),
   },
   shiver: {
     part: 'body',
@@ -112,15 +155,22 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
       { translate: '0 0' },
     ],
   },
+  // A deep sigh: a fairly quick breath in that stretches it upward, a short hold, then a
+  // long exhale that sinks it a little below its usual shape before it settles.
   sigh: {
     part: 'body',
-    durationMs: 1900,
-    easing: 'ease-in-out',
+    durationMs: 2800,
+    easing: 'linear',
     keyframes: (amount) => [
-      { scale: '1 1' },
-      { scale: `${1 + 0.03 * amount} ${1 + 0.04 * amount}`, offset: 0.3 },
-      { scale: `${1 + 0.06 * amount} ${1 - 0.07 * amount}`, offset: 0.65 },
-      { scale: '1 1' },
+      { offset: 0, scale: '1 1', easing: 'ease-out' },
+      { offset: 0.18, scale: `${1 - 0.06 * amount} ${1 + 0.13 * amount}`, easing: 'ease-in-out' },
+      {
+        offset: 0.26,
+        scale: `${1 - 0.065 * amount} ${1 + 0.14 * amount}`,
+        easing: 'cubic-bezier(.35, 0, .25, 1)',
+      },
+      { offset: 0.86, scale: `${1 + 0.07 * amount} ${1 - 0.08 * amount}`, easing: 'ease-in-out' },
+      { offset: 1, scale: '1 1' },
     ],
   },
   // "blink blink blink"
@@ -147,6 +197,13 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
       { rotate: `${-4 * amount}deg`, offset: 0.65 },
       { rotate: '0deg' },
     ],
+  },
+  // A very happy mochi's idle: a high jump with a little wiggle in the air.
+  leap: {
+    part: 'body',
+    durationMs: 1400,
+    easing: 'linear',
+    keyframes: (amount, size) => leapFrames(amount, size, 0.12),
   },
   hop: {
     part: 'body',
@@ -234,7 +291,7 @@ const TEMPERAMENT_BEHAVIOURS = {
   neutral: { idle: 'blink', tap: 'squish' },
   plain: { idle: 'blink', tap: 'squish' },
   positive: { idle: 'sway', tap: 'squish-wobble' },
-  'very-positive': { idle: 'hop', tap: 'squish-bounce' },
+  'very-positive': { idle: 'leap', tap: 'squish-bounce' },
 } as const satisfies Record<Temperament, Behaviour>
 
 const BLEND_BEHAVIOURS = {
@@ -252,12 +309,13 @@ export function behaviourFor(feeling: {
 }
 
 /** The keyframes and timing for a motion, with its tuning applied. */
-export function motionFrames(name: MotionName, tuning: MotionTuning = {}) {
+export function motionFrames(name: MotionName, options: { tuning?: MotionTuning; size: number }) {
+  const { tuning = {}, size } = options
   const motion = MOTIONS[name]
   const tune = tuning[name] ?? { speed: 1, amount: 1 }
   return {
     part: motion.part,
-    keyframes: motion.keyframes(tune.amount),
+    keyframes: motion.keyframes(tune.amount, size),
     options: { duration: motion.durationMs / tune.speed, easing: motion.easing },
   }
 }

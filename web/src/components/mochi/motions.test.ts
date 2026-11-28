@@ -4,7 +4,7 @@ import { behaviourFor, MOTIONS, motionFrames } from './motions.ts'
 describe('behaviourFor', () => {
   it('keeps the bounce for the happiest mochi', () => {
     expect(behaviourFor({ temperament: 'very-positive', blend: null })).toEqual({
-      idle: 'hop',
+      idle: 'leap',
       tap: 'squish-bounce',
     })
     expect(behaviourFor({ temperament: 'very-negative', blend: null }).idle).toBe('shiver')
@@ -17,19 +17,30 @@ describe('behaviourFor', () => {
 })
 
 describe('motionFrames', () => {
+  it('leaps higher for a bigger mochi', () => {
+    const peak = (size: number) =>
+      Math.min(
+        ...motionFrames('leap', { size }).keyframes.map((frame) =>
+          Number.parseFloat(String(frame.translate).split(' ')[1] ?? '0'),
+        ),
+      )
+    expect(peak(160)).toBeLessThan(peak(48))
+    expect(peak(48)).toBeLessThan(-40)
+  })
+
   it('scales the duration by the speed', () => {
-    const tuned = motionFrames('hop', { hop: { speed: 2, amount: 1 } })
+    const tuned = motionFrames('hop', { tuning: { hop: { speed: 2, amount: 1 } }, size: 56 })
     expect(tuned.options.duration).toBe(MOTIONS.hop.durationMs / 2)
   })
 
   it('scales how far a motion goes by the amount', () => {
-    const still = motionFrames('sway', { sway: { speed: 1, amount: 0 } })
+    const still = motionFrames('sway', { tuning: { sway: { speed: 1, amount: 0 } }, size: 56 })
     expect(still.keyframes.every((frame) => frame.rotate === '0deg')).toBe(true)
   })
 
   it('starts and ends every motion at rest, except the entrances', () => {
     for (const [name, motion] of Object.entries(MOTIONS)) {
-      const frames = motion.keyframes(1)
+      const frames = motion.keyframes(1, 56)
       const last = frames.at(-1) ?? {}
       for (const value of [last.scale, last.translate, last.rotate].filter(Boolean)) {
         expect(['1 1', '0 0', '0deg'], name).toContain(value)

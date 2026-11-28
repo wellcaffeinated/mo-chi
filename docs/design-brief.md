@@ -97,6 +97,7 @@ on the journey", which switches view, glides to its date and rolls its shelf int
 ## The mochi
 
 - **Body:** a soft dome, flat underneath, dusted with starch, with a shine and a shadow.
+  Dark mochi are matte: the shine fades out as the valence falls from about -1.5 to -4.
 - **Everything about the feeling comes from valence, never from a mood's name.** People
   make their own moods, so the app can't know what "wistful" looks like; it knows its
   valence (-5 to +5, plan section 5). Moods without a valence don't count.
@@ -128,10 +129,10 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   | Feeling | Idle motion | When tapped |
   |---|---|---|
   | Very negative | A small shiver, then still | A slow, heavy squish, slow to recover |
-  | A bit negative | A sigh: sinks a little, rises slowly, eyes down | A soft squish, little rebound |
+  | A bit negative | A deep sigh: stretches up fairly quickly as it breathes in, then a long exhale squishes it back down | A soft squish, little rebound |
   | Neutral or plain | "Blink blink blink" | A plain squish |
   | A bit positive | A gentle sway | A squish with a small wobble |
-  | Very positive | A hop | A squish and a springy bounce |
+  | Very positive | A leap: jumps very high (about its own width) and wiggles in the air | A deep squash, then the same leap |
 
   The bounce belongs to the happiest mochi only, so it means something.
 - **When idle motions fire is a setting.** Default: each mochi on screen at a random

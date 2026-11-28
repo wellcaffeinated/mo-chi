@@ -8,7 +8,7 @@
   import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
   import { colourFill, moodColours } from '../../lib/mood-colours.ts'
   import { faceLabel } from '../../lib/moods.ts'
-  import { quirksFor, squatFor } from './body-shape.ts'
+  import { quirksFor, shineFor, squatFor } from './body-shape.ts'
   import { faceShape } from './face-shape.ts'
   import MochiFace from './mochi-face.svelte'
   import { behaviourFor, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
@@ -76,7 +76,7 @@
 
   export function play(name: MotionName): Animation | null {
     if (reduced) return null
-    const { part, keyframes, options } = motionFrames(name, tuning)
+    const { part, keyframes, options } = motionFrames(name, { tuning, size })
     const target = part === 'eyes' ? eyes : motionElement
     if (!target) return null
     running.get(part)?.cancel()
@@ -120,6 +120,7 @@
   aria-pressed={pose === 'selected'}
   style:--size={`${size}px`}
   style:--squat={squatFor(feeling.average)}
+  style:--shine={shineFor(feeling.average)}
   style:--fill={fill}
   style:--tilt={`${quirks.tilt}deg`}
   style:--lopsided={`${quirks.lopsided}%`}
@@ -181,12 +182,24 @@
       calc(50% + var(--lopsided)) calc(50% - var(--lopsided)) 47% 47% /
       64% 64% 36% 36%;
     background:
-      radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
-      radial-gradient(circle at 50% 28%, var(--mochi-highlight), transparent 55%, var(--mochi-edge) 100%),
+      radial-gradient(circle at 50% 28%, transparent 55%, var(--mochi-edge) 100%),
       var(--fill);
     box-shadow:
       inset 0 calc(var(--size) * -0.05) calc(var(--size) * 0.09) var(--mochi-shade),
       0 calc(var(--size) * 0.05) calc(var(--size) * 0.07) calc(var(--size) * -0.02) var(--mochi-shadow);
+  }
+
+  /* The shine, faded out on dark mochi so they look matte. */
+  .body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--shine);
+    background:
+      radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
+      radial-gradient(circle at 50% 28%, var(--mochi-highlight), transparent 55%);
   }
 
   .body::after {

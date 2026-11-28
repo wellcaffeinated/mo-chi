@@ -14,6 +14,17 @@ export function squatFor(valence: number | null): number {
   return SQUAT_AT_MOST_NEGATIVE + (SQUAT_AT_MOST_POSITIVE - SQUAT_AT_MOST_NEGATIVE) * share
 }
 
+// Dark mochi are matte: the shine fades out as the valence falls between these two.
+const FULL_SHINE_FROM = -1.5
+const MATTE_AT_OR_BELOW = -4
+
+/** How shiny the mochi is, from 1 (glossy) down to 0 (matte) on the heaviest days. */
+export function shineFor(valence: number | null): number {
+  if (valence === null) return 1
+  const share = (valence - MATTE_AT_OR_BELOW) / (FULL_SHINE_FROM - MATTE_AT_OR_BELOW)
+  return Math.min(1, Math.max(0, share))
+}
+
 /** Small differences seeded from the moment's id. They carry no meaning. */
 export interface Quirks {
   /** Degrees the whole mochi leans. */
