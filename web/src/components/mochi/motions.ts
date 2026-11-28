@@ -102,7 +102,7 @@ function leapFrames(amount: number, size: number, crouchUntil: number): Keyframe
 }
 
 // A deep sigh: a fairly quick breath in that stretches it upward, a short hold, then a
-// long exhale that sinks it a little below its usual shape before it settles.
+// long exhale that eases it back to its usual shape, never squashing past it.
 function sighFrames(depth: number): Keyframe[] {
   return [
     { offset: 0, scale: '1 1', easing: 'ease-out' },
@@ -110,9 +110,8 @@ function sighFrames(depth: number): Keyframe[] {
     {
       offset: 0.26,
       scale: `${1 - 0.065 * depth} ${1 + 0.14 * depth}`,
-      easing: 'cubic-bezier(.35, 0, .25, 1)',
+      easing: 'cubic-bezier(.4, 0, .3, 1)',
     },
-    { offset: 0.86, scale: `${1 + 0.07 * depth} ${1 - 0.08 * depth}`, easing: 'ease-in-out' },
     { offset: 1, scale: '1 1' },
   ]
 }

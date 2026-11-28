@@ -16,6 +16,18 @@ describe('behaviourFor', () => {
   })
 })
 
+describe('sigh', () => {
+  it('returns to its usual shape without squashing past it', () => {
+    for (const name of ['sigh', 'sigh-heavy'] as const) {
+      const heights = motionFrames(name, { size: 56 }).keyframes.map((frame) =>
+        Number(String(frame.scale).split(' ')[1]),
+      )
+      expect(Math.min(...heights), name).toBe(1)
+      expect(heights.at(-1), name).toBe(1)
+    }
+  })
+})
+
 describe('motionFrames', () => {
   it('leaps higher for a bigger mochi', () => {
     const peak = (size: number) =>
