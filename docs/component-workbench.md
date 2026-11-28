@@ -25,7 +25,7 @@ The pages are real Svelte components in the app (Jasper, 2026-11-28), at `/workb
 
 | # | Component | What it covers | What the debug view controls |
 |---|---|---|---|
-| 1 | Mochi | Body, face, colour, squat, shine, shadow, temperament (design brief, "The mochi") | Valence slider (-5 to +5, and none), a list of moods with valences for mixed moments (gradient, combined faces), the colour scale stops, a seed for the quirks, size. States: resting, dimmed, floating, selected. Motions: each temperament's idle motion (also played on a tap), glances, blinks, drop, pop, land, jiggle, each with timing and springiness. Idle triggers, in any combination: random, on passing the middle, on coming to rest |
+| 1 | Mochi | Body, face, colour, squat, shine, shadow, temperament (design brief, "The mochi") | Valence slider (-5 to +5, and none), a list of moods with valences for mixed moments (gradient, combined faces), the colour scale stops, a seed for the quirks, size. States: resting, dimmed, floating, selected. Motions: each temperament's idle and tap motions, glances, blinks, drop, pop, land, jiggle, each with speed and amount. Idle triggers, in any combination: random, on passing the middle, on coming to rest; how often blinks and glances fire |
 | 2 | Mochi pile | Mochi stacking where moments are close in time (the counter in "all" mode) | How many, how close in time, how high they pile |
 | 3 | Shop front and scenery | Windows, noren, landscape and weather as one set of parallax layers: sky, mountains and hills (slow); ground and trees (with the counter); the window wall with frames, frost, reflections and noren (with the counter); weather behind the glass | Scroll position slider and drag area, date slider for the seasons, speed per layer, wind strength, show or hide each layer |
 | 4 | Display case and shelves | Glass case, shelves with name tags, the rotisserie roll, gold year posts, lowering onto the base for "all", the pencil-on-silk case past today | Number of shelves, roll position (stop the fold anywhere), snap strength, long group names, the "none" group, all or grouped |
@@ -38,6 +38,13 @@ The pages are real Svelte components in the app (Jasper, 2026-11-28), at `/workb
 | 11 | Add-a-mochi flow | The form, then the glide to today and the drop | Not designed in this style yet |
 | 12 | Gesture handling | Picking an axis, momentum, snapping | Axis threshold, momentum, snap; to try on a real phone |
 | 13 | Design tokens | Every CSS variable as a live control, on a few components | Where the wall colour and the mood colours get decided |
+
+## Status
+
+| # | Component | State | Notes |
+|---|---|---|---|
+| 1 | Mochi | built, tuned with Jasper 2026-11-28 | `/workbench/mochi`. Sections: the big mochi with a button per motion (plus "its idle motion" and "its tap motion"); "Across the scale" (-5 to +5 and none; clicking plays the valence animation); "Mixed moods"; "Happy neighbours" (glances and glances back); "On the counter" (a scrolling strip for the idle triggers). The behaviour itself is in the design brief, "The mochi" |
+| 2-13 | the rest | todo | next: display case and shelves |
 
 ## Order
 

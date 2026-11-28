@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | | 1 Mochi built at `/workbench/mochi`, waiting on Jasper's feedback |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | bd2b1af | 1 Mochi built and tuned with Jasper at `/workbench/mochi` (75 web tests); next: 2 display case and shelves |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -154,3 +154,11 @@ How to run workers, merge their branches and avoid this machine's process limits
   added. Worker playbook saved to `docs/agents/workers.md`.
 - 2026-11-27: Jasper said to go ahead with the schema rebuild. R.1 done on branch
   `refactor/schema`; the build and tests break there until R.2 lands. Merge to main after R.8.
+- 2026-11-28: Mochi shop chosen (sketch X, [design-brief.md](design-brief.md)). Started the
+  component workbench ([component-workbench.md](component-workbench.md)): each element as a
+  real Svelte component with a debug page at `/workbench`. Component 1, the mochi, built
+  and tuned with Jasper over many rounds: feeling read from valence only (colour scale,
+  face, squat, mixed-mood gradients and combined faces), seeded quirks, tinted shine, an
+  idle motion and a tap motion per temperament, blinks and neighbour glances on their own
+  clocks, idle triggers that combine. The design brief's "The mochi" section is current.
+  Next: component 2, the display case and shelves.

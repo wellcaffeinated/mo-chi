@@ -103,9 +103,11 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   make their own moods, so the app can't know what "wistful" looks like; it knows its
   valence (-5 to +5, plan section 5). Moods without a valence don't count.
 - **Face and shape** come from the moods' average valence; heavier days are squatter.
-  The plan buckets the average into five faces; the mochi may draw its face from the
-  value itself (mouth curve, eye openness, blush) so every step looks a little different.
-  A plain face when no mood has a valence.
+  The plan buckets the average into five faces (used for the temperament bands below);
+  the mochi draws its face from the value itself (mouth curve, eye shape, how far the eyes
+  look down, blush, worried brows on heavy days) so every step looks a little different.
+  A plain face when no mood has a valence. Dark mochi (average -3 or lower) get a light
+  face so it stays visible.
 - **Colour** comes from valence on one scale, blended smoothly between these stops:
 
   | Valence | -5 | | 0 | | +5 |
@@ -115,9 +117,12 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   The in-between stops sit at about -2.5 and +2.5. Exact shades are drafts.
 - **Mixed feelings show as a gradient.** A moment with several moods is coloured by a
   gradient through each mood's colour, in valence order. Moods close in valence give an
-  almost solid mochi; a happy and sad moment shows both. How mixed a moment is (the gap
-  between its lowest and highest valence) can also pick a combined face, such as a happy
-  tear or a sad nod, so a bittersweet moment doesn't look the same as a flat one.
+  almost solid mochi; a happy and sad moment shows both. Each mood gets its own band of
+  colour with a short blend between bands, so far-apart moods don't average to mud. How
+  mixed a moment is (the gap between its lowest and highest valence, 5 or more by default)
+  picks a combined face, so a bittersweet moment doesn't look the same as a flat one: a
+  happy tear (smile and a tear) when the average is 0 or above, a sad nod (calm closed eyes,
+  a small accepting mouth, nodding) below 0.
 - **Plan for mood colours the user picks.** A later enhancement may let someone choose a
   colour for a mood. Build colour as one lookup, a mood's own colour if it has one, else
   its valence colour, so that can be added without touching the mochi. A stored mood
@@ -145,8 +150,9 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   that side, pausing there for most of the motion (about 1.7 s of 2.6 s), then coming back.
   Glance left and glance right are separate motions. Like blinking, glances run on each
   mochi's own random clock, by default about every 6 seconds give or take half; on the
-  shared idle clock they were far too rare. A happy, open-eyed neighbour on that side glances back a
-  moment later; the answer never starts another glance, so it can't ripple down the case.
+  shared idle clock they were far too rare. A happy, open-eyed neighbour on that side
+  glances back a moment later; the answer never starts another glance, so it can't ripple
+  down the case.
 - **Open eyes blink.** Every mochi whose eyes are open dots (about -3 to +3, and the plain
   face) blinks once now and then, each on its own random clock, by default about every 5
   seconds give or take half. Arcs and squeezed eyes don't blink.
@@ -217,17 +223,18 @@ These came out of many rounds of feedback (sketches L to X in
   indigo noren, a pale paper wall, pastel seasons outside. All are drafts.
 - Type: Yomogi (handwritten) for the season line and price tags, Shippori Mincho for the
   gold plaques, noren and year labels, Zen Maru Gothic for body text.
-- Reduced motion turns off the weather, hops, floats and drops; highlighted mochi then sit
-  raised without bobbing.
+- Reduced motion turns off the weather and every mochi motion (idle and tap motions,
+  blinks, glances, drops); highlighted mochi then sit raised without bobbing.
 
 ## Open questions and known gaps
 
 For Jasper:
 
 - The shop wall's colour.
-- The exact shades on the valence colour scale, and how often idle motions fire.
-- Which combined faces to draw (happy tear, sad nod, others) and how mixed a moment must
-  be before one is used.
+- The exact shades on the valence colour scale, and how often idle motions, blinks and
+  glances fire (tunable on the mochi workbench page).
+- Whether there should be more combined faces than the happy tear and sad nod, and whether
+  a valence gap of 5 is the right point for a moment to count as mixed.
 - How this replaces the screens in plan section 8 (timeline, filters, person page): the
   journey and baskets cover the timeline and much of filtering and the story pages, but
   that has not been decided. The add form and the moment page are not designed in this
@@ -246,13 +253,25 @@ For whoever builds it:
   (plan Phase 4, step 4).
 - The sketch renders whole years of DOM at once. The app should only render what is near
   the screen.
+- Every mochi runs its own blink and glance timers. With hundreds of moments, pause them
+  for mochi that are off screen (and the shared idle clock should only pick visible ones).
 - Gestures need accessible alternatives. The ruler has the slider role but no keyboard
   support yet, the shelves need buttons or a keyboard path, and opening a mochi must work
   by keyboard.
 
+## Where things are in the app
+
+The mochi is built: `web/src/components/mochi/` (component, face, body shape, quirks and
+every motion as data in `motions.ts`), with shared logic in `web/src/lib/` (`feeling.ts`,
+`mood-colours.ts`, `idle-scheduler.ts`, `scroll-triggers.ts`, `seeded-random.ts`). Try it at
+`/workbench/mochi`; [component-workbench.md](component-workbench.md) lists what is built and
+what comes next.
+
 ## Where things are in the sketch
 
-The sketch is one self-contained HTML file; read it rather than copying it wholesale.
+The sketch's mochi (`mochiHtml`, `FLAVOUR_FOR_MOOD`, `SQUAT_FOR_FEELING`) is superseded by
+the app's: colour now comes from valence, not mood names. The sketch is one self-contained
+HTML file; read it rather than copying it wholesale.
 Useful parts: `createJourney` (time strips, shelves, highlight, gestures), `shelfPose` (the
 rotisserie), `windowImages` and `sizeWindows` (the moving windows), `createBaskets` and
 `createPile` (basket physics), `createWeather`, `sceneColoursAt` and `SEASON_KEYS`
