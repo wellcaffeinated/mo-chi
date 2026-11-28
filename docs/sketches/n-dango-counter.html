@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch N: Dango counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.frame { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #1f1f24); background: var(--background, #f4f4f6); padding: 20px 16px 28px; }
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 72ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; width: calc(var(--phone-width) + 16px); }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Shared mochi tokens: a flavour (colour) per kind of moment, a face per feeling. ---- */
+.mochi-sketch {
+  --sakura: #f6cdd5;
+  --matcha: #c5d9a4;
+  --yuzu: #f4e095;
+  --kinako: #e8cda5;
+  --goma: #c4bfc6;
+  --imo: #d2bfe8;
+  --azuki: #d4a5a2;
+  --ramune: #c0dcee;
+  --shiro: #fbf8f6;
+
+  --mochi-ink: #4a3340;
+  --mochi-blush: rgb(236 116 140 / 42%);
+  --mochi-shine: rgb(255 255 255 / 80%);
+  --mochi-shade: rgb(90 45 60 / 18%);
+  --mochi-dust: rgb(255 255 255 / 55%);
+  --mochi-shadow: rgb(60 30 40 / 24%);
+  --mochi-edge: #5a3040;        /* mixed into the flavour for the underside */
+
+  --font-hand: "Klee One", cursive;
+  --font-body: "Zen Maru Gothic", system-ui, sans-serif;
+  --phone-width: 340px; --phone-height: 720px;
+  --phone-bezel: #2b2229;
+}
+.mochi-sketch .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px; font-family: var(--font-body);
+  box-shadow: 0 0 0 8px var(--phone-bezel), 0 18px 40px rgb(0 0 0 / 18%);
+}
+
+/* A mochi: a soft dome, flat underneath, dusted with starch. Squatter when the day felt heavier. */
+.mochi-sketch .mochi {
+  --size: 56px; --flavour: var(--shiro); --squat: 1.12;
+  position: relative; display: block; flex: none;
+  width: var(--size); height: calc(var(--size) / var(--squat));
+  border-radius: 50% 50% 47% 47% / 64% 64% 36% 36%;
+  background:
+    radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
+    radial-gradient(circle at 50% 28%, color-mix(in oklch, var(--flavour), white 35%), var(--flavour) 55%, color-mix(in oklch, var(--flavour), var(--mochi-edge) 16%) 100%);
+  box-shadow:
+    inset 0 calc(var(--size) * -0.05) calc(var(--size) * 0.09) var(--mochi-shade),
+    0 calc(var(--size) * 0.05) calc(var(--size) * 0.07) calc(var(--size) * -0.02) var(--mochi-shadow);
+}
+.mochi-sketch .mochi::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background-image: radial-gradient(var(--mochi-dust) 0.7px, transparent 1px);
+  background-size: 5px 6px;
+  mask-image: radial-gradient(ellipse at 45% 20%, #000, transparent 65%);
+}
+.mochi-sketch .mochi .face { position: absolute; left: 50%; top: 50%; width: 84%; aspect-ratio: 1; translate: -50% -50%; overflow: visible; }
+.mochi-sketch .mochi.squish { animation: squish 0.55s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+@keyframes squish {
+  0% { scale: 1 1; }
+  25% { scale: 1.18 0.8; }
+  55% { scale: 0.94 1.08; }
+  100% { scale: 1 1; }
+}
+
+.mochi-sketch .flavour-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--flavour); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); vertical-align: -1px; margin-right: 6px; }
+
+/* the details block; each sketch styles its own container */
+.mochi-sketch .details .when { font-family: var(--font-hand); font-size: 11.5px; opacity: 0.7; }
+.mochi-sketch .details h2 { margin: 2px 0 0; font-family: var(--font-hand); font-weight: 600; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+.mochi-sketch .details .note { margin: 6px 0 0; font-family: var(--font-hand); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.mochi-sketch .details .flavour { margin: 6px 0 0; font-size: 12px; opacity: 0.85; }
+.mochi-sketch .details .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+  & span { font-size: 11.5px; padding: 2px 8px; border: 1.2px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; } }
+.mochi-sketch .details .pic { float: right; width: 62px; height: 62px; margin: 0 0 4px 10px; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 15%); rotate: 3deg; }
+
+.mochi-sketch .seg { display: flex; width: fit-content; margin: 8px auto 0; background: var(--seg-bg, rgb(255 255 255 / 65%)); border-radius: 999px; padding: 3px; gap: 2px;
+  & button { border: none; background: none; font: inherit; font-size: 12px; color: inherit; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  & button[aria-pressed="true"] { background: var(--seg-on-bg, var(--mochi-ink)); color: var(--seg-on-ink, #fff); } }
+.mochi-sketch :is(button, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring, #c94d63); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mochi-sketch .mochi.squish { animation: none; } }
+
+
+/* ---- Sketch N tokens: a sweet-shop counter, moments as dango on skewers, a plate per group. ---- */
+.sketch-n {
+  --wood: #ecdcc0;                /* pale hinoki counter */
+  --wood-grain: rgb(176 136 86 / 12%);
+  --ink: #3a2e28;
+  --ink-soft: #8b7b6d;
+  --noren: #2f4266;               /* indigo shop curtain */
+  --noren-ink: #f6f1e7;
+  --plate: #f7f5f0;
+  --plate-rim: #9fb4cf;           /* a thin blue line round the porcelain */
+  --plate-shadow: rgb(92 66 40 / 22%);
+  --stick: #d8bf8a;
+  --stick-dark: #b79a62;
+  --card: #fffdf8;
+  --hanko: #b8383d;
+  --sheet: #fffdf8;
+  --seg-bg: rgb(255 253 248 / 75%);
+  --seg-on-bg: var(--noren);
+  --focus-ring: var(--hanko);
+
+  --dango-size: 54px;
+  --dango-overlap: 9px;
+  --per-skewer: 4;
+  --skewer-height: 74px;
+  --focus-line: 40%;               /* the skewer nearest this height faces you */
+  --roll-distance: 230;            /* px from the focus line at which faces have rolled out of sight */
+}
+.sketch-n .phone {
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(91deg, transparent 0 13px, var(--wood-grain) 13px 14px, transparent 14px 31px, var(--wood-grain) 31px 33px),
+    linear-gradient(var(--wood), color-mix(in oklch, var(--wood), #8a6a40 10%));
+}
+/* the noren: three indigo panels across the top, slit between them */
+.sketch-n .noren { position: absolute; z-index: 5; inset: 0 0 auto; height: 92px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; padding-top: 6px; background: linear-gradient(#5c4630 0 6px, transparent 6px); }
+.sketch-n .noren .panel { background: var(--noren); color: var(--noren-ink); display: grid; place-items: center; border-radius: 0 0 3px 3px;
+  box-shadow: inset 0 -4px 6px rgb(0 0 0 / 18%); }
+.sketch-n .noren .brand { font-family: var(--font-hand); font-weight: 600; font-size: 24px; letter-spacing: 0.04em; }
+.sketch-n .noren .btn { width: 36px; height: 36px; border: 1.5px solid color-mix(in oklch, var(--noren-ink), transparent 55%); border-radius: 50%; background: none; color: var(--noren-ink); font-size: 16px; cursor: pointer; display: grid; place-items: center; }
+.sketch-n .noren .btn.add { background: var(--hanko); border-color: var(--hanko); font-size: 20px; }
+.sketch-n .seg-holder { position: absolute; z-index: 4; top: 92px; left: 0; right: 0; padding: 0 0 16px; background: linear-gradient(var(--wood) 70%, transparent); }
+
+.sketch-n .scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.sketch-n .counter { padding: 152px 14px 240px; display: flex; flex-direction: column; gap: 30px; }
+
+.sketch-n .plate {
+  position: relative; padding: 30px 12px 10px; border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 30%, #fff, var(--plate) 70%);
+  box-shadow: inset 0 0 0 4px var(--plate), inset 0 0 0 5.5px var(--plate-rim), 0 3px 4px var(--plate-shadow), 0 12px 18px -8px var(--plate-shadow);
+}
+.sketch-n .plate .card {
+  position: absolute; top: -12px; left: 14px; padding: 4px 12px 5px; background: var(--card); rotate: -2deg;
+  font-family: var(--font-hand); font-weight: 600; font-size: 15px; box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+  display: flex; gap: 8px; align-items: baseline;
+}
+.sketch-n .plate .card small { font-weight: 400; font-size: 11px; color: var(--ink-soft); }
+
+/* a skewer: the stick runs right through, handle out to the left */
+.sketch-n .skewer {
+  --tilt: 0deg; --roll: 0deg;
+  position: relative; height: var(--skewer-height); display: flex; align-items: center; padding-left: 58px;
+  rotate: var(--tilt); transition: translate 0.25s ease, filter 0.25s ease;
+}
+.sketch-n .skewer::before {
+  content: ""; position: absolute; left: 4px; top: 50%; height: 5px; border-radius: 3px; translate: 0 -50%;
+  width: calc(58px + var(--count) * (var(--dango-size) - var(--dango-overlap)) + 6px);
+  background: linear-gradient(var(--stick), var(--stick-dark)); box-shadow: 0 2px 2px rgb(92 66 40 / 20%);
+}
+.sketch-n .skewer.focus { translate: 0 -3px; filter: drop-shadow(0 6px 6px rgb(92 66 40 / 18%)); }
+.sketch-n .skewer .mochi {
+  --size: var(--dango-size);
+  margin-right: calc(var(--dango-overlap) * -1); border: none; padding: 0; cursor: pointer;
+}
+/* the faces roll round the ball as the skewer passes the focus line */
+.sketch-n .skewer .mochi .face {
+  translate: -50% calc(-50% - sin(var(--roll)) * 46%);
+  scale: 1 max(0, cos(var(--roll)));
+  opacity: clamp(0, cos(var(--roll)) * 1.6 - 0.3, 1);
+}
+.sketch-n .skewer .mochi.picked { outline: 2px solid var(--hanko); outline-offset: 2px; }
+
+/* the sheet: a little menu card listing the skewer that faces you */
+.sketch-n .sheet {
+  position: absolute; z-index: 6; left: 12px; right: 12px; bottom: 12px; max-height: 190px; overflow: hidden;
+  background: var(--sheet); border-radius: 14px; padding: 10px 14px 12px; box-sizing: border-box;
+  box-shadow: 0 1px 2px rgb(58 46 40 / 10%), 0 14px 30px rgb(58 46 40 / 22%);
+  transition: max-height 0.35s ease;
+}
+.sketch-n .sheet.reading { max-height: 460px; overflow-y: auto; }
+.sketch-n .sheet .rows { list-style: none; margin: 0; padding: 0; }
+.sketch-n .sheet .rows li + li { border-top: 1px dashed color-mix(in oklch, var(--ink-soft), transparent 60%); }
+.sketch-n .sheet .rows button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0;
+  border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sketch-n .sheet .rows .mochi { --size: 24px; box-shadow: none; }
+.sketch-n .sheet .rows .t { font-family: var(--font-hand); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sketch-n .sheet .rows .d { font-size: 11px; color: var(--ink-soft); }
+.sketch-n .sheet .back { border: none; background: none; font: inherit; font-size: 12px; color: var(--ink-soft); padding: 0 0 4px; cursor: pointer; }
+.sketch-n .sheet .changed { animation: arrive 0.3s ease-out; }
+@keyframes arrive { from { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .sketch-n .skewer { transition: none; } }
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Mochi faces only, centred on (20, 20): squished and low (1) to beaming (5), 0 when no feeling was given.
+         The body is the .mochi element itself. Colours come from --mochi-ink and --mochi-blush. -->
+    <symbol id="face-0" viewBox="0 0 40 40">
+      <circle cx="15.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M18 24 L22 24" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-1" viewBox="0 0 40 40">
+      <path d="M13.5 19.5 l3 -1 M26.5 19.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 24.5 Q20 22 23.5 24.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-2" viewBox="0 0 40 40">
+      <circle cx="15" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 24.8 Q20 23.1 23 24.8" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-3" viewBox="0 0 40 40">
+      <circle cx="12.5" cy="23" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="23" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 24 L22.5 24" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="face-4" viewBox="0 0 40 40">
+      <circle cx="12" cy="22.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="22.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="19" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 23 Q20 26.5 23.5 23" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-5" viewBox="0 0 40 40">
+      <circle cx="11.5" cy="22" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="22" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 18.5 Q15.5 16.5 17.5 18.5 M22.5 18.5 Q24.5 16.5 26.5 18.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 22 Q20 28 24.5 22 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+
+<div class="frame">
+  <h1>N · Dango counter</h1>
+  <p>A sweet-shop counter under an indigo noren. Moments are dango, four to a skewer, and each group (a year, or a tag, person or place) is served on its own plate with a card naming it. As you scroll, the skewers turn: the one passing the middle of the screen rolls its faces round to look at you, and the rest turn away. The card at the bottom lists the skewer facing you; tap a line, or a dango, to read it. Colour is flavour (from the first tag), face and shape are the feeling. Live.</p>
+  <div class="phones sketch-n mochi-sketch">
+    <figure><div class="phone" data-counter></div><figcaption>Scroll slowly and watch the faces turn.</figcaption></figure>
+  </div>
+</div>
+
+<template id="counter-shell">
+  <div class="scroller"><div class="counter"></div></div>
+  <div class="noren">
+    <div class="panel"><button class="btn" aria-label="Menu">☰</button></div>
+    <div class="panel"><span class="brand">mo-chi</span></div>
+    <div class="panel"><button class="btn add" aria-label="Add a mochi">+</button></div>
+  </div>
+  <div class="seg-holder"><div class="seg" data-groups></div></div>
+  <section class="sheet" aria-live="polite"></section>
+</template>
+
+<script>
+const MOMENTS = [{"t": "Rain on Kensington, Sam's umbrella", "d": "2026-11-02", "p": "Kensington Market", "w": ["Sam"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "Your umbrella had one bent spoke and you held it over me anyway.", "ph": true}, {"t": "Sofia's marathon training long run", "d": "2026-10-24", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Owen's gig under the Kensington awning", "d": "2026-10-10", "p": "Kensington Market", "w": ["Owen"], "m": ["happy", "proud"], "g": ["music"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Sam and I, five years", "d": "2026-09-18", "p": null, "w": ["Sam"], "m": ["excited"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Dad's 60th at the Dartmouth ferry", "d": "2026-09-06", "p": "Dartmouth Ferry", "w": ["Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": true, "n": "We rode the ferry out and back three times.", "ph": true}, {"t": "Lake Joseph with the Tuesday crew", "d": "2026-08-08", "p": "Lake Joseph cottage", "w": ["Maya", "Dani", "Owen", "Leah"], "m": ["happy"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "The dock held five people for the first time this summer.", "ph": true}, {"t": "Nadia's leaving drinks", "d": "2026-08", "p": null, "w": ["Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "Nadia's sheet cake had the wrong name spelled on top, and she laughed harder than anyone.", "ph": true}, {"t": "Priya's visit from Calgary", "d": "2026-07-10", "p": null, "w": ["Priya"], "m": ["excited"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "We sat on the Islands ferry in both directions and didn't care.", "ph": true}, {"t": "Mum's birthday, the new garden on video", "d": "2026-06-22", "p": null, "w": ["Ngozi"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": false, "n": "Your mum wanted to see the new garden.", "ph": false}, {"t": "Riverdale block party", "d": "2026-06", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Dev's new job setting routes", "d": "2026-05-14", "p": "Joe Rockheads", "w": ["Dev"], "m": [], "g": ["climbing", "work"], "f": 0, "h": false, "n": "Dev is setting the wall we used to fight on.", "ph": true}, {"t": "Sofia and Dani, 10k in the rain", "d": "2026-05", "p": null, "w": ["Sofia", "Dani"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "We got soaked before the first kilometre and kept going anyway.", "ph": false}, {"t": "Spring 5k with the running club", "d": "2026-04-12", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "Sofia handed me a cold banana at the finish line.", "ph": true}, {"t": "Mum's garden plan on the kitchen table", "d": "2026-04-04", "p": null, "w": ["Ngozi"], "m": ["happy"], "g": ["family", "cooking"], "f": 5, "h": false, "n": "Mum drew the beds on the back of a bill.", "ph": false}, {"t": "Ines's new show poster", "d": "2026-03-21", "p": null, "w": ["Ines"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "First talk at the design meetup", "d": "2026-03", "p": "Lumen Health office", "w": [], "m": ["happy"], "g": ["work"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Snowshoeing at Algonquin with Sam", "d": "2026-02-14", "p": "Algonquin Park", "w": ["Sam"], "m": ["content", "nostalgic"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "You led the whole way and kept saying 'almost there' every twenty minutes.", "ph": false}, {"t": "Bumped into Marcus on Dundas", "d": "2026-02-03", "p": null, "w": ["Marcus"], "m": ["calm"], "g": ["friendship"], "f": 4, "h": false, "n": "Coffee was polite.", "ph": false}, {"t": "Chidi moves to Vancouver", "d": "2026-02", "p": null, "w": ["Chidi"], "m": ["content", "tired"], "g": ["moving", "family"], "f": 3, "h": false, "n": "Mum packed him three tins again, and he said he would eat them in the truck.", "ph": true}, {"t": "Algonquin, the second winter", "d": "2026-01-16", "p": "Algonquin Park", "w": ["Dani"], "m": ["calm"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "Dani and I skied the whole loop and didn't see another person.", "ph": true}, {"t": "Forty books in a year", "d": "2025-12-31", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Leah's visit, Christmas market", "d": "2025-12-13", "p": null, "w": ["Leah"], "m": ["happy"], "g": ["photography", "winter"], "f": 5, "h": false, "n": "We ate roasted chestnuts on the stairs and argued about whether the bratwurst was worth the line.", "ph": true}, {"t": "Halloween in Riverdale, Lucía's street", "d": "2025-10-26", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Lucía's kids dressed as a pizza and a lighthouse.", "ph": true}, {"t": "Half marathon with Sofia", "d": "2025-10-19", "p": null, "w": ["Sofia"], "m": ["excited"], "g": ["running"], "f": 5, "h": false, "n": "Sofia ran the first ten with me, then sprinted off at mile twelve and left me to cheer from the side.", "ph": true}, {"t": "Sam and I, four years", "d": "2025-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Night market in Kensington", "d": "2025-09-06", "p": "Kensington Market", "w": ["Sam"], "m": ["happy"], "g": ["travel"], "f": 5, "h": false, "n": "You bought a jacket you didn't need and wore it all night.", "ph": false}, {"t": "Ahmed's wedding in Ottawa", "d": "2025-08-23", "p": null, "w": ["Ahmed", "Zoë", "Tomás", "Priya"], "m": ["happy", "proud"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "**Ahmed's speech** ran longer than the ceremony.", "ph": true}, {"t": "Dani's birthday on the Islands", "d": "2025-08-15", "p": "Toronto Islands", "w": ["Dani"], "m": [], "g": ["birthdays", "friendship"], "f": 0, "h": false, "n": "Dani wanted a picnic and got one, complete with a gust that flipped the table.", "ph": true}, {"t": "Summer tomatoes on the Riverdale balcony", "d": "2025-08", "p": null, "w": ["Lucía"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Okafor family reunion in Halifax", "d": "2025-07-10", "p": "Nana's house", "w": ["Ngozi", "Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy"], "g": ["family", "travel"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Mum's birthday, first in person since the surgery", "d": "2025-06-22", "p": null, "w": ["Ngozi", "Emeka"], "m": ["content", "nostalgic"], "g": ["birthdays", "family"], "f": 4, "h": false, "n": "Mum wore the blue cardigan, and Dad made the cake from the bottom of the drawer.", "ph": true}, {"t": "Tomás moves back to Montréal", "d": "2025-05-30", "p": null, "w": ["Tomás"], "m": ["calm"], "g": ["moving", "friendship"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Owen's birthday at the bar", "d": "2025-05", "p": null, "w": ["Owen"], "m": [], "g": ["birthdays"], "f": 0, "h": false, "n": "Owen made everyone sing before he had even blown out the candle.", "ph": true}, {"t": "Maya's first podium at the climbing comp", "d": "2025-03-08", "p": "Joe Rockheads", "w": ["Maya", "Dani", "Dev"], "m": ["excited"], "g": ["climbing"], "f": 5, "h": true, "n": "Maya took second.", "ph": true}, {"t": "Lumen restructure, second round", "d": "2025-02-11", "p": "Lumen Health office", "w": ["Nadia"], "m": ["anxious", "nervous"], "g": ["work"], "f": 2, "h": false, "n": "Less drama than the first time, but more quiet packing in the kitchen.", "ph": false}, {"t": "New year's climbing resolution, lead every week", "d": "2025-01-04", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy"], "g": ["climbing"], "f": 5, "h": false, "n": "Lead every week, no excuses.", "ph": true}, {"t": "Found Nana's home videos", "d": "2025", "p": null, "w": ["Ada"], "m": ["content", "tired"], "g": ["grief", "photography"], "f": 3, "h": false, "n": "**Eight tapes**, labelled in pencil.", "ph": true}, {"t": "Lumen holiday party at the King Street office", "d": "2024-11-16", "p": "Lumen Health office", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Hannah's speech was short and kind, which made it the best one we've had.", "ph": false}, {"t": "Ines's show in Montréal, with Zoë", "d": "2024-10-12", "p": null, "w": ["Ines", "Zoë"], "m": ["happy", "proud"], "g": ["photography", "friendship"], "f": 5, "h": false, "n": "Ines hung the new series in a room with one big window.", "ph": false}, {"t": "Concordia reunion weekend", "d": "2024-10-05", "p": "Concordia University", "w": ["Zoë", "Priya", "Tomás", "Ahmed"], "m": [], "g": ["school", "friendship"], "f": 0, "h": false, "n": "Strange seeing the library with new carpet.", "ph": true}, {"t": "Sam and I, three years", "d": "2024-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "Three years.", "ph": false}, {"t": "Sam's birthday picnic in Trinity Bellwoods", "d": "2024-07-19", "p": "Trinity Bellwoods Park", "w": ["Sam"], "m": ["excited"], "g": ["birthdays", "friendship"], "f": 5, "h": false, "n": "Sam's sister brought a cake shaped like a climbing hold.", "ph": true}, {"t": "Toronto Islands with Sam, ferry to the bike rentals", "d": "2024-06-08", "p": "Toronto Islands", "w": ["Sam"], "m": [], "g": ["travel"], "f": 0, "h": false, "n": "We rented bikes with bad brakes and rode the whole loop.", "ph": true}, {"t": "Riverdale Farm with Lucía", "d": "2024-05-11", "p": "Riverdale Farm", "w": ["Lucía"], "m": ["happy"], "g": ["family"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "New design system at Lumen", "d": "2024-05", "p": "Lumen Health office", "w": ["Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Nadia and I spent six weeks arguing about the button radius.", "ph": false}, {"t": "Scarborough Bluffs solo walk", "d": "2024-04-06", "p": "Scarborough Bluffs", "w": [], "m": ["calm"], "g": ["photography"], "f": 4, "h": false, "n": "A quiet morning.", "ph": true}, {"t": "Cooking Ada's stew for Mum in the hospital kitchen", "d": "2024-03-20", "p": null, "w": ["Ngozi", "Ada"], "m": ["content", "tired"], "g": ["cooking", "family", "grief"], "f": 3, "h": false, "n": "Mum said it wasn't right.", "ph": true}, {"t": "Mum's surgery, three weeks in Halifax", "d": "2024-03-04", "p": "Victoria General Hospital", "w": ["Ngozi", "Emeka"], "m": ["tired"], "g": ["family"], "f": 3, "h": false, "n": "Sat by the bed most days.", "ph": true}, {"t": "Lead climbing for the first time", "d": "2024-02-17", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": true, "n": "Dev held the rope and didn't let go even when I shouted.", "ph": false}, {"t": "First snowboard day with Sam", "d": "2024-02", "p": null, "w": ["Sam"], "m": [], "g": ["winter"], "f": 0, "h": false, "n": "You spent most of the morning on your back, and you still went up again after lunch.", "ph": false}, {"t": "First book of the reading club", "d": "2024-01", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Nana's birthday cake recipe, found in a tin", "d": "2024", "p": null, "w": ["Ada"], "m": [], "g": ["cooking", "family"], "f": 0, "h": false, "n": "**Found in a tin**, under the old buttons.", "ph": false}, {"t": "Sofia's coaching plan, written on a napkin", "d": "2024", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "Sofia drew a chart on a napkin: four runs a week, one rest day, and a little star for every week I didn't skip.", "ph": false}, {"t": "Cooking class with Maya and Dani", "d": "2023-09-09", "p": null, "w": ["Maya", "Dani"], "m": [], "g": ["cooking", "friendship"], "f": 0, "h": false, "n": "The dumplings looked like small sad boats.", "ph": true}, {"t": "Photo club walk with Leah", "d": "2023-05", "p": null, "w": ["Leah"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "We walked the whole west end and shot almost nothing in focus.", "ph": true}, {"t": "Dad's blood pressure scare", "d": "2022-11-19", "p": null, "w": ["Emeka"], "m": ["sad", "anxious"], "g": ["family"], "f": 2, "h": false, "n": "Two nights in observation.", "ph": true}, {"t": "Hannah's wedding in Oakville", "d": "2022-07-30", "p": null, "w": ["Hannah", "Nadia"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "**Hannah's vows** made Nadia cry before anyone else.", "ph": true}, {"t": "Just a Thursday", "d": "2022-03-03", "p": null, "w": [], "m": [], "g": [], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Trivia night with Hannah and Nadia", "d": "2021-11", "p": null, "w": ["Hannah", "Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "We came second by one point and blamed the sports round, which Nadia says was rigged.", "ph": true}, {"t": "Moved into Riverdale, Lucía next door", "d": "2021-08", "p": null, "w": ["Lucía"], "m": ["content", "nostalgic"], "g": ["moving"], "f": 4, "h": false, "n": "Lucía left a loaf of bread on the step with a note saying 'you'll need this.' She was right.", "ph": false}, {"t": "Owen's bass in the living room", "d": "2021-03", "p": null, "w": ["Owen"], "m": [], "g": ["music"], "f": 0, "h": false, "n": "He practised the same riff for two hours, then played it for us as if it were new.", "ph": true}, {"t": "Leah's zine launch on Zoom", "d": "2020-11", "p": null, "w": ["Leah"], "m": ["content", "tired"], "g": ["photography"], "f": 3, "h": false, "n": "Leah's laptop camera froze on the best page.", "ph": true}, {"t": "Climbing gym reopened, Dev sets the route", "d": "2020-07-04", "p": "Joe Rockheads", "w": ["Dev", "Maya", "Dani"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": false, "n": "The walls were brand new and so was everyone's nerves.", "ph": false}, {"t": "Stay-home week, sourdough starter named Gerald", "d": "2020-03-20", "p": null, "w": [], "m": ["content", "tired"], "g": ["cooking"], "f": 3, "h": false, "n": "", "ph": false}, {"t": "Dev teaches me to belay", "d": "2019-12", "p": "Joe Rockheads", "w": ["Dev"], "m": ["content", "nostalgic"], "g": ["climbing"], "f": 4, "h": false, "n": "Dev made me practise catches fifty times.", "ph": false}, {"t": "Moved into Parkdale", "d": "2019-09-01", "p": "The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale", "w": [], "m": ["content", "tired"], "g": ["moving"], "f": 3, "h": false, "n": "Neighbourhood co-op bakery downstairs.", "ph": false}, {"t": "Sunday long run with Sofia", "d": "2019-04-07", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Work offsite at Scarborough Bluffs", "d": "2018-08-05", "p": "Scarborough Bluffs", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "The bluffs were beautiful and the flip chart did not survive the wind.", "ph": false}, {"t": "Breakup with Marcus, by phone", "d": "2018-02-14", "p": null, "w": ["Marcus"], "m": ["sad", "anxious"], "g": ["grief"], "f": 2, "h": false, "n": "He said it kindly.", "ph": false}, {"t": "Trinity Bellwoods with a bottle of cheap wine", "d": "2017-08-12", "p": "Trinity Bellwoods Park", "w": ["Zoë"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "The wine was undrinkable and we drank it all anyway.", "ph": true}, {"t": "Packing the Montréal apartment with Zoë", "d": "2017-06-20", "p": null, "w": ["Zoë"], "m": ["anxious", "nervous"], "g": ["moving"], "f": 2, "h": false, "n": "Zoë labelled every box with a drawing.", "ph": false}, {"t": "Winter solstice dinner at Zoë's", "d": "2016-12-21", "p": null, "w": ["Zoë", "Priya", "Tomás"], "m": ["happy", "proud"], "g": ["cooking", "winter"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Photo club show", "d": "2016-05-12", "p": null, "w": ["Leah"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Someone hung my diptych upside down.", "ph": true}, {"t": "Dad's knee surgery", "d": "2015-10-13", "p": null, "w": ["Emeka"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He wouldn't use the walker until I threatened to tell Mum.", "ph": true}, {"t": "Ahmed's thesis draft", "d": "2015", "p": null, "w": ["Ahmed"], "m": [], "g": ["school"], "f": 0, "h": false, "n": "He sent it at 3am with the subject line 'please read.' I read it at 8.", "ph": true}, {"t": "Ines's gallery opening", "d": "2014-07", "p": null, "w": ["Ines"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Crowded, warm, and the good wine ran out by eight.", "ph": false}, {"t": "Pottery class with Ines", "d": "2014-02-22", "p": null, "w": ["Ines"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Ines's bowl was perfect.", "ph": true}, {"t": "Saturday at Jean-Talon Market", "d": "2013-11-09", "p": "Jean-Talon Market", "w": ["Zoë"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "Zoë haggled over a single peach.", "ph": true}, {"t": "Living in Montréal", "d": "2013-08-25", "p": "Concordia University", "w": [], "m": [], "g": ["moving", "school"], "f": 0, "h": false, "n": "Four winters, two apartments and one very loud radiator.", "ph": true}, {"t": "Tour of Dalhousie", "d": "2012-10-14", "p": "Dalhousie University", "w": [], "m": [], "g": ["school"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Chords with Jordan on the back step", "d": "2011-11-04", "p": null, "w": ["Jordan"], "m": [], "g": ["music", "friendship"], "f": 0, "h": false, "n": "We played the same four chords for an hour.", "ph": true}, {"t": "Nana's kitchen clock stopped working", "d": "2010", "p": null, "w": ["Ada"], "m": [], "g": ["family"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Snowball fight on the Common with Bea", "d": "2009-01-17", "p": null, "w": ["Bea"], "m": ["happy", "proud"], "g": ["winter", "friendship"], "f": 5, "h": false, "n": "Bea hit me in the back of the neck with a perfect ball of ice.", "ph": true}, {"t": "Sleepover in the basement with Ify", "d": "2007-02-03", "p": null, "w": ["Ify"], "m": ["content", "nostalgic"], "g": ["friendship"], "f": 4, "h": false, "n": "We stayed up telling ghost stories, then both slept with the light on.", "ph": true}, {"t": "Obinna's wedding", "d": "2005-09-10", "p": null, "w": ["Obinna", "Ngozi", "Emeka"], "m": ["happy", "proud"], "g": ["family"], "f": 5, "h": true, "n": "Long night, longer speeches.", "ph": true}, {"t": "Ferry ride with Dad", "d": "2003-05-18", "p": "Dartmouth Ferry", "w": ["Emeka"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "", "ph": true}, {"t": "Chidi's bike crash on Quinpool", "d": "2000", "p": null, "w": ["Chidi"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He insisted he was fine, then fainted at the dinner table.", "ph": true}]
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char])
+const hashOf = (text) => [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 100003, 7)
+
+function displayDate(partial) {
+  const [year, month, day] = partial.split('-')
+  if (!month) return year
+  const monthName = MONTHS[Number(month) - 1]
+  if (!day) return `${monthName} ${year}`
+  const weekday = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })
+  return `${weekday} ${Number(day)} ${monthName.slice(0, 3)} ${year}`
+}
+function photoBackground(title) {
+  const hue = hashOf(title) % 360
+  return `radial-gradient(circle at 30% 35%, oklch(0.92 0.06 ${(hue + 40) % 360}) 0 14%, transparent 15%), radial-gradient(circle at 72% 62%, oklch(0.86 0.07 ${(hue + 200) % 360}) 0 11%, transparent 12%), linear-gradient(160deg, oklch(0.88 0.05 ${hue}), oklch(0.76 0.06 ${(hue + 30) % 360}))`
+}
+
+// A mochi's flavour (its colour) comes from its first tag; untagged moments are plain shiro.
+// OPEN: in the app each tag could get a flavour Sarah picks.
+const FLAVOUR_FOR_TAG = {
+  friendship: 'sakura', birthdays: 'sakura',
+  family: 'azuki',
+  running: 'matcha', climbing: 'matcha',
+  travel: 'yuzu',
+  winter: 'ramune', school: 'ramune',
+  cooking: 'kinako', moving: 'kinako',
+  music: 'imo', photography: 'imo', reading: 'imo',
+  work: 'goma', grief: 'goma',
+}
+const flavourOf = (moment) => FLAVOUR_FOR_TAG[moment.g[0]] ?? 'shiro'
+
+// Width over height: a heavier day sits low and flat, a bright one stands up round.
+const SQUAT_FOR_FEELING = { 0: 1.12, 1: 1.45, 2: 1.28, 3: 1.16, 4: 1.07, 5: 0.99 }
+
+function mochiHtml(moment, { size, index } = {}) {
+  const sizeStyle = size ? `--size:${size}px; ` : ''
+  const indexAttribute = index === undefined ? '' : ` data-index="${index}"`
+  return `<span class="mochi"${indexAttribute} style="${sizeStyle}--flavour:var(--${flavourOf(moment)}); --squat:${SQUAT_FOR_FEELING[moment.f]}"><svg class="face" viewBox="0 0 40 40"><use href="#face-${moment.f}"/></svg></span>`
+}
+
+function flavourLine(moment) {
+  const flavour = flavourOf(moment)
+  const kind = moment.g.length ? `${flavour}, for #${moment.g[0]}` : 'shiro, plain'
+  const felt = moment.m.length ? `, felt ${escapeHtml(moment.m.join(' and '))}` : ''
+  return `<span class="flavour-swatch" style="--flavour:var(--${flavour})"></span>${kind}${felt}`
+}
+
+function detailsHtml(moment) {
+  const chips = [moment.p, ...moment.w, ...moment.g.map((tag) => `#${tag}`)].filter(Boolean)
+  return `<div class="details">
+    ${moment.ph ? `<span class="pic" style="background:${photoBackground(moment.t)}"></span>` : ''}
+    <span class="when">${displayDate(moment.d)}</span>
+    <h2>${escapeHtml(moment.t)}${moment.h ? ' ✿' : ''}</h2>
+    ${moment.n ? `<p class="note">${escapeHtml(moment.n.replace(/\*\*/g, ''))}</p>` : ''}
+    <p class="flavour">${flavourLine(moment)}</p>
+    <div class="chips">${chips.map((chip) => `<span>${escapeHtml(chip)}</span>`).join('')}</div>
+  </div>`
+}
+
+// What each grouping files a moment under; a moment can sit in several groups.
+const NO_GROUP = { tag: 'no tag', person: 'nobody', place: 'no place' }
+const KEYS_FOR = {
+  year: (moment) => [moment.d.slice(0, 4)],
+  tag: (moment) => (moment.g.length ? moment.g : [NO_GROUP.tag]),
+  person: (moment) => (moment.w.length ? moment.w : [NO_GROUP.person]),
+  place: (moment) => [moment.p ?? NO_GROUP.place],
+}
+const LABEL_FOR = {
+  year: (key) => key,
+  tag: (key) => (key === NO_GROUP.tag ? key : `#${key}`),
+  person: (key) => key,
+  place: (key) => key,
+}
+
+function groupMoments(by) {
+  const groups = new Map()
+  MOMENTS.forEach((moment, index) => {
+    for (const key of KEYS_FOR[by](moment)) groups.set(key, [...(groups.get(key) ?? []), index])
+  })
+  const isNone = (key) => Object.values(NO_GROUP).includes(key)
+  const keys = [...groups.keys()]
+  const sorted = by === 'year'
+    ? keys.sort().reverse()
+    : keys.sort((a, b) => Number(isNone(a)) - Number(isNone(b)) || a.localeCompare(b))
+  // inside a group, newest first (MOMENTS is already newest first)
+  return sorted.map((key) => ({ key, label: LABEL_FOR[by](key), indexes: groups.get(key) }))
+}
+
+const GROUP_BUTTONS = '<button data-by="year">by time</button><button data-by="tag">tag</button><button data-by="person">person</button><button data-by="place">place</button>'
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Restart the squish animation on a mochi, so a second tap squishes again. */
+function squish(element) {
+  element.classList.remove('squish')
+  void element.offsetWidth
+  element.classList.add('squish')
+}
+
+
+const PER_SKEWER = 4
+const TILTS = [-3, 2, -1.5, 3, -2]   // degrees, so the skewers lie a little askew on the plate
+
+function chunk(list, size) {
+  return Array.from({ length: Math.ceil(list.length / size) }, (_, start) => list.slice(start * size, start * size + size))
+}
+
+function skewerHtml(indexes, skewerNumber) {
+  const dango = indexes.map((index) => mochiHtml(MOMENTS[index], { index }))
+  const tilt = TILTS[skewerNumber % TILTS.length]
+  return `<div class="skewer" data-skewer="${skewerNumber}" style="--tilt:${tilt}deg; --count:${indexes.length}">${dango.join('')}</div>`
+}
+
+function plateHtml(group, firstSkewer) {
+  const skewers = chunk(group.indexes, PER_SKEWER)
+  const html = skewers.map((indexes, offset) => skewerHtml(indexes, firstSkewer + offset)).join('')
+  return { html: `<section class="plate"><span class="card">${escapeHtml(group.label)}<small>${group.indexes.length}</small></span>${html}</section>`, skewers }
+}
+
+function rowsHtml(indexes) {
+  return `<ul class="rows changed">${indexes.map((index) => {
+    const moment = MOMENTS[index]
+    return `<li><button data-index="${index}">${mochiHtml(moment)}<span class="t">${escapeHtml(moment.t)}</span><span class="d">${displayDate(moment.d).replace(/^\w{3} /, '')}</span></button></li>`
+  }).join('')}</ul>`
+}
+
+function createCounter(root) {
+  root.append(document.querySelector('#counter-shell').content.cloneNode(true))
+  const scroller = root.querySelector('.scroller')
+  const counter = root.querySelector('.counter')
+  const sheet = root.querySelector('.sheet')
+  const segment = root.querySelector('[data-groups]')
+  segment.innerHTML = GROUP_BUTTONS
+  const styles = getComputedStyle(root)
+  const tune = (name) => parseFloat(styles.getPropertyValue(name))
+
+  let groupBy = 'year'
+  let skewers = []      // { element, indexes, centre }
+  let focused = null
+  let reading = null
+  let pending = false
+
+  function render() {
+    const groups = groupMoments(groupBy)
+    let skewerCount = 0
+    const plates = groups.map((group) => {
+      const plate = plateHtml(group, skewerCount)
+      skewerCount += plate.skewers.length
+      return plate
+    })
+    counter.innerHTML = plates.map((plate) => plate.html).join('')
+    const indexLists = plates.flatMap((plate) => plate.skewers)
+    skewers = [...counter.querySelectorAll('.skewer')].map((element, position) => ({ element, indexes: indexLists[position], centre: 0 }))
+    for (const button of segment.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.by === groupBy))
+    focused = null
+    reading = null
+    scroller.scrollTop = 0
+    measure()
+    update()
+  }
+
+  function measure() {
+    const top = scroller.getBoundingClientRect().top - scroller.scrollTop
+    for (const skewer of skewers) {
+      const box = skewer.element.getBoundingClientRect()
+      skewer.centre = box.top - top + box.height / 2
+    }
+  }
+
+  function showSkewer(skewer) {
+    sheet.classList.remove('reading')
+    sheet.innerHTML = rowsHtml(skewer.indexes)
+  }
+
+  function read(index) {
+    reading = index
+    for (const dango of counter.querySelectorAll('.mochi.picked')) dango.classList.remove('picked')
+    counter.querySelector(`.mochi[data-index="${index}"]`)?.classList.add('picked')
+    sheet.classList.add('reading')
+    sheet.innerHTML = `<button class="back">‹ the whole skewer</button><div class="changed">${detailsHtml(MOMENTS[index])}</div>`
+  }
+
+  function update() {
+    pending = false
+    const focusY = scroller.scrollTop + scroller.clientHeight * tune('--focus-line') / 100
+    const rollDistance = tune('--roll-distance')
+    let nearest = null
+    for (const skewer of skewers) {
+      const offset = skewer.centre - focusY
+      const roll = reduceMotion ? 0 : Math.max(-1, Math.min(1, offset / rollDistance)) * 90
+      skewer.element.style.setProperty('--roll', `${roll.toFixed(1)}deg`)
+      if (!nearest || Math.abs(offset) < Math.abs(nearest.centre - focusY)) nearest = skewer
+    }
+    if (nearest === focused) return
+    focused?.element.classList.remove('focus')
+    focused = nearest
+    focused.element.classList.add('focus')
+    if (reading === null) showSkewer(focused)
+  }
+
+  scroller.addEventListener('scroll', () => {
+    if (pending) return
+    pending = true
+    requestAnimationFrame(update)
+  })
+  counter.addEventListener('click', (event) => {
+    const dango = event.target.closest('.mochi[data-index]')
+    if (!dango) return
+    squish(dango)
+    read(Number(dango.dataset.index))
+  })
+  sheet.addEventListener('click', (event) => {
+    if (event.target.closest('.back')) {
+      reading = null
+      counter.querySelector('.mochi.picked')?.classList.remove('picked')
+      showSkewer(focused)
+      return
+    }
+    const row = event.target.closest('[data-index]')
+    if (row) read(Number(row.dataset.index))
+  })
+  segment.addEventListener('click', (event) => {
+    const by = event.target.closest('[data-by]')?.dataset.by
+    if (!by || by === groupBy) return
+    groupBy = by
+    render()
+  })
+  render()
+}
+
+for (const root of document.querySelectorAll('[data-counter]')) createCounter(root)
+</script>
+</body>
+</html>
