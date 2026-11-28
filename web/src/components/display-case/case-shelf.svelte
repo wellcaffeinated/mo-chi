@@ -39,6 +39,7 @@
   // The plate and brackets belong to the case, so they pass by with it too.
   import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
   import { crossedLine } from '../../lib/scroll-triggers.ts'
+  import HangingSign from '../hanging-sign.svelte'
   import Mochi from '../mochi/mochi.svelte'
   import { type Direction, type MotionTuning, oppositeOf } from '../mochi/motions.ts'
   import { spotsInView } from './shelf-spots.ts'
@@ -50,9 +51,11 @@
     viewWidth: number
     trackWidth: number
     mochi: CaseMochiSettings
+    /** How far the name tag swings on its thread, in degrees. */
+    tagSwing?: number
   }
 
-  let { shelf, offset, viewWidth, trackWidth, mochi }: Props = $props()
+  let { shelf, offset, viewWidth, trackWidth, mochi, tagSwing = 0 }: Props = $props()
 
   // Mochi this far off screen are drawn already, so they never pop in at the edge.
   const DRAW_MARGIN_PX = 160
@@ -108,9 +111,13 @@
       </div>
     {/each}
   </div>
-  <span class="tag" class:none={shelf.isNone} title={shelf.label}>
-    <span class="name">{shelf.label}</span><small>{shelf.count}</small>
-  </span>
+  <div class="tag-hanger">
+    <HangingSign swing={tagSwing}>
+      <span class="tag" class:none={shelf.isNone} title={shelf.label}>
+        <span class="name">{shelf.label}</span><small>{shelf.count}</small>
+      </span>
+    </HangingSign>
+  </div>
 </div>
 
 <style>
@@ -171,17 +178,26 @@
     pointer-events: auto;
   }
 
-  /* The name tag stays at the left of the glass while the mochi pass behind it. */
-  .tag {
+  /* The name tag hangs by a gold thread from a pin at the top of the shelf; it stays at the
+     left of the glass while the mochi pass behind it. */
+  .tag-hanger {
+    --hanging-sign-thread-height: 10px;
+    --hanging-sign-knot-inset: 5px;
+    --hanging-sign-thread: var(--gold);
+    --hanging-sign-pin-size: 5px;
     position: absolute;
     z-index: 4;
     left: 8px;
-    top: 6px;
+    top: 4px;
+    max-width: var(--shelf-tag-max-width);
+  }
+
+  .tag {
     display: flex;
     align-items: baseline;
     gap: 4px;
-    max-width: var(--shelf-tag-max-width);
-    padding: 1px 8px 2px;
+    min-width: 0;
+    padding: 2px 8px 2px;
     border: 1px solid var(--gold);
     border-radius: 3px;
     background: var(--lacquer);
