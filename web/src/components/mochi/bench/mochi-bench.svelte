@@ -209,7 +209,7 @@
 
     <section>
       <h2>Across the scale</h2>
-      <p>Valence -5 to +5, then a moment with no valence.</p>
+      <p>Valence -5 to +5, then a moment with no valence. Tap one to see its idle motion.</p>
       <div class="row">
         {#each SCALE as valence (valence)}
           <figure>
@@ -217,6 +217,7 @@
               moods={[{ valence }]}
               seed={`scale-${valence}`}
               size={64}
+              tapPlays="idle"
               {quirkAmount}
               {mixedSpread}
               {tuning}

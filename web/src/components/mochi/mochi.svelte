@@ -32,6 +32,8 @@
     /** Joins this mochi to a scheduler that plays its idle motion now and then. */
     idle?: IdleScheduler | null
     label?: string
+    /** What a tap plays: the tap response (the default) or the idle motion. */
+    tapPlays?: 'tap-response' | 'idle'
     onselect?: () => void
   }
 
@@ -46,6 +48,7 @@
     reduceMotion,
     idle = null,
     label,
+    tapPlays = 'tap-response',
     onselect,
   }: Props = $props()
 
@@ -110,7 +113,7 @@
   })
 
   function select() {
-    play(behaviour.tap)
+    play(tapPlays === 'idle' ? behaviour.idle : behaviour.tap)
     onselect?.()
   }
 </script>
