@@ -86,6 +86,9 @@
   const CURTAIN_GAP_PX = 16
   // Moving through time is wind on the curtain: it leans with the movement, then settles.
   const CURTAIN_SWAY = { degreesPerPx: 0.08, mostDegrees: 6, settlePerFrame: 0.88, stillBelow: 0.05 }
+  // The sign on the curtain hangs from one pin, so it swings against the curtain's lean
+  // and a little further, like a pendulum.
+  const SIGN_SWING_PER_SWAY = 1.6
   const PAST_SILK_GAP_PX = 20
 
   let viewWidth = $state(390)
@@ -384,7 +387,13 @@
         style:width={`${stillToCome}px`}
         style:--curtain-sway={`${sway.toFixed(2)}deg`}
       >
-        <span class="mark">still to come</span>
+        <div class="sign-hanger" style:--sign-swing={`${(-sway * SIGN_SWING_PER_SWAY).toFixed(2)}deg`}>
+          <svg class="thread" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M50 1 L0 24 M50 1 L100 24" />
+          </svg>
+          <span class="pin"></span>
+          <span class="sign">still to come</span>
+        </div>
       </div>
     </div>
     <div class="front-glass" style:width={`${track.width}px`}></div>
@@ -626,14 +635,67 @@
       inset 6px 0 8px -4px rgb(0 0 0 / 35%);
   }
 
-  .mark {
+  /* A paper sign hung on the curtain: a thread from each top corner up to one pin in the
+     middle. It swings about the pin. */
+  .sign-hanger {
+    --sign-thread-height: 22px;
+    --sign-hole-inset: 6px;
     position: absolute;
-    top: 28px;
-    left: 34px;
+    top: 14px;
+    left: 30px;
+    display: grid;
+    justify-items: center;
+    transform-origin: 50% 0;
+    rotate: var(--sign-swing, 0deg);
+  }
+
+  .thread {
+    position: absolute;
+    top: 0;
+    left: var(--sign-hole-inset);
+    width: calc(100% - 2 * var(--sign-hole-inset));
+    height: calc(var(--sign-thread-height) + var(--sign-hole-inset));
+    overflow: visible;
+  }
+
+  .thread path {
+    fill: none;
+    stroke: var(--sign-thread);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pin {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold) 55%, var(--gold-dark));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+  }
+
+  .sign {
+    margin-top: var(--sign-thread-height);
+    padding: 5px 14px 6px;
+    border-radius: 3px;
+    /* A small hole near each top corner, where the thread is tied. */
+    background:
+      radial-gradient(circle at var(--sign-hole-inset) var(--sign-hole-inset), var(--sign-thread) 1.5px, transparent 2px),
+      radial-gradient(
+        circle at calc(100% - var(--sign-hole-inset)) var(--sign-hole-inset),
+        var(--sign-thread) 1.5px,
+        transparent 2px
+      ),
+      var(--sign-paper);
+    color: var(--color-ink);
     font-family: var(--font-hand);
-    font-size: 18px;
-    color: var(--curtain-mark);
+    font-size: 16px;
     white-space: nowrap;
-    opacity: 0.9;
+    box-shadow:
+      0 3px 6px rgb(10 14 30 / 40%),
+      inset 0 0 0 1px rgb(0 0 0 / 6%);
   }
 </style>
