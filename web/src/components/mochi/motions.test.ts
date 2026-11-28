@@ -6,6 +6,7 @@ describe('behaviourFor', () => {
     expect(behaviourFor({ temperament: 'very-positive', blend: null })).toEqual({
       idles: ['leap'],
       tap: 'squish-bounce',
+      glances: false,
     })
     expect(behaviourFor({ temperament: 'very-negative', blend: null }).idles).toEqual([
       'sigh-heavy',
@@ -13,12 +14,11 @@ describe('behaviourFor', () => {
     expect(behaviourFor({ temperament: 'neutral', blend: null }).idles).toEqual(['blink'])
   })
 
-  it('gives a mildly happy mochi a hop or a glance', () => {
-    expect(behaviourFor({ temperament: 'positive', blend: null }).idles).toEqual([
-      'hop',
-      'glance-left',
-      'glance-right',
-    ])
+  it('gives a mildly happy mochi a hop, and glances on their own clock', () => {
+    expect(behaviourFor({ temperament: 'positive', blend: null })).toMatchObject({
+      idles: ['hop'],
+      glances: true,
+    })
   })
 
   it('lets a blend override the temperament', () => {

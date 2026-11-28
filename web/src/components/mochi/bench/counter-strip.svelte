@@ -19,10 +19,20 @@
     mixedSpread: number
     reduceMotion?: boolean
     blinkSeconds: number
+    glanceSeconds: number
   }
 
-  let { moments, trigger, scheduler, tuning, quirkAmount, mixedSpread, reduceMotion, blinkSeconds }: Props =
-    $props()
+  let {
+    moments,
+    trigger,
+    scheduler,
+    tuning,
+    quirkAmount,
+    mixedSpread,
+    reduceMotion,
+    blinkSeconds,
+    glanceSeconds,
+  }: Props = $props()
 
   const MOCHI_SIZE = 48
   const SPACING = 76
@@ -81,6 +91,7 @@
           {mixedSpread}
           {reduceMotion}
           {blinkSeconds}
+          {glanceSeconds}
           idle={trigger === 'random' ? scheduler : null}
           onglance={(direction) => acknowledgeLater(index + direction, oppositeOf(direction))}
         />

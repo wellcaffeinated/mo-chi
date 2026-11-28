@@ -3,6 +3,9 @@
 
   /** How often open eyes blink, give or take half, unless a parent says otherwise. */
   export const DEFAULT_BLINK_SECONDS = 5
+
+  /** How often a happy, open-eyed mochi glances, give or take half, unless told otherwise. */
+  export const DEFAULT_GLANCE_SECONDS = 6
 </script>
 
 <script lang="ts">
@@ -24,7 +27,6 @@
     type MotionPart,
     type MotionTuning,
     motionFrames,
-    sideOfGlance,
   } from './motions.ts'
 
   interface Props {
@@ -45,6 +47,8 @@
     idle?: IdleScheduler | null
     /** Open eyes blink once about this often, give or take half; 0 never blinks. */
     blinkSeconds?: number
+    /** A happy mochi with open eyes glances about this often, give or take half; 0 never. */
+    glanceSeconds?: number
     label?: string
     /** What a tap plays: the tap response (the default) or the idle motion. */
     tapPlays?: 'tap-response' | 'idle'
@@ -64,6 +68,7 @@
     reduceMotion,
     idle = null,
     blinkSeconds = DEFAULT_BLINK_SECONDS,
+    glanceSeconds = DEFAULT_GLANCE_SECONDS,
     label,
     tapPlays = 'tap-response',
     onselect,
@@ -119,8 +124,7 @@
 
   export function playIdle() {
     const choice = behaviour.idles[Math.floor(Math.random() * behaviour.idles.length)] ?? 'blink'
-    const side = sideOfGlance(choice)
-    return side === null ? play(choice) : glance(side)
+    return play(choice)
   }
 
   /** Glance to one side, and tell the parent so a neighbour there can glance back. */
@@ -140,16 +144,24 @@
 
   // Eyes drawn as open dots blink once now and then, each mochi on its own random clock.
   const hasOpenEyes = $derived(face.eyes.kind === 'dot')
-  const canGlance = $derived(hasOpenEyes && behaviour.idles.some((name) => sideOfGlance(name) !== null))
-  $effect(() => {
-    if (!hasOpenEyes || reduced || blinkSeconds <= 0) return
-    const blinker = createIdleScheduler({
-      meanIntervalMs: blinkSeconds * MILLISECONDS_PER_SECOND,
-      random: Math.random,
-    })
-    blinker.add(() => play('blink-once'))
-    return blinker.stop
-  })
+  $effect(() => everyNowAndThen({ seconds: hasOpenEyes ? blinkSeconds : 0, act: () => play('blink-once') }))
+
+  // A happy mochi with open eyes glances at a neighbour now and then, on its own clock too.
+  const canGlance = $derived(hasOpenEyes && behaviour.glances)
+  $effect(() =>
+    everyNowAndThen({
+      seconds: canGlance ? glanceSeconds : 0,
+      act: () => glance(Math.random() < 0.5 ? -1 : 1),
+    }),
+  )
+
+  // Runs `act` at random times about `seconds` apart; returns the stop function. 0 never runs.
+  function everyNowAndThen({ seconds, act }: { seconds: number; act: () => void }) {
+    if (reduced || seconds <= 0) return
+    const clock = createIdleScheduler({ meanIntervalMs: seconds * MILLISECONDS_PER_SECOND, random: Math.random })
+    clock.add(act)
+    return clock.stop
+  }
 
   // Letting go of a float: settle back down, then land with a squash.
   let previousPose: MochiPose = 'resting'
