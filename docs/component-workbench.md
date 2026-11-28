@@ -1,0 +1,41 @@
+# mo-chi component workbench
+
+Before the mochi shop ([design-brief.md](design-brief.md)) is built as a whole, each of its
+elements is prototyped on its own, with a debug view, so Jasper can give feedback on how it
+looks and behaves. Agreed with Jasper on 2026-11-28.
+
+Each component gets a page with the component beside a control panel: sliders and toggles
+for its settings, a picker for its states, and buttons that trigger each of its motions.
+Every page has a reduced-motion switch.
+
+**OPEN:** where the pages live. Default: a workbench route inside `web/` with one page per
+component, written as the real Svelte components so the app reuses them. The alternative is
+standalone HTML pages like `docs/sketches/`.
+
+## Components
+
+| # | Component | What it covers | What the debug view controls |
+|---|---|---|---|
+| 1 | Mochi | Body, face, colour, squat, starch, shine, shadow | Valence (five faces and the plain face), mood colour, several moods, size, squat. States: resting, dimmed, floating, selected. Motions: squish, hop, drop, pop, land, jiggle, each with timing and springiness |
+| 2 | Mochi pile | Mochi stacking where moments are close in time (the counter in "all" mode) | How many, how close in time, how high they pile |
+| 3 | Shop front and scenery | Windows, noren, landscape and weather as one set of parallax layers: sky, mountains and hills (slow); ground and trees (with the counter); the window wall with frames, frost, reflections and noren (with the counter); weather behind the glass | Scroll position slider and drag area, date slider for the seasons, speed per layer, wind strength, show or hide each layer |
+| 4 | Display case and shelves | Glass case, shelves with name tags, the rotisserie roll, gold year posts, lowering onto the base for "all", the pencil-on-silk case past today | Number of shelves, roll position (stop the fold anywhere), snap strength, long group names, the "none" group, all or grouped |
+| 5 | Cornice highlight controls | The two rows (kind, then value) with counts; matching mochi float, the rest dim | Many or few values, long labels, the shelves' own kind left out, pick, change and clear |
+| 6 | Plinth ruler | Year ruler, the frame for what is on screen, ‹ › buttons | Number of years, highlighted matches, keyboard use |
+| 7 | Wall controls | App bar, season line ("Late autumn, 2026", "3 years ago"), group-by | Any date, how the wording changes while scrolling |
+| 8 | Basket | One basket, price tag, mochi on the rim | Number of mochi (0 to many), long group name, physics values, "tumble in again" |
+| 9 | Basket wall | Lacquer shelves of baskets, scrolled vertically | Jiggle while scrolling, tumble-in as a basket comes into view |
+| 10 | Moment details sheet | The sheet over the sky, "See it on the journey" | Short and long notes, with and without photos, people and places |
+| 11 | Add-a-mochi flow | The form, then the glide to today and the drop | Not designed in this style yet |
+| 12 | Gesture handling | Picking an axis, momentum, snapping | Axis threshold, momentum, snap; to try on a real phone |
+| 13 | Design tokens | Every CSS variable as a live control, on a few components | Where the wall colour and the mood colours get decided |
+
+## Order
+
+1. Mochi, with the design tokens beside it for the colours
+2. Display case and shelves
+3. Shop front and scenery
+4. Basket, then the basket wall
+5. Cornice highlight controls and plinth ruler
+6. Moment details sheet and add-a-mochi flow
+7. Gesture handling, then assembling the journey

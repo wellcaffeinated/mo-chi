@@ -632,6 +632,8 @@ page and people list follow a few days later.
 Depends on: Phase 3 screens existing. Can start with design tokens in parallel.
 
 1. Sketches: done; the chosen design is in [design-brief.md](design-brief.md).
+   Next, each element is prototyped on its own with a debug view:
+   [component-workbench.md](component-workbench.md).
 2. Design tokens (colours, radii, type), applied to all screens.
 3. Mood mochi SVGs, app icon, empty states, loading states, welcome card.
 4. Check on iPhone Safari (Sarah's likely device): safe areas, the home-screen launch,
