@@ -103,12 +103,19 @@ function leapFrames(amount: number, size: number, crouchUntil: number): Keyframe
 
 // A deep sigh: a fairly quick breath in that stretches it upward, a short hold, then a
 // long exhale that eases it back to its usual shape, never squashing past it.
-function sighFrames(depth: number): Keyframe[] {
+// `breathInUntil` and `holdUntil` are shares of the whole sigh: a long exhale is a heavy
+// sigh, a short one only a little disappointment.
+function sighFrames(options: { depth: number; breathInUntil: number; holdUntil: number }) {
+  const { depth, breathInUntil, holdUntil } = options
   return [
     { offset: 0, scale: '1 1', easing: 'ease-out' },
-    { offset: 0.18, scale: `${1 - 0.06 * depth} ${1 + 0.13 * depth}`, easing: 'ease-in-out' },
     {
-      offset: 0.26,
+      offset: breathInUntil,
+      scale: `${1 - 0.06 * depth} ${1 + 0.13 * depth}`,
+      easing: 'ease-in-out',
+    },
+    {
+      offset: holdUntil,
       scale: `${1 - 0.065 * depth} ${1 + 0.14 * depth}`,
       easing: 'cubic-bezier(.4, 0, .3, 1)',
     },
@@ -116,8 +123,9 @@ function sighFrames(depth: number): Keyframe[] {
   ]
 }
 
-// The darkest mochi sigh deeper and slower.
-const HEAVY_SIGH_DEPTH = 1.4
+// A mildly sad mochi sighs quickly and a little shallower; the darkest sigh deep and slow.
+const LIGHT_SIGH = { durationMs: 1600, depth: 0.85, breathInUntil: 0.28, holdUntil: 0.36 }
+const HEAVY_SIGH = { durationMs: 3600, depth: 1.4, breathInUntil: 0.18, holdUntil: 0.26 }
 
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
   squish: {
@@ -176,15 +184,15 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
   },
   sigh: {
     part: 'body',
-    durationMs: 2800,
+    durationMs: LIGHT_SIGH.durationMs,
     easing: 'linear',
-    keyframes: (amount) => sighFrames(amount),
+    keyframes: (amount) => sighFrames({ ...LIGHT_SIGH, depth: LIGHT_SIGH.depth * amount }),
   },
   'sigh-heavy': {
     part: 'body',
-    durationMs: 3600,
+    durationMs: HEAVY_SIGH.durationMs,
     easing: 'linear',
-    keyframes: (amount) => sighFrames(amount * HEAVY_SIGH_DEPTH),
+    keyframes: (amount) => sighFrames({ ...HEAVY_SIGH, depth: HEAVY_SIGH.depth * amount }),
   },
   // "blink blink blink"
   blink: {

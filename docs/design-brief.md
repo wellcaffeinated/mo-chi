@@ -129,8 +129,8 @@ on the journey", which switches view, glides to its date and rolls its shelf int
 
   | Feeling | Idle motion | When tapped |
   |---|---|---|
-  | Very negative | A deeper, slower sigh | A slow, heavy squish, slow to recover |
-  | A bit negative | A deep sigh: stretches up fairly quickly as it breathes in, then a long exhale squishes it back down | A soft squish, little rebound |
+  | Very negative | A deep sigh: a bigger breath in and a long, slow exhale | A slow, heavy squish, slow to recover |
+  | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | A soft squish, little rebound |
   | Neutral or plain | "Blink blink blink" | A plain squish |
   | A bit positive | A gentle sway | A squish with a small wobble |
   | Very positive | A leap: jumps very high (about its own width) and wiggles in the air | A deep squash, then the same leap |
