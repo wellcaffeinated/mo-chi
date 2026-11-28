@@ -131,8 +131,8 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   |---|---|---|
   | Very negative | A deep sigh: a bigger breath in and a long, slow exhale | Squishes down, shivers while squished, then comes back up |
   | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | The same squish and shiver |
-  | Neutral or plain | "Blink blink blink" | Its idle motion |
-  | A bit positive | A tiny, quick hop, a little bit of happiness (glances run on their own clock, below) | The face lifts a little while the body does a small wobble |
+  | Neutral or plain | "Blink blink blink" | A simple squish |
+  | A bit positive | A tiny, quick hop, a little bit of happiness (glances run on their own clock, below) | Eyes close in contentment (happy arcs) while the face lifts a little and the body does a small wobble |
   | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) | The same face lift and wobble |
 
   Mixed moments (happy tear, sad nod) play their idle motion when tapped.
@@ -174,7 +174,8 @@ These came out of many rounds of feedback (sketches L to X in
   mochi's own valence animation, Jasper wants it on, plus random times (2026-11-28). The
   triggers stay configurable.
 - **Taps have their own motions for happy and sad mochi** (2026-11-28): a face lift and
-  wobble for happy ones, a squish and shiver for sad ones. Neutral ones play their idle.
+  wobble with eyes closed in contentment for happy ones, a squish and shiver for sad ones,
+  a simple squish for neutral ones.
 - **No parallel paths, one per person.** That idea suits a social app; mo-chi is one
   person's memories.
 - **The windows move with the counter** ("we aren't on a train"). A fixed window frame

@@ -6,6 +6,7 @@ describe('behaviourFor', () => {
     expect(behaviourFor({ temperament: 'very-positive', blend: null })).toEqual({
       idles: ['leap'],
       tap: ['face-lift', 'wobble'],
+      closesEyesOnTap: true,
       glances: false,
     })
     expect(behaviourFor({ temperament: 'very-negative', blend: null }).idles).toEqual([
@@ -21,12 +22,12 @@ describe('behaviourFor', () => {
     })
   })
 
-  it('gives sad mochi a squish and shiver when tapped, neutral ones their idle', () => {
+  it('gives sad mochi a squish and shiver when tapped, neutral ones a plain squish', () => {
     expect(behaviourFor({ temperament: 'negative', blend: null }).tap).toEqual(['squish-shiver'])
     expect(behaviourFor({ temperament: 'very-negative', blend: null }).tap).toEqual([
       'squish-shiver',
     ])
-    expect(behaviourFor({ temperament: 'neutral', blend: null }).tap).toBeNull()
+    expect(behaviourFor({ temperament: 'neutral', blend: null }).tap).toEqual(['squish'])
   })
 
   it('lets a blend override the temperament', () => {

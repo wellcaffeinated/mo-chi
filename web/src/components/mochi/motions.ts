@@ -469,23 +469,35 @@ interface Behaviour {
   idles: readonly MotionName[]
   /** Motions played together when tapped, or null to play an idle motion. */
   tap: readonly MotionName[] | null
+  /** Closes its eyes in contentment (happy arcs) while its tap motions play. */
+  closesEyesOnTap: boolean
   /** Glances at its neighbours now and then, on its own clock (if its eyes are open). */
   glances: boolean
 }
 
 // The bounce belongs to the happiest mochi only, so it means something.
 const TEMPERAMENT_BEHAVIOURS = {
-  'very-negative': { idles: ['sigh-heavy'], tap: ['squish-shiver'], glances: false },
-  negative: { idles: ['sigh'], tap: ['squish-shiver'], glances: false },
-  neutral: { idles: ['blink'], tap: null, glances: false },
-  plain: { idles: ['blink'], tap: null, glances: false },
-  positive: { idles: ['hop'], tap: ['face-lift', 'wobble'], glances: true },
-  'very-positive': { idles: ['leap'], tap: ['face-lift', 'wobble'], glances: false },
+  'very-negative': {
+    idles: ['sigh-heavy'],
+    tap: ['squish-shiver'],
+    closesEyesOnTap: false,
+    glances: false,
+  },
+  negative: { idles: ['sigh'], tap: ['squish-shiver'], closesEyesOnTap: false, glances: false },
+  neutral: { idles: ['blink'], tap: ['squish'], closesEyesOnTap: false, glances: false },
+  plain: { idles: ['blink'], tap: ['squish'], closesEyesOnTap: false, glances: false },
+  positive: { idles: ['hop'], tap: ['face-lift', 'wobble'], closesEyesOnTap: true, glances: true },
+  'very-positive': {
+    idles: ['leap'],
+    tap: ['face-lift', 'wobble'],
+    closesEyesOnTap: true,
+    glances: false,
+  },
 } as const satisfies Record<Temperament, Behaviour>
 
 const BLEND_BEHAVIOURS = {
-  'happy-tear': { idles: ['blink'], tap: null, glances: false },
-  'sad-nod': { idles: ['nod'], tap: null, glances: false },
+  'happy-tear': { idles: ['blink'], tap: null, closesEyesOnTap: false, glances: false },
+  'sad-nod': { idles: ['nod'], tap: null, closesEyesOnTap: false, glances: false },
 } as const satisfies Record<Blend, Behaviour>
 
 export function behaviourFor(feeling: {

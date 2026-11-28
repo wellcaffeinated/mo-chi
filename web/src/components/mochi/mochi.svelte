@@ -144,7 +144,12 @@
 
   // Eyes drawn as open dots blink once now and then, each mochi on its own random clock.
   const hasOpenEyes = $derived(face.eyes.kind === 'dot')
-  $effect(() => everyNowAndThen({ seconds: hasOpenEyes ? blinkSeconds : 0, act: () => play('blink-once') }))
+  $effect(() => everyNowAndThen({ seconds: hasOpenEyes ? blinkSeconds : 0, act: blinkUnlessContent }))
+
+  // Eyes closed in contentment have nothing to blink.
+  function blinkUnlessContent() {
+    if (!contentEyes) play('blink-once')
+  }
 
   // A happy mochi with open eyes glances at a neighbour now and then, on its own clock too.
   const canGlance = $derived(hasOpenEyes && behaviour.glances)
@@ -178,10 +183,26 @@
   })
 
   // A tap plays the same motion as the mochi's idle: its valence animation.
+  // While a happy mochi's tap motions play, its eyes close in contentment.
+  let contentEyes = $state(false)
+  let tapCount = 0
+  const shownFace = $derived(
+    contentEyes ? { ...face, eyes: { ...face.eyes, kind: 'happy-arc' as const } } : face,
+  )
+
   /** The temperament's tap motions, played together, or its idle motion if it has none. */
   export function playTap() {
     if (!behaviour.tap) return playIdle()
-    for (const name of behaviour.tap) play(name)
+    const animations = behaviour.tap.flatMap((name) => play(name) ?? [])
+    if (!behaviour.closesEyesOnTap || animations.length === 0) return
+    tapCount += 1
+    const thisTap = tapCount
+    contentEyes = true
+    // A cancelled animation rejects `finished`; either way the eyes open again, unless a
+    // newer tap has closed them since.
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (thisTap === tapCount) contentEyes = false
+    })
   }
 
   function select() {
@@ -215,7 +236,7 @@
   <span class="float" bind:this={floatElement}>
     <span class="motion" bind:this={motionElement}>
       <span class="body">
-        <MochiFace shape={face} bind:features={faceFeatures} bind:eyes />
+        <MochiFace shape={shownFace} bind:features={faceFeatures} bind:eyes />
       </span>
     </span>
   </span>
