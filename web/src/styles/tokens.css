@@ -53,6 +53,9 @@
   --mochi-float-height: 18px;
   --mochi-float-glow: rgb(255 236 180 / 70%);
   --mochi-chosen: #c94d63;
+  /* A tapped mochi glows, warm and soft, instead of wearing an outline. */
+  --mochi-chosen-glow: rgb(255 200 110 / 95%);
+  --mochi-chosen-glow-size: 7px;
   --mochi-dimmed-opacity: 0.45;
   --mochi-dimmed-saturation: 0.55;
 

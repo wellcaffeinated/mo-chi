@@ -169,4 +169,6 @@ How to run workers, merge their branches and avoid this machine's process limits
   screen drawn. Waiting for Jasper's feedback.
 - 2026-11-28: Jasper's notes on the case: the case itself (reflections, cornice pattern,
   new gold shelf brackets) now moves with time as you walk past it, and the shelves no
-  longer tilt: they stay level and go round a pulley to the back of the case.
+  longer tilt: they stay level and go round a pulley to the back of the case. A tapped
+  mochi now glows instead of wearing an outline, and glances on the case are bigger and
+  more frequent.

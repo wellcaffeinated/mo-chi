@@ -82,6 +82,10 @@
     idleSeconds: 1.5,
     randomIdle: true,
     wakeAtMiddle: true,
+    // Mochi on the case are small, so their glances are bigger and more often than the
+    // mochi's own defaults, or they are hard to notice.
+    glanceSeconds: 3.5,
+    glanceAmount: 2.5,
   }
 
   let grouping = $state(DEFAULTS.grouping)
@@ -100,6 +104,12 @@
   let idleSeconds = $state(DEFAULTS.idleSeconds)
   let randomIdle = $state(DEFAULTS.randomIdle)
   let wakeAtMiddle = $state(DEFAULTS.wakeAtMiddle)
+  let glanceSeconds = $state(DEFAULTS.glanceSeconds)
+  let glanceAmount = $state(DEFAULTS.glanceAmount)
+  const glanceTuning = $derived({
+    'glance-left': { speed: 1, amount: glanceAmount },
+    'glance-right': { speed: 1, amount: glanceAmount },
+  })
   let highlight: Highlight = $state('none')
   let sceneWidth: SceneWidth = $state('phone')
   let motionPreference: MotionPreference = $state('system')
@@ -194,6 +204,8 @@
       idleSeconds,
       randomIdle,
       wakeAtMiddle,
+      glanceSeconds,
+      glanceAmount,
     }
     const changed = Object.fromEntries(
       Object.entries(now).filter(([name, value]) => DEFAULTS[name as keyof typeof DEFAULTS] !== value),
@@ -247,6 +259,9 @@
       <ToggleField label="idle motions at random times" bind:checked={randomIdle} />
       <RangeField label="one mochi every" bind:value={idleSeconds} min={0.3} max={10} step={0.1} unit="s" disabled={!randomIdle} />
       <ToggleField label="idle motion on passing the middle" bind:checked={wakeAtMiddle} />
+      <RangeField label="happy mochi glance about every (0: never)" bind:value={glanceSeconds} min={0} max={15} step={0.5} unit="s" />
+      <RangeField label="how far a glance looks" bind:value={glanceAmount} min={0.5} max={4} step={0.1} unit="×" />
+      <p class="reading">Only mildly happy mochi (valence 1 to 3) with open eyes glance; a happy neighbour on the same shelf glances back.</p>
       <SelectField label="motion" bind:value={motionPreference} options={MOTION_PREFERENCE_OPTIONS} />
     </BenchGroup>
 
@@ -289,6 +304,8 @@
             floating,
             selectedId,
             onselect: (id) => (selectedId = id),
+            glanceSeconds,
+            tuning: glanceTuning,
           }}
         >
           {#snippet cornice()}

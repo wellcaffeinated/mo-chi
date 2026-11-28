@@ -338,9 +338,9 @@
     filter: saturate(var(--mochi-dimmed-saturation));
   }
 
-  [data-pose='selected'] .body {
-    outline: 2px solid var(--mochi-chosen);
-    outline-offset: 3px;
+  [data-pose='selected'] .float {
+    filter: drop-shadow(0 0 calc(var(--mochi-chosen-glow-size) / 2) var(--mochi-chosen-glow))
+      drop-shadow(0 0 var(--mochi-chosen-glow-size) var(--mochi-chosen-glow));
   }
 
   [data-pose='floating'] {

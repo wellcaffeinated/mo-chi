@@ -24,6 +24,8 @@
     idle: IdleScheduler | null
     blinkSeconds?: number
     glanceSeconds?: number
+    /** Motion sizes and speeds; small mochi on the case need bigger glances to be seen. */
+    tuning?: MotionTuning
     /** Ids of the highlighted mochi, which float; the rest dim. null: nothing highlighted. */
     floating: ReadonlySet<string> | null
     selectedId: string | null
@@ -38,7 +40,7 @@
   import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
   import { crossedLine } from '../../lib/scroll-triggers.ts'
   import Mochi from '../mochi/mochi.svelte'
-  import { type Direction, oppositeOf } from '../mochi/motions.ts'
+  import { type Direction, type MotionTuning, oppositeOf } from '../mochi/motions.ts'
   import { spotsInView } from './shelf-spots.ts'
 
   interface Props {
@@ -99,6 +101,7 @@
           idle={mochi.idle}
           blinkSeconds={mochi.blinkSeconds}
           glanceSeconds={mochi.glanceSeconds}
+          tuning={mochi.tuning}
           onselect={() => mochi.onselect?.(spot.item.id)}
           onglance={(direction) => acknowledgeLater(index, direction)}
         />
