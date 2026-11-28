@@ -132,7 +132,7 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   | Very negative | A deep sigh: a bigger breath in and a long, slow exhale | A slow, heavy squish, slow to recover |
   | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | A soft squish, little rebound |
   | Neutral or plain | "Blink blink blink" | A plain squish |
-  | A bit positive | A tiny, quick hop, a little bit of happiness; or a glance to one side | A squish with a small wobble |
+  | A bit positive | A tiny, quick hop, a little bit of happiness; or a glance to one side; or a look at each neighbour in turn | A squish with a small wobble |
   | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) | A deep squash, then the same leap |
 
   The big leap belongs to the happiest mochi only, so it means something. Motions grow with
@@ -140,7 +140,8 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   happiness a tiny hop, a wonderful day a leap. A sad nod moves only the face, never the body.
 - **Happy mochi acknowledge their neighbours.** A mildly happy mochi with open eyes
   sometimes glances to one side: only the face moves, sliding a little and tilting toward
-  that side, then coming back. A happy, open-eyed neighbour on that side glances back a
+  that side, pausing there for most of the motion (about 1.7 s of 2.6 s), then coming back.
+  It may also look at each neighbour in turn, pausing on each side. A happy, open-eyed neighbour on that side glances back a
   moment later; the answer never starts another glance, so it can't ripple down the case.
 - **Open eyes blink.** Every mochi whose eyes are open dots (about -3 to +3, and the plain
   face) blinks once now and then, each on its own random clock, by default about every 5

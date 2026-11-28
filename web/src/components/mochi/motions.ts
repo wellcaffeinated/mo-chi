@@ -15,6 +15,7 @@ export type MotionName =
   | 'blink'
   | 'blink-once'
   | 'glance'
+  | 'glance-both'
   | 'sway'
   | 'hop'
   | 'leap'
@@ -172,6 +173,18 @@ const NOD_DIP = 1.8
 // How far a glancing face slides sideways (face units) and how far it tilts.
 const GLANCE_SHIFT = 2.4
 const GLANCE_TILT_DEGREES = 6
+/** Share of a glance-both at which the face has turned halfway to the second side. */
+export const GLANCE_BOTH_SWITCH_AT = 0.5
+
+const facingAhead = { translate: '0 0', rotate: '0deg' }
+
+function lookingToward(direction: Direction, amount: number) {
+  const side = direction * amount
+  return {
+    translate: `${GLANCE_SHIFT * side}px ${-0.3 * amount}px`,
+    rotate: `${GLANCE_TILT_DEGREES * side}deg`,
+  }
+}
 
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
   squish: {
@@ -264,21 +277,33 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
   },
   // A happy mochi acknowledging a neighbour: the face slides a little to one side and tilts
   // toward it, holds, and comes back. Distances are face units (the face is 40 across).
+  // It turns, then holds the look for most of the motion before turning back.
   glance: {
     part: 'face',
-    durationMs: 1700,
-    easing: 'ease-in-out',
+    durationMs: 2600,
+    easing: 'linear',
+    keyframes: (amount, mochi) => [
+      { offset: 0, ...facingAhead, easing: 'ease-in-out' },
+      { offset: 0.15, ...lookingToward(mochi.direction, amount) },
+      { offset: 0.82, ...lookingToward(mochi.direction, amount), easing: 'ease-in-out' },
+      { offset: 1, ...facingAhead },
+    ],
+  },
+  // Looks at one neighbour, holds, then at the other, holds, then ahead again.
+  'glance-both': {
+    part: 'face',
+    durationMs: 4400,
+    easing: 'linear',
     keyframes: (amount, mochi) => {
-      const side = mochi.direction * amount
-      const looking = {
-        translate: `${GLANCE_SHIFT * side}px ${-0.3 * amount}px`,
-        rotate: `${GLANCE_TILT_DEGREES * side}deg`,
-      }
+      const first = lookingToward(mochi.direction, amount)
+      const second = lookingToward(oppositeOf(mochi.direction), amount)
       return [
-        { translate: '0 0', rotate: '0deg' },
-        { ...looking, offset: 0.22 },
-        { ...looking, offset: 0.72 },
-        { translate: '0 0', rotate: '0deg' },
+        { offset: 0, ...facingAhead, easing: 'ease-in-out' },
+        { offset: 0.09, ...first },
+        { offset: GLANCE_BOTH_SWITCH_AT - 0.06, ...first, easing: 'ease-in-out' },
+        { offset: GLANCE_BOTH_SWITCH_AT + 0.06, ...second },
+        { offset: 0.9, ...second, easing: 'ease-in-out' },
+        { offset: 1, ...facingAhead },
       ]
     },
   },
@@ -404,7 +429,7 @@ const TEMPERAMENT_BEHAVIOURS = {
   negative: { idles: ['sigh'], tap: 'squish-soft' },
   neutral: { idles: ['blink'], tap: 'squish' },
   plain: { idles: ['blink'], tap: 'squish' },
-  positive: { idles: ['hop', 'glance'], tap: 'squish-wobble' },
+  positive: { idles: ['hop', 'glance', 'glance-both'], tap: 'squish-wobble' },
   'very-positive': { idles: ['leap'], tap: 'squish-bounce' },
 } as const satisfies Record<Temperament, Behaviour>
 

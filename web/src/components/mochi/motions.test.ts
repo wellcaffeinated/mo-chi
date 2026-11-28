@@ -14,7 +14,11 @@ describe('behaviourFor', () => {
   })
 
   it('gives a mildly happy mochi a hop or a glance', () => {
-    expect(behaviourFor({ temperament: 'positive', blend: null }).idles).toEqual(['hop', 'glance'])
+    expect(behaviourFor({ temperament: 'positive', blend: null }).idles).toEqual([
+      'hop',
+      'glance',
+      'glance-both',
+    ])
   })
 
   it('lets a blend override the temperament', () => {
@@ -31,6 +35,17 @@ describe('glance', () => {
       )
     expect(shiftTo(1)).toBeGreaterThan(0)
     expect(shiftTo(-1)).toBeLessThan(0)
+  })
+})
+
+describe('glance-both', () => {
+  it('looks to the given side first, then the other', () => {
+    const shifts = motionFrames('glance-both', { size: 56, direction: -1 }).keyframes.map((frame) =>
+      Number.parseFloat(String(frame.translate)),
+    )
+    expect(shifts[1]).toBeLessThan(0)
+    expect(shifts[4]).toBeGreaterThan(0)
+    expect(shifts.at(-1)).toBe(0)
   })
 })
 

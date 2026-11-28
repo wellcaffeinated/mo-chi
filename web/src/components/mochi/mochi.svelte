@@ -16,7 +16,16 @@
   import { quirksFor, squatFor } from './body-shape.ts'
   import { faceShape } from './face-shape.ts'
   import MochiFace from './mochi-face.svelte'
-  import { behaviourFor, type Direction, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
+  import {
+    behaviourFor,
+    type Direction,
+    GLANCE_BOTH_SWITCH_AT,
+    type MotionName,
+    type MotionPart,
+    type MotionTuning,
+    motionFrames,
+    oppositeOf,
+  } from './motions.ts'
 
   interface Props {
     moods: readonly FeltMood[]
@@ -111,7 +120,9 @@
 
   export function playIdle() {
     const choice = behaviour.idles[Math.floor(Math.random() * behaviour.idles.length)] ?? 'blink'
-    if (choice === 'glance') return glance(Math.random() < 0.5 ? -1 : 1)
+    const side = Math.random() < 0.5 ? -1 : 1
+    if (choice === 'glance') return glance(side)
+    if (choice === 'glance-both') return glanceBoth(side)
     return play(choice)
   }
 
@@ -119,6 +130,16 @@
   export function glance(direction: Direction) {
     const animation = play('glance', { direction })
     if (animation) onglance?.(direction)
+    return animation
+  }
+
+  /** Look at the neighbour on one side, then the other; each can glance back in turn. */
+  export function glanceBoth(firstSide: Direction) {
+    const animation = play('glance-both', { direction: firstSide })
+    if (!animation) return null
+    onglance?.(firstSide)
+    const duration = Number(animation.effect?.getComputedTiming().duration ?? 0)
+    setTimeout(() => onglance?.(oppositeOf(firstSide)), duration * GLANCE_BOTH_SWITCH_AT)
     return animation
   }
 
