@@ -1,0 +1,71 @@
+// Moments grouped by tag, person or place: the shelves of the journey and, later, the
+// baskets. Biggest group first, the "none" group last (design brief, "Journey interactions").
+// A moment sits in every group it belongs to.
+
+export type GroupKind = 'tags' | 'people' | 'places'
+
+/** The fields a moment is grouped by. */
+export interface Groupable {
+  id: string
+  tags: readonly string[]
+  people: readonly string[]
+  place: string | null
+}
+
+export interface Group<Moment extends Groupable> {
+  /** The tag text, person or place name; '' for the "none" group. */
+  key: string
+  label: string
+  isNone: boolean
+  moments: readonly Moment[]
+}
+
+export const NONE_LABELS = {
+  tags: 'no tag',
+  people: 'just me',
+  places: 'no place',
+} as const satisfies Record<GroupKind, string>
+
+const KEYS_OF = {
+  tags: (moment: Groupable) => moment.tags,
+  people: (moment: Groupable) => moment.people,
+  places: (moment: Groupable) => (moment.place === null ? [] : [moment.place]),
+} as const satisfies Record<GroupKind, (moment: Groupable) => readonly string[]>
+
+const LABEL_OF = {
+  tags: (key: string) => `#${key}`,
+  people: (key: string) => key,
+  places: (key: string) => key,
+} as const satisfies Record<GroupKind, (key: string) => string>
+
+const NONE_KEY = ''
+
+export function groupMoments<Moment extends Groupable>(
+  kind: GroupKind,
+  moments: readonly Moment[],
+): Group<Moment>[] {
+  const byKey = new Map<string, Moment[]>()
+  for (const moment of moments) {
+    const keys = KEYS_OF[kind](moment)
+    for (const key of keys.length > 0 ? keys : [NONE_KEY]) {
+      byKey.set(key, [...(byKey.get(key) ?? []), moment])
+    }
+  }
+  return [...byKey.entries()]
+    .map(([key, members]) => toGroup(kind, key, members))
+    .toSorted(biggestFirstNoneLast)
+}
+
+function toGroup<Moment extends Groupable>(
+  kind: GroupKind,
+  key: string,
+  moments: Moment[],
+): Group<Moment> {
+  const isNone = key === NONE_KEY
+  return { key, label: isNone ? NONE_LABELS[kind] : LABEL_OF[kind](key), isNone, moments }
+}
+
+function biggestFirstNoneLast(left: Group<Groupable>, right: Group<Groupable>) {
+  if (left.isNone !== right.isNone) return left.isNone ? 1 : -1
+  return right.moments.length - left.moments.length || left.label.localeCompare(right.label)
+}

@@ -27,4 +27,8 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
     pattern: '/workbench/mochi',
     load: () => import('../components/mochi/bench/mochi-bench.svelte'),
   },
+  {
+    pattern: '/workbench/display-case',
+    load: () => import('../components/display-case/bench/display-case-bench.svelte'),
+  },
 ]

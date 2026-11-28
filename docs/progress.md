@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | bd2b1af | 1 Mochi built and tuned with Jasper at `/workbench/mochi` (75 web tests); next: 2 display case and shelves |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | (this commit) | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built at `/workbench/display-case`, waiting for Jasper's feedback (99 web tests); next: shop front and scenery |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -162,3 +162,8 @@ How to run workers, merge their branches and avoid this machine's process limits
   idle motion and a tap motion per temperament, blinks and neighbour glances on their own
   clocks, idle triggers that combine. The design brief's "The mochi" section is current.
   Next: component 2, the display case and shelves.
+- 2026-11-28: Display case and shelves on the workbench (`/workbench/display-case`): the
+  rotisserie roll with snapping and flicks, gold year posts whose labels fade before the
+  shelves' name tags (the collision noted in the design brief), the case lowering for "all",
+  the pencil case past today, keyboard arrows on the glass, and only the mochi near the
+  screen drawn. Waiting for Jasper's feedback.

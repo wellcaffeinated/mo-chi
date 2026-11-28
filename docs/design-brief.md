@@ -243,6 +243,7 @@ For Jasper:
 Known rough edges in the sketch:
 
 - A year post's label collides with a shelf's name tag when both are at the left edge.
+  (The app's case fades a post's label out as it nears the left edge.)
 - In "all" mode the windows show a lot of empty ground below the trees.
 - Moments are sparse in time, so a screenful of shelves often holds only a few mochi.
 

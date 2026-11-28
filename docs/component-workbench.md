@@ -15,7 +15,8 @@ The pages are real Svelte components in the app (Jasper, 2026-11-28), at `/workb
   has the component, its helper modules with their tests, and its bench page in `bench/`.
 - Anything another component could use goes in a general place: logic in `web/src/lib/`
   (for the mochi: `feeling.ts`, `mood-colours.ts`, `seeded-random.ts`, `idle-scheduler.ts`,
-  `scroll-triggers.ts`), the bench's own controls in `web/src/workbench/controls/`.
+  `scroll-triggers.ts`; for the case: `groups.ts`, `time-track.ts`, `glide.ts`), the bench's
+  own controls in `web/src/workbench/controls/`.
 - A new bench page is added to `web/src/workbench/benches.ts` and to the routes in
   `web/src/lib/screens.ts`.
 - Design values are CSS variables in `web/src/styles/tokens.css`. A bench's "copy changed
@@ -44,7 +45,8 @@ The pages are real Svelte components in the app (Jasper, 2026-11-28), at `/workb
 | # | Component | State | Notes |
 |---|---|---|---|
 | 1 | Mochi | built, tuned with Jasper 2026-11-28 | `/workbench/mochi`. Sections: the big mochi with a button per motion (plus "its idle motion" and "its tap motion"); "Across the scale" (-5 to +5 and none; clicking plays the valence animation); "Mixed moods"; "Happy neighbours" (glances and glances back); "On the counter" (a scrolling strip for the idle triggers). The behaviour itself is in the design brief, "The mochi" |
-| 2-13 | the rest | todo | next: display case and shelves |
+| 4 | Display case and shelves | built 2026-11-28, waiting for Jasper's feedback | `/workbench/display-case`, filled with the demo life (`fixtures/demo-life.json`, with the starter moods' valences). `web/src/components/display-case/`: `display-case.svelte` (cornice, glass, plinth, year posts, the silk and pencil edges, the gestures), `case-shelf.svelte`, `shelf-roll.ts` (the rotisserie pose and snapping, tested to keep the glass exactly full), `shelf-spots.ts` (nudging and drawing only what is near the screen). Shared: `lib/groups.ts`, `lib/time-track.ts`, `lib/glide.ts`. The cornice and plinth take snippets, so components 5 and 6 drop in; in "all" mode the counter is a plain row until component 2 |
+| 2, 3, 5-13 | the rest | todo | next: shop front and scenery |
 
 ## Order
 

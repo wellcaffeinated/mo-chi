@@ -1,0 +1,604 @@
+<script lang="ts" module>
+  /** How the shelves come to rest after a drag. */
+  export interface SnapSettings {
+    /** Off: the shelves stop wherever they are let go, mid-fold included. */
+    enabled: boolean
+    /** Shelves a flick of one pixel per millisecond carries on. */
+    flick: number
+    durationMs: number
+  }
+
+  export const DEFAULT_SNAP: SnapSettings = { enabled: true, flick: 4, durationMs: 260 }
+</script>
+
+<script lang="ts">
+  // The glass display case of the journey (design brief, "Journey view"): a lacquer cornice,
+  // glass shelves that roll like a rotisserie, gold year posts, a lacquer plinth flush with
+  // the bottom, and past today the case drawn only in pencil on blank silk. In "all" mode the
+  // case lowers onto its base and the mochi sit on the counter above it.
+  //
+  // Sideways drags move through time (`offset`), up and down drags on the glass roll the
+  // shelves (`roll`); a drag picks one axis after a few pixels.
+  import type { Snippet } from 'svelte'
+  import { coast, glide } from '../../lib/glide.ts'
+  import type { TimeTrack } from '../../lib/time-track.ts'
+  import CaseShelf, { type CaseMochiSettings, type CaseShelfData } from './case-shelf.svelte'
+  import { dragRoll, isInGlass, maxRoll, shelfPose, snapTarget } from './shelf-roll.ts'
+
+  interface Props {
+    shelves: readonly CaseShelfData[]
+    track: TimeTrack
+    /** The track x at the left edge of the case. */
+    offset: number
+    /** Shelves rolled past: 0 has the first shelf at the top. */
+    roll: number
+    /** "All" mode: the case lowers onto its base and the shelves go. */
+    lowered?: boolean
+    visibleShelves?: number
+    shelfHeight?: number
+    snap?: SnapSettings
+    mochi: CaseMochiSettings
+    /** Play idle motions as mochi pass the middle of the screen. */
+    wakeAtMiddle?: boolean
+    reduceMotion?: boolean
+    /** What sits in the cornice: the highlight controls, later. */
+    cornice?: Snippet
+    /** What sits in the plinth: the year ruler, later. */
+    plinth?: Snippet
+    /** What sits on the counter top above the case, moving with time. */
+    counter?: Snippet
+  }
+
+  let {
+    shelves,
+    track,
+    offset = $bindable(),
+    roll = $bindable(),
+    lowered = false,
+    visibleShelves = 3,
+    shelfHeight = 80,
+    snap = DEFAULT_SNAP,
+    mochi,
+    wakeAtMiddle = true,
+    reduceMotion = false,
+    cornice,
+    plinth,
+    counter,
+  }: Props = $props()
+
+  const AXIS_LOCK_PX = 7
+  const OVERSCROLL_SHELVES = 0.35
+  const TIME_DECAY_PER_FRAME = 0.94
+  // A drag let go after resting this long is a placement, not a flick.
+  const FLICK_STALE_MS = 90
+  const SHORTEST_SAMPLE_MS = 8
+  const WHEEL_SHELF_SHARE = 0.5
+  const WHEEL_SNAP_AFTER_MS = 140
+  const KEY_STEP_YEARS = 0.25
+  const KEY_GLIDE_MS = 300
+  // A year post's label fades out as it reaches the shelves' name tags at the left.
+  const POST_LABEL_FADE = { from: 24, to: 150 }
+  const POST_DRAW_MARGIN_PX = 60
+  // The pencil case past today starts a little after today's last mochi.
+  const PENCIL_GAP_PX = 16
+  const PAST_SILK_GAP_PX = 20
+
+  let viewWidth = $state(390)
+  const shape = $derived({ visibleShelves, shelfHeight })
+  const maxOffset = $derived(Math.max(0, track.width - viewWidth))
+  const glassHeight = $derived(lowered ? 0 : visibleShelves * shelfHeight)
+  const leadIn = $derived(track.xOf(track.firstYear))
+  const stillToCome = $derived(track.width - track.todayX)
+
+  const rolled = $derived(
+    shelves.flatMap((shelf, index) => {
+      const position = index - roll
+      if (!isInGlass(position, shape)) return []
+      return [{ shelf, index, pose: shelfPose(position, shape), position }]
+    }),
+  )
+
+  const posts = $derived(
+    track.yearPosts
+      .filter((post) => post.x > offset - POST_DRAW_MARGIN_PX && post.x < offset + viewWidth + POST_DRAW_MARGIN_PX)
+      .map((post) => ({ ...post, labelOpacity: labelOpacityAt(post.x - offset) })),
+  )
+
+  const shelfInstances: Record<string, ReturnType<typeof CaseShelf> | undefined> = $state({})
+
+  function labelOpacityAt(screenX: number) {
+    const { from, to } = POST_LABEL_FADE
+    return Math.min(1, Math.max(0, (screenX - from) / (to - from)))
+  }
+
+  // ---- moving through time ----
+
+  let stopMotion: () => void = () => {}
+
+  /** Sets the time position; returns false when it hit an end. */
+  function moveTimeTo(target: number) {
+    const clamped = Math.min(maxOffset, Math.max(0, target))
+    const before = offset
+    offset = clamped
+    wakePassed(before, clamped)
+    return clamped === target
+  }
+
+  function wakePassed(before: number, after: number) {
+    if (!wakeAtMiddle || lowered || before === after) return
+    const middle = viewWidth / 2
+    for (const { shelf } of rolled) {
+      shelfInstances[shelf.key]?.wakeCrossed({ from: before + middle, to: after + middle })
+    }
+  }
+
+  /** Glides to a time position. */
+  export function glideTo(target: number, durationMs = 900) {
+    stopMotion()
+    stopMotion = glide({ from: offset, to: Math.min(maxOffset, Math.max(0, target)), durationMs: reduceMotion ? 0 : durationMs, apply: moveTimeTo })
+  }
+
+  // ---- rolling the shelves ----
+
+  let stopRoll: () => void = () => {}
+
+  function rollTo(target: number) {
+    stopRoll()
+    stopRoll = glide({ from: roll, to: target, durationMs: reduceMotion ? 0 : snap.durationMs, apply: (value) => (roll = value) })
+  }
+
+  /** Rolls so this shelf is in the glass, near the top. */
+  export function rollToShelf(index: number) {
+    rollTo(Math.min(maxRoll(shelves.length, shape), Math.max(0, index - 1)))
+  }
+
+  function settleShelves(speed: number) {
+    const within = Math.min(maxRoll(shelves.length, shape), Math.max(0, roll))
+    if (!snap.enabled) {
+      rollTo(within)
+      return
+    }
+    rollTo(snapTarget({ roll, speed, flick: snap.flick, shelfCount: shelves.length, shape }))
+  }
+
+  function dragShelvesBy(pixels: number) {
+    roll = dragRoll(roll - pixels / shelfHeight, { shelfCount: shelves.length, shape, overscroll: OVERSCROLL_SHELVES })
+  }
+
+  // Regrouping can leave the roll past the new last shelf.
+  $effect(() => {
+    const furthest = maxRoll(shelves.length, shape)
+    if (roll > furthest) roll = furthest
+  })
+
+  // ---- gestures ----
+
+  interface Drag {
+    pointerId: number
+    startX: number
+    startY: number
+    lastX: number
+    lastY: number
+    time: number
+    onGlass: boolean
+    axis: 'time' | 'shelves' | null
+    speed: number
+  }
+
+  let drag: Drag | null = null
+  let glassElement: HTMLElement | undefined = $state()
+
+  const isControl = (target: EventTarget | null) => target instanceof Element && target.closest('.cornice, .plinth') !== null
+
+  function isOverGlass(clientY: number) {
+    if (!glassElement || lowered || shelves.length === 0) return false
+    const box = glassElement.getBoundingClientRect()
+    return clientY >= box.top && clientY <= box.bottom
+  }
+
+  function onpointerdown(event: PointerEvent) {
+    if (event.button !== 0 || isControl(event.target)) return
+    stopMotion()
+    stopRoll()
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      time: performance.now(),
+      onGlass: isOverGlass(event.clientY),
+      axis: null,
+      speed: 0,
+    }
+  }
+
+  function onpointermove(event: PointerEvent & { currentTarget: HTMLElement }) {
+    if (!drag || event.pointerId !== drag.pointerId) return
+    if (!drag.axis) {
+      const totalX = Math.abs(event.clientX - drag.startX)
+      const totalY = Math.abs(event.clientY - drag.startY)
+      if (Math.max(totalX, totalY) < AXIS_LOCK_PX) return
+      drag.axis = totalY > totalX && drag.onGlass ? 'shelves' : 'time'
+      // Captured only once it is a drag, so a plain tap still reaches the mochi under it,
+      // while the click that ends a drag goes to the case, not to a mochi.
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    const now = performance.now()
+    const elapsed = Math.max(SHORTEST_SAMPLE_MS, now - drag.time)
+    if (drag.axis === 'time') {
+      const dx = event.clientX - drag.lastX
+      moveTimeTo(offset - dx)
+      drag.speed = -dx / elapsed
+    } else {
+      const dy = event.clientY - drag.lastY
+      dragShelvesBy(dy)
+      drag.speed = -dy / elapsed / shelfHeight
+    }
+    drag.lastX = event.clientX
+    drag.lastY = event.clientY
+    drag.time = now
+  }
+
+  function onpointerup(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.pointerId) return
+    const { axis, speed } = drag
+    const flicked = performance.now() - drag.time < FLICK_STALE_MS
+    drag = null
+    if (axis === 'time' && flicked && !reduceMotion) {
+      stopMotion = coast({ speed, decayPerFrame: TIME_DECAY_PER_FRAME, move: (distance) => moveTimeTo(offset + distance) })
+    }
+    if (axis === 'shelves') settleShelves(flicked ? speed : 0)
+  }
+
+  let wheelTimer: ReturnType<typeof setTimeout> | undefined
+  function onwheel(event: WheelEvent) {
+    if (isControl(event.target)) return
+    event.preventDefault()
+    stopMotion()
+    const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX)
+    if (vertical && isOverGlass(event.clientY)) {
+      stopRoll()
+      dragShelvesBy(-event.deltaY * WHEEL_SHELF_SHARE)
+      clearTimeout(wheelTimer)
+      wheelTimer = setTimeout(() => settleShelves(0), WHEEL_SNAP_AFTER_MS)
+      return
+    }
+    moveTimeTo(offset + (vertical ? event.deltaY : event.deltaX))
+  }
+
+  // The keyboard path: arrows move through time and roll the shelves a whole shelf at a time.
+  const KEY_ACTIONS: Record<string, () => void> = {
+    ArrowLeft: () => glideTo(offset - KEY_STEP_YEARS * yearWidth(), KEY_GLIDE_MS),
+    ArrowRight: () => glideTo(offset + KEY_STEP_YEARS * yearWidth(), KEY_GLIDE_MS),
+    ArrowUp: () => rollTo(Math.max(0, Math.round(roll) - 1)),
+    ArrowDown: () => rollTo(Math.min(maxRoll(shelves.length, shape), Math.round(roll) + 1)),
+    Home: () => glideTo(0),
+    End: () => glideTo(maxOffset),
+  }
+
+  function yearWidth() {
+    return track.xOf(track.firstYear + 1) - track.xOf(track.firstYear)
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    const action = KEY_ACTIONS[event.key]
+    if (!action) return
+    event.preventDefault()
+    action()
+  }
+
+  // Wheel events must be listened to as non-passive to stop the page scrolling.
+  let caseElement: HTMLElement | undefined = $state()
+  $effect(() => {
+    if (!caseElement) return
+    caseElement.addEventListener('wheel', onwheel, { passive: false })
+    return () => caseElement?.removeEventListener('wheel', onwheel)
+  })
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="display-case"
+  bind:this={caseElement}
+  bind:clientWidth={viewWidth}
+  data-lowered={lowered || undefined}
+  data-reduced={reduceMotion || undefined}
+  style:--case-offset={`${offset}px`}
+  style:--case-shelf-height={`${shelfHeight}px`}
+  style:--case-glass-height={`${glassHeight}px`}
+  {onpointerdown}
+  {onpointermove}
+  {onpointerup}
+  onpointercancel={() => (drag = null)}
+>
+  <div class="counter">
+    <div class="counter-strip" style:width={`${track.width}px`}>
+      {@render counter?.()}
+    </div>
+  </div>
+
+  <div class="cornice">
+    {@render cornice?.()}
+  </div>
+
+  <!-- The glass takes focus so the arrow keys can move through time and roll the shelves. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div
+    class="glass"
+    bind:this={glassElement}
+    tabindex={lowered ? -1 : 0}
+    role="group"
+    aria-label="Display case. Left and right arrows move through time, up and down roll the shelves."
+    {onkeydown}
+  >
+    {#each rolled as { shelf, pose } (shelf.key)}
+      <div
+        class="shelf-pose"
+        data-hinge={pose.hinge}
+        style:translate={`0 ${pose.y.toFixed(1)}px`}
+        style:rotate={`x ${pose.angle.toFixed(2)}deg`}
+        style:--fold={Math.abs(pose.angle) / 90}
+      >
+        <CaseShelf bind:this={shelfInstances[shelf.key]} {shelf} {offset} {viewWidth} trackWidth={track.width} {mochi} />
+      </div>
+    {/each}
+    <div class="posts" style:width={`${track.width}px`}>
+      {#each posts as post (post.year)}
+        <span class="post" style:left={`${post.x}px`}>
+          <b style:opacity={post.labelOpacity}>{post.year}</b>
+        </span>
+      {/each}
+    </div>
+    <div class="front-glass"></div>
+  </div>
+
+  <div class="plinth">
+    {@render plinth?.()}
+  </div>
+
+  <div class="edges" style:width={`${track.width}px`}>
+    <div class="past-silk" style:width={`${leadIn - PAST_SILK_GAP_PX}px`}></div>
+    <div class="future" style:left={`${track.todayX + PENCIL_GAP_PX}px`} style:width={`${stillToCome}px`}>
+      <em>still to come</em>
+      <div class="pencil">
+        {#each { length: Math.max(0, visibleShelves - 1) } as _line, index (index)}
+          <span style:top={`calc(var(--case-cornice-height) + ${shelfHeight * (index + 1)}px)`}></span>
+        {/each}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .display-case {
+    --case-cornice-height: 64px;
+    --case-plinth-height: 82px;
+    --case-counter-height: 150px;
+    --case-pencil-left: 90px;
+    --case-pencil-width: 160px;
+    --case-post-width: 3px;
+    position: relative;
+    overflow: visible;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .counter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--case-counter-height);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .counter-strip {
+    position: absolute;
+    inset: 0 auto 0 0;
+    translate: calc(-1 * var(--case-offset)) 0;
+  }
+
+  .counter-strip > :global(*) {
+    pointer-events: auto;
+  }
+
+  /* The cornice: lacquer with a gold wave pattern, gold mouldings and a scalloped fringe. */
+  .cornice {
+    position: relative;
+    z-index: 2;
+    height: var(--case-cornice-height);
+    border-top: 2px solid var(--gold);
+    background:
+      radial-gradient(
+          circle at 50% 100%,
+          transparent 5px,
+          rgb(201 167 94 / 16%) 5.5px 6.5px,
+          transparent 7px 9px,
+          rgb(201 167 94 / 12%) 9.5px 10.5px,
+          transparent 11px
+        )
+        0 0 / 22px 11px,
+      linear-gradient(var(--lacquer-light), var(--lacquer));
+    box-shadow:
+      inset 0 3px 0 -1px var(--gold-dark),
+      inset 0 -2px 0 var(--gold-dark),
+      0 3px 0 -1px var(--gold);
+  }
+
+  .cornice::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 7px;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 0, var(--gold) 0 4px, var(--gold-dark) 4.5px 5px, transparent 5.5px) 0 0 / 14px 7px;
+  }
+
+  .glass {
+    position: relative;
+    height: var(--case-glass-height);
+    overflow: hidden;
+    perspective: var(--case-perspective, 560px);
+    background: var(--glass);
+    transition: height var(--case-move);
+    outline: none;
+  }
+
+  .glass:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--gold-light);
+  }
+
+  [data-reduced] .glass {
+    transition: none;
+  }
+
+  .shelf-pose {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--case-shelf-height);
+  }
+
+  [data-hinge='top'] {
+    transform-origin: 50% 0%;
+  }
+
+  [data-hinge='bottom'] {
+    transform-origin: 50% 100%;
+  }
+
+  /* A folding shelf turns away from the light. */
+  .shelf-pose::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--glass-fold-shade);
+    opacity: var(--fold);
+  }
+
+  .posts {
+    position: absolute;
+    z-index: 2;
+    inset: 0 auto 0 0;
+    translate: calc(-1 * var(--case-offset)) 0;
+    pointer-events: none;
+  }
+
+  .post {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--case-post-width);
+    translate: -50% 0;
+    background: linear-gradient(90deg, var(--gold-light), var(--gold) 50%, var(--gold-dark));
+  }
+
+  .post b {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-family: var(--font-plaque);
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--gold-dark);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 60%);
+  }
+
+  .front-glass {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      110deg,
+      transparent 0 140px,
+      var(--glass-shine) 140px 172px,
+      transparent 172px 260px,
+      var(--glass-shine) 260px 272px,
+      transparent 272px 430px
+    );
+  }
+
+  /* The plinth: flush with the bottom, lacquer with a gold edge. */
+  .plinth {
+    position: relative;
+    z-index: 6;
+    height: var(--case-plinth-height);
+    padding: 14px 10px 18px;
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+    border-top: 2px solid var(--gold);
+    background: linear-gradient(var(--lacquer-light), var(--lacquer) 40%);
+    box-shadow: inset 0 3px 0 -1px var(--gold-dark);
+  }
+
+  /* Blank silk: the past fades in from it on the left, and past today the case is only
+     drawn in pencil. */
+  .edges {
+    position: absolute;
+    z-index: 7;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    translate: calc(-1 * var(--case-offset)) 0;
+    pointer-events: none;
+  }
+
+  .past-silk,
+  .future {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .past-silk {
+    left: 0;
+    background: linear-gradient(90deg, var(--silk) 50%, transparent);
+  }
+
+  .future {
+    background: linear-gradient(90deg, transparent, var(--silk) 70px);
+  }
+
+  .future em {
+    position: absolute;
+    left: calc(var(--case-pencil-left) + 20px);
+    bottom: calc(100% + 16px);
+    font-style: normal;
+    font-family: var(--font-hand);
+    font-size: 17px;
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  .pencil {
+    position: absolute;
+    left: var(--case-pencil-left);
+    width: var(--case-pencil-width);
+    top: 0;
+    bottom: 8px;
+    border: 1.5px dashed var(--pencil);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .pencil span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1.5px dashed var(--pencil);
+    transition: opacity 0.4s;
+  }
+
+  [data-lowered] .pencil span {
+    opacity: 0;
+  }
+</style>

@@ -55,6 +55,24 @@
   --mochi-chosen: #c94d63;
   --mochi-dimmed-opacity: 0.45;
   --mochi-dimmed-saturation: 0.55;
+
+  /* The display case (components/display-case): black lacquer with a plum depth and warm
+     gold, glass shelves, the case past today drawn in pencil on blank silk. Drafts. */
+  --lacquer: #231a20;
+  --lacquer-light: #3b2c34;
+  --gold: #c9a75e;
+  --gold-light: #efdca4;
+  --gold-dark: #8a6a32;
+  --gold-ink: #e9d49a;
+  --glass: rgb(255 255 255 / 16%);
+  --glass-shelf: rgb(255 255 255 / 55%);
+  --glass-shine: rgb(255 255 255 / 15%);
+  --glass-fold-shade: rgb(35 26 32 / 35%);
+  --pencil: rgb(60 64 76 / 38%);
+  --silk: #eef0f1;
+  --font-plaque: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-hand: "Yomogi", "Comic Sans MS", cursive;
+  --case-move: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
