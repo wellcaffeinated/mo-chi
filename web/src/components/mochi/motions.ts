@@ -30,8 +30,15 @@ export interface MotionDefinition {
   part: MotionPart
   durationMs: number
   easing: string
-  /** `size` is the mochi's width in pixels, for motions that travel relative to it. */
-  keyframes: (amount: number, size: number) => Keyframe[]
+  keyframes: (amount: number, mochi: MotionContext) => Keyframe[]
+}
+
+/** What a motion may depend on besides its tuning. */
+export interface MotionContext {
+  /** The mochi's width in pixels, for motions that travel relative to it. */
+  size: number
+  /** The moment's average valence, for motions that grow with the feeling. */
+  valence: number | null
 }
 
 export interface MotionTune {
@@ -52,14 +59,26 @@ const squash = (depth: number, rebound: number): Keyframe[] => [
   { scale: '1 1' },
 ]
 
-// A very happy mochi jumps this many times its own width, at amount 1.
-const LEAP_HEIGHT_PER_SIZE = 0.9
+// How high a very happy mochi leaps, in multiples of its own width at amount 1: higher the
+// happier, so +3 and +4 stay well below +5.
+const LEAP_HEIGHTS = [
+  { valence: 3, heightPerSize: 0.4 },
+  { valence: 5, heightPerSize: 0.9 },
+] as const
 const LEAP_WIGGLE_DEGREES = 7
+
+export function leapHeightPerSize(valence: number | null): number {
+  const [lowest, highest] = LEAP_HEIGHTS
+  if (valence === null) return highest.heightPerSize
+  const share = (valence - lowest.valence) / (highest.valence - lowest.valence)
+  const clamped = Math.min(1, Math.max(0, share))
+  return lowest.heightPerSize + (highest.heightPerSize - lowest.heightPerSize) * clamped
+}
 
 // Crouch, spring up, wiggle at the top, fall and land with a squash. Each keyframe's easing
 // shapes the stretch after it: slowing on the way up, speeding up on the way down.
-function leapFrames(amount: number, size: number, crouchUntil: number): Keyframe[] {
-  const height = LEAP_HEIGHT_PER_SIZE * size * amount
+function leapFrames(amount: number, mochi: MotionContext, crouchUntil: number): Keyframe[] {
+  const height = leapHeightPerSize(mochi.valence) * mochi.size * amount
   const wiggle = LEAP_WIGGLE_DEGREES * amount
   const stretch = (by: number) => `${1 - by * 0.6 * amount} ${1 + by * amount}`
   const squat = (by: number) => `${1 + by * amount} ${1 - by * amount}`
@@ -175,7 +194,7 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
     part: 'body',
     durationMs: 1600,
     easing: 'linear',
-    keyframes: (amount, size) => leapFrames(amount, size, 0.22),
+    keyframes: (amount, mochi) => leapFrames(amount, mochi, 0.22),
   },
   shiver: {
     part: 'body',
@@ -230,15 +249,15 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
     part: 'body',
     durationMs: 1400,
     easing: 'linear',
-    keyframes: (amount, size) => leapFrames(amount, size, 0.12),
+    keyframes: (amount, mochi) => leapFrames(amount, mochi, 0.12),
   },
   // A mildly happy mochi's idle: a tiny jump that is over quickly.
   hop: {
     part: 'body',
     durationMs: 450,
     easing: 'linear',
-    keyframes: (amount, size) => {
-      const height = HOP_HEIGHT_PER_SIZE * size * amount
+    keyframes: (amount, mochi) => {
+      const height = HOP_HEIGHT_PER_SIZE * mochi.size * amount
       return [
         { offset: 0, translate: '0 0', scale: '1 1', easing: 'ease-out' },
         {
@@ -353,13 +372,16 @@ export function behaviourFor(feeling: {
 }
 
 /** The keyframes and timing for a motion, with its tuning applied. */
-export function motionFrames(name: MotionName, options: { tuning?: MotionTuning; size: number }) {
-  const { tuning = {}, size } = options
+export function motionFrames(
+  name: MotionName,
+  options: { tuning?: MotionTuning; size: number; valence?: number | null },
+) {
+  const { tuning = {}, size, valence = null } = options
   const motion = MOTIONS[name]
   const tune = tuning[name] ?? { speed: 1, amount: 1 }
   return {
     part: motion.part,
-    keyframes: motion.keyframes(tune.amount, size),
+    keyframes: motion.keyframes(tune.amount, { size, valence }),
     options: { duration: motion.durationMs / tune.speed, easing: motion.easing },
   }
 }

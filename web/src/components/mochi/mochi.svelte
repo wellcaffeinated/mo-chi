@@ -84,7 +84,7 @@
 
   export function play(name: MotionName): Animation | null {
     if (reduced) return null
-    const { part, keyframes, options } = motionFrames(name, { tuning, size })
+    const { part, keyframes, options } = motionFrames(name, { tuning, size, valence: feeling.average })
     const targets = { body: motionElement, face: faceFeatures, eyes }
     const target = targets[part]
     if (!target) return null

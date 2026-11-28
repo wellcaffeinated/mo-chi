@@ -133,7 +133,7 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | A soft squish, little rebound |
   | Neutral or plain | "Blink blink blink" | A plain squish |
   | A bit positive | A tiny, quick hop, a little bit of happiness | A squish with a small wobble |
-  | Very positive | A leap: jumps very high (about its own width) and wiggles in the air | A deep squash, then the same leap |
+  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5 | A deep squash, then the same leap |
 
   The big leap belongs to the happiest mochi only, so it means something. Motions grow with
   the feeling: a little disappointment is a quick sigh, a heavy day a long one; a little

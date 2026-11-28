@@ -47,6 +47,22 @@ describe('sigh', () => {
   })
 })
 
+describe('leap', () => {
+  const peak = (valence: number) =>
+    -Math.min(
+      ...motionFrames('leap', { size: 100, valence }).keyframes.map((frame) =>
+        Number.parseFloat(String(frame.translate).split(' ')[1] ?? '0'),
+      ),
+    )
+
+  it('leaps higher the happier the mochi', () => {
+    expect(peak(3)).toBeLessThan(peak(4))
+    expect(peak(4)).toBeLessThan(peak(5))
+    expect(peak(3)).toBeCloseTo(40)
+    expect(peak(5)).toBeCloseTo(90)
+  })
+})
+
 describe('motionFrames', () => {
   it('leaps higher for a bigger mochi', () => {
     const peak = (size: number) =>
@@ -71,7 +87,7 @@ describe('motionFrames', () => {
 
   it('starts and ends every motion at rest, except the entrances', () => {
     for (const [name, motion] of Object.entries(MOTIONS)) {
-      const frames = motion.keyframes(1, 56)
+      const frames = motion.keyframes(1, { size: 56, valence: null })
       const last = frames.at(-1) ?? {}
       for (const value of [last.scale, last.translate, last.rotate].filter(Boolean)) {
         expect(['1 1', '0 0', '0deg'], name).toContain(value)
