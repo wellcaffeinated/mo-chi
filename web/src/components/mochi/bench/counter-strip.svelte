@@ -18,9 +18,11 @@
     quirkAmount: number
     mixedSpread: number
     reduceMotion?: boolean
+    blinkSeconds: number
   }
 
-  let { moments, trigger, scheduler, tuning, quirkAmount, mixedSpread, reduceMotion }: Props = $props()
+  let { moments, trigger, scheduler, tuning, quirkAmount, mixedSpread, reduceMotion, blinkSeconds }: Props =
+    $props()
 
   const MOCHI_SIZE = 48
   const SPACING = 76
@@ -71,6 +73,7 @@
           {quirkAmount}
           {mixedSpread}
           {reduceMotion}
+          {blinkSeconds}
           idle={trigger === 'random' ? scheduler : null}
         />
       </div>

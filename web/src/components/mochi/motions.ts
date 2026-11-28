@@ -13,6 +13,7 @@ export type MotionName =
   | 'sigh'
   | 'sigh-heavy'
   | 'blink'
+  | 'blink-once'
   | 'sway'
   | 'hop'
   | 'leap'
@@ -29,6 +30,8 @@ export type MotionPart = 'body' | 'face' | 'eyes'
 export interface MotionDefinition {
   part: MotionPart
   durationMs: number
+  /** Scales `durationMs` for this mochi, for motions whose length depends on the feeling. */
+  durationScale?: (mochi: MotionContext) => number
   easing: string
   keyframes: (amount: number, mochi: MotionContext) => Keyframe[]
 }
@@ -73,6 +76,12 @@ export function leapHeightPerSize(valence: number | null): number {
   const share = (valence - lowest.valence) / (highest.valence - lowest.valence)
   const clamped = Math.min(1, Math.max(0, share))
   return lowest.heightPerSize + (highest.heightPerSize - lowest.heightPerSize) * clamped
+}
+
+// Time in the air grows with the square root of the height, so a lower leap is over sooner.
+function leapDurationScale(mochi: MotionContext): number {
+  const highest = LEAP_HEIGHTS[LEAP_HEIGHTS.length - 1]?.heightPerSize ?? 1
+  return Math.sqrt(leapHeightPerSize(mochi.valence) / highest)
 }
 
 // Crouch, spring up, wiggle at the top, fall and land with a squash. Each keyframe's easing
@@ -193,6 +202,7 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
   'squish-bounce': {
     part: 'body',
     durationMs: 1600,
+    durationScale: leapDurationScale,
     easing: 'linear',
     keyframes: (amount, mochi) => leapFrames(amount, mochi, 0.22),
   },
@@ -233,6 +243,13 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
       { scale: '1 1' },
     ],
   },
+  // The everyday blink of a mochi whose eyes are open, now and then.
+  'blink-once': {
+    part: 'eyes',
+    durationMs: 220,
+    easing: 'ease-in-out',
+    keyframes: () => [{ scale: '1 1' }, { scale: '1 0.1', offset: 0.45 }, { scale: '1 1' }],
+  },
   sway: {
     part: 'body',
     durationMs: 1500,
@@ -248,6 +265,7 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
   leap: {
     part: 'body',
     durationMs: 1400,
+    durationScale: leapDurationScale,
     easing: 'linear',
     keyframes: (amount, mochi) => leapFrames(amount, mochi, 0.12),
   },
@@ -379,9 +397,11 @@ export function motionFrames(
   const { tuning = {}, size, valence = null } = options
   const motion = MOTIONS[name]
   const tune = tuning[name] ?? { speed: 1, amount: 1 }
+  const mochi = { size, valence }
+  const duration = (motion.durationMs * (motion.durationScale?.(mochi) ?? 1)) / tune.speed
   return {
     part: motion.part,
-    keyframes: motion.keyframes(tune.amount, { size, valence }),
-    options: { duration: motion.durationMs / tune.speed, easing: motion.easing },
+    keyframes: motion.keyframes(tune.amount, mochi),
+    options: { duration, easing: motion.easing },
   }
 }

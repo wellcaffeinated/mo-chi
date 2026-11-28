@@ -11,7 +11,7 @@
   import { DEFAULT_MIXED_SPREAD, type FeltMood, readFeeling } from '../../../lib/feeling.ts'
   import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
   import { createSeededRandom } from '../../../lib/seeded-random.ts'
-  import Mochi, { type MochiPose } from '../mochi.svelte'
+  import Mochi, { DEFAULT_BLINK_SECONDS, type MochiPose } from '../mochi.svelte'
   import { behaviourFor, MOTION_NAMES, type MotionName, type MotionTune } from '../motions.ts'
   import CounterStrip, { type IdleTrigger } from './counter-strip.svelte'
   import MoodListEditor from './mood-list-editor.svelte'
@@ -65,6 +65,7 @@
   let mixedSpread = $state(DEFAULT_MIXED_SPREAD)
   let trigger: IdleTrigger = $state('random')
   let idleSeconds = $state(1.5)
+  let blinkSeconds = $state(DEFAULT_BLINK_SECONDS)
   let motionPreference: MotionPreference = $state('system')
   let colours: Record<string, string> = $state({})
   let defaultColours: Record<string, string> = {}
@@ -122,7 +123,7 @@
   async function copySettings() {
     const changedColours = Object.fromEntries(Object.entries(colours).filter(([variable, value]) => defaultColours[variable] !== value))
     const changedTuning = Object.fromEntries(MOTION_NAMES.filter(isTuned).map((name) => [name, tuning[name]]))
-    const settings = { colours: changedColours, tuning: changedTuning, quirkAmount, mixedSpread, idleSeconds, trigger }
+    const settings = { colours: changedColours, tuning: changedTuning, quirkAmount, mixedSpread, idleSeconds, trigger, blinkSeconds }
     await navigator.clipboard.writeText(JSON.stringify(settings, null, 2))
     copied = true
   }
@@ -151,6 +152,7 @@
     <BenchGroup title="Idle motions">
       <SelectField label="fire" bind:value={trigger} options={TRIGGER_OPTIONS} />
       <RangeField label="one mochi every" bind:value={idleSeconds} min={0.3} max={10} step={0.1} unit="s" disabled={trigger !== 'random'} />
+      <RangeField label="open eyes blink about every (0: never)" bind:value={blinkSeconds} min={0} max={15} step={0.5} unit="s" />
     </BenchGroup>
 
     <BenchGroup title="Colours">
@@ -196,6 +198,7 @@
           {mixedSpread}
           {tuning}
           {reduceMotion}
+          {blinkSeconds}
           idle={trigger === 'random' ? scheduler : null}
         />
       </div>
@@ -222,6 +225,7 @@
               {mixedSpread}
               {tuning}
               {reduceMotion}
+              {blinkSeconds}
               idle={trigger === 'random' ? scheduler : null}
             />
             <figcaption>{valence ?? 'none'}</figcaption>
@@ -244,6 +248,7 @@
               {mixedSpread}
               {tuning}
               {reduceMotion}
+              {blinkSeconds}
               idle={trigger === 'random' ? scheduler : null}
             />
             <figcaption>{example.name}<br /><small>{example.moods.map((mood) => mood.valence).join(' and ')}</small></figcaption>
@@ -255,7 +260,7 @@
     <section>
       <h2>On the counter</h2>
       <p>Scroll sideways to compare when idle motions fire. The dashed line is the middle of the screen.</p>
-      <CounterStrip moments={counterMoments} {trigger} {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} />
+      <CounterStrip moments={counterMoments} {trigger} {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} {blinkSeconds} />
     </section>
   </div>
 </BenchLayout>

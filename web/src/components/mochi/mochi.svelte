@@ -1,19 +1,22 @@
-<script lang="ts" module></script>
+<script lang="ts" module>
+  export type MochiPose = 'resting' | 'dimmed' | 'floating' | 'selected'
+
+  /** How often open eyes blink, give or take half, unless a parent says otherwise. */
+  export const DEFAULT_BLINK_SECONDS = 5
+</script>
 
 <script lang="ts">
   // One moment as a mochi: its moods' valences set the face, shape, colour and temperament
   // (design brief, "The mochi"). Parents trigger motions through `play` and `playIdle`.
   import { prefersReducedMotion } from 'svelte/motion'
   import { type FeltMood, readFeeling } from '../../lib/feeling.ts'
-  import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
+  import { createIdleScheduler, type IdleScheduler } from '../../lib/idle-scheduler.ts'
   import { colourFill, moodColours, valenceColour } from '../../lib/mood-colours.ts'
   import { faceLabel } from '../../lib/moods.ts'
   import { quirksFor, squatFor } from './body-shape.ts'
   import { faceShape } from './face-shape.ts'
   import MochiFace from './mochi-face.svelte'
   import { behaviourFor, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
-
-  export type MochiPose = 'resting' | 'dimmed' | 'floating' | 'selected'
 
   interface Props {
     moods: readonly FeltMood[]
@@ -31,6 +34,8 @@
     reduceMotion?: boolean
     /** Joins this mochi to a scheduler that plays its idle motion now and then. */
     idle?: IdleScheduler | null
+    /** Open eyes blink once about this often, give or take half; 0 never blinks. */
+    blinkSeconds?: number
     label?: string
     /** What a tap plays: the tap response (the default) or the idle motion. */
     tapPlays?: 'tap-response' | 'idle'
@@ -47,6 +52,7 @@
     tuning = {},
     reduceMotion,
     idle = null,
+    blinkSeconds = DEFAULT_BLINK_SECONDS,
     label,
     tapPlays = 'tap-response',
     onselect,
@@ -56,6 +62,7 @@
   // Valence-based, so a colour the user picks later will need its own contrast check.
   const LIGHT_INK_AT_OR_BELOW = -3
   const FLOAT_SETTLE_MS = 280
+  const MILLISECONDS_PER_SECOND = 1000
 
   const feeling = $derived(readFeeling(moods, { mixedSpread }))
   const colours = $derived(moodColours(moods))
@@ -99,6 +106,18 @@
   }
 
   $effect(() => idle?.add(playIdle))
+
+  // Eyes drawn as open dots blink once now and then, each mochi on its own random clock.
+  const hasOpenEyes = $derived(face.eyes.kind === 'dot')
+  $effect(() => {
+    if (!hasOpenEyes || reduced || blinkSeconds <= 0) return
+    const blinker = createIdleScheduler({
+      meanIntervalMs: blinkSeconds * MILLISECONDS_PER_SECOND,
+      random: Math.random,
+    })
+    blinker.add(() => play('blink-once'))
+    return blinker.stop
+  })
 
   // Letting go of a float: settle back down, then land with a squash.
   let previousPose: MochiPose = 'resting'

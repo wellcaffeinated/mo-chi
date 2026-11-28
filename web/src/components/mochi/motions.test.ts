@@ -55,6 +55,14 @@ describe('leap', () => {
       ),
     )
 
+  it('is over sooner when it is lower', () => {
+    const duration = (valence: number) =>
+      motionFrames('leap', { size: 100, valence }).options.duration
+    expect(duration(3)).toBeLessThan(duration(4))
+    expect(duration(4)).toBeLessThan(duration(5))
+    expect(duration(5)).toBe(MOTIONS.leap.durationMs)
+  })
+
   it('leaps higher the happier the mochi', () => {
     expect(peak(3)).toBeLessThan(peak(4))
     expect(peak(4)).toBeLessThan(peak(5))

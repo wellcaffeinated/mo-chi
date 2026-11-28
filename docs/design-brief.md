@@ -133,11 +133,14 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | A soft squish, little rebound |
   | Neutral or plain | "Blink blink blink" | A plain squish |
   | A bit positive | A tiny, quick hop, a little bit of happiness | A squish with a small wobble |
-  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5 | A deep squash, then the same leap |
+  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) | A deep squash, then the same leap |
 
   The big leap belongs to the happiest mochi only, so it means something. Motions grow with
   the feeling: a little disappointment is a quick sigh, a heavy day a long one; a little
   happiness a tiny hop, a wonderful day a leap. A sad nod moves only the face, never the body.
+- **Open eyes blink.** Every mochi whose eyes are open dots (about -3 to +3, and the plain
+  face) blinks once now and then, each on its own random clock, by default about every 5
+  seconds give or take half. Arcs and squeezed eyes don't blink.
 - **When idle motions fire is a setting.** Default: each mochi on screen at a random
   moment, now and then, which feels quieter. In sketch X every mochi hops as it passes
   the middle of the screen, which is busy while scrolling. Other modes to offer: on
@@ -189,8 +192,8 @@ These came out of many rounds of feedback (sketches L to X in
   thing, not both.
 - **Scrolling is wind.** It blows the falling weather and swings the noren.
 - **The world is mostly quiet.** The only motion you didn't cause is the weather, the
-  slow bob of highlighted mochi and the occasional idle motion of a mochi (a blink, a
-  shiver), spaced out at random so the case never all moves at once.
+  slow bob of highlighted mochi, open eyes blinking and the occasional idle motion of a
+  mochi, spaced out at random so the case never all moves at once.
 
 ## Styling
 
