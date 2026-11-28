@@ -97,13 +97,48 @@ on the journey", which switches view, glides to its date and rolls its shelf int
 ## The mochi
 
 - **Body:** a soft dome, flat underneath, dusted with starch, with a shine and a shadow.
-- **Face and shape show how the moment felt:** five faces from squished to beaming, plus a
-  plain face when no mood has a valence; heavier days are squatter. The face comes from
-  the moods' average valence (plan section 5).
-- **Colour also shows the feeling:** the colour of the moment's first mood (happy yellow,
-  content green, sad rain-blue, and so on). Moods therefore never need shelves.
-- **Motion vocabulary:** squish when tapped, hop when passing the middle of the screen on
-  the counter, drop and squash when added, pop up when the case lowers, float when
+- **Everything about the feeling comes from valence, never from a mood's name.** People
+  make their own moods, so the app can't know what "wistful" looks like; it knows its
+  valence (-5 to +5, plan section 5). Moods without a valence don't count.
+- **Face and shape** come from the moods' average valence; heavier days are squatter.
+  The plan buckets the average into five faces; the mochi may draw its face from the
+  value itself (mouth curve, eye openness, blush) so every step looks a little different.
+  A plain face when no mood has a valence.
+- **Colour** comes from valence on one scale, blended smoothly between these stops:
+
+  | Valence | -5 | | 0 | | +5 |
+  |---|---|---|---|---|---|
+  | Colour | charcoal | blue | white | light red | yellow |
+
+  The in-between stops sit at about -2.5 and +2.5. Exact shades are drafts.
+- **Mixed feelings show as a gradient.** A moment with several moods is coloured by a
+  gradient through each mood's colour, in valence order. Moods close in valence give an
+  almost solid mochi; a happy and sad moment shows both. How mixed a moment is (the gap
+  between its lowest and highest valence) can also pick a combined face, such as a happy
+  tear or a sad nod, so a bittersweet moment doesn't look the same as a flat one.
+- **Plan for mood colours the user picks.** A later enhancement may let someone choose a
+  colour for a mood. Build colour as one lookup, a mood's own colour if it has one, else
+  its valence colour, so that can be added without touching the mochi. A stored mood
+  colour needs a new migration (section 5 is frozen).
+- **Small quirks** seeded from the moment's id (eye spacing, blush, a slight tilt, the
+  starch pattern) so no two mochi are identical, and each always looks the same.
+- **Temperament: the motions match the feeling.** Each valence band has its own idle
+  motion and its own response to a tap. Draft:
+
+  | Feeling | Idle motion | When tapped |
+  |---|---|---|
+  | Very negative | A small shiver, then still | A slow, heavy squish, slow to recover |
+  | A bit negative | A sigh: sinks a little, rises slowly, eyes down | A soft squish, little rebound |
+  | Neutral or plain | "Blink blink blink" | A plain squish |
+  | A bit positive | A gentle sway | A squish with a small wobble |
+  | Very positive | A hop | A squish and a springy bounce |
+
+  The bounce belongs to the happiest mochi only, so it means something.
+- **When idle motions fire is a setting.** Default: each mochi on screen at a random
+  moment, now and then, which feels quieter. In sketch X every mochi hops as it passes
+  the middle of the screen, which is busy while scrolling. Other modes to offer: on
+  passing the middle, or a few near the middle when the view comes to rest.
+- **Other motions:** drop and squash when added, pop up when the case lowers, float when
   highlighted, land with a squash when let go, jiggle in the baskets when you scroll.
   Jasper loves the bounce and squash; keep it soft, never frantic.
 
@@ -117,6 +152,10 @@ These came out of many rounds of feedback (sketches L to X in
 - **You can't highlight by the kind the shelves group by.** It would only repeat the
   shelves.
 - **Feelings are colours, not shelves.**
+- **Feelings are read from valence, not mood names,** because people make their own
+  moods (2026-11-28). Colour by valence, a gradient for mixed moods.
+- **Idle motions fire at random times by default, not on scroll.** Firing them all while
+  scrolling made sketch X busy (2026-11-28). The trigger stays configurable.
 - **No parallel paths, one per person.** That idea suits a social app; mo-chi is one
   person's memories.
 - **The windows move with the counter** ("we aren't on a train"). A fixed window frame
@@ -145,8 +184,9 @@ These came out of many rounds of feedback (sketches L to X in
 - **Gestures pick an axis** after a few pixels of movement, so a diagonal swipe does one
   thing, not both.
 - **Scrolling is wind.** It blows the falling weather and swings the noren.
-- **The world is quiet unless you act.** The only motion you didn't cause is the weather
-  and the slow bob of highlighted mochi.
+- **The world is mostly quiet.** The only motion you didn't cause is the weather, the
+  slow bob of highlighted mochi and the occasional idle motion of a mochi (a blink, a
+  shiver), spaced out at random so the case never all moves at once.
 
 ## Styling
 
@@ -165,10 +205,9 @@ These came out of many rounds of feedback (sketches L to X in
 For Jasper:
 
 - The shop wall's colour.
-- Each mood's colour. The current ones are placeholders, and happy and proud look too
-  alike. Each mood could get a colour Sarah picks, next to its valence.
-- A moment with several moods takes the first mood's colour but sits in every one of its
-  mood baskets. Is that right?
+- The exact shades on the valence colour scale, and how often idle motions fire.
+- Which combined faces to draw (happy tear, sad nod, others) and how mixed a moment must
+  be before one is used.
 - How this replaces the screens in plan section 8 (timeline, filters, person page): the
   journey and baskets cover the timeline and much of filtering and the story pages, but
   that has not been decided. The add form and the moment page are not designed in this
