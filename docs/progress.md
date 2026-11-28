@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | todo | | list agreed with Jasper 2026-11-28 |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | | 1 Mochi built at `/workbench/mochi`, waiting on Jasper's feedback |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |

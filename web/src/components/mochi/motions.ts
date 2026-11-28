@@ -1,0 +1,263 @@
+// Every mochi motion as data, played with the Web Animations API. `amount` scales how far a
+// motion goes (and so how springy it feels); `speed` scales how fast it plays. Both are 1 by
+// default, and the workbench tunes them.
+import type { Blend, Temperament } from '../../lib/feeling.ts'
+
+export type MotionName =
+  | 'squish'
+  | 'squish-heavy'
+  | 'squish-soft'
+  | 'squish-wobble'
+  | 'squish-bounce'
+  | 'shiver'
+  | 'sigh'
+  | 'blink'
+  | 'sway'
+  | 'hop'
+  | 'nod'
+  | 'drop'
+  | 'pop'
+  | 'land'
+  | 'jiggle'
+
+/** Which part of the mochi a motion moves. */
+export type MotionPart = 'body' | 'eyes'
+
+export interface MotionDefinition {
+  part: MotionPart
+  durationMs: number
+  easing: string
+  keyframes: (amount: number) => Keyframe[]
+}
+
+export interface MotionTune {
+  speed: number
+  amount: number
+}
+
+export type MotionTuning = Partial<Record<MotionName, MotionTune>>
+
+const SPRINGY = 'cubic-bezier(.3, 1.6, .5, 1)'
+const SOFT = 'cubic-bezier(.4, 0, .4, 1)'
+
+// A squash: wider and lower by `depth`, then a rebound of `rebound` the other way.
+const squash = (depth: number, rebound: number): Keyframe[] => [
+  { scale: '1 1' },
+  { scale: `${1 + depth} ${1 - depth}`, offset: 0.25 },
+  { scale: `${1 - rebound * 0.6} ${1 + rebound}`, offset: 0.55 },
+  { scale: '1 1' },
+]
+
+export const MOTIONS: Record<MotionName, MotionDefinition> = {
+  squish: {
+    part: 'body',
+    durationMs: 550,
+    easing: SPRINGY,
+    keyframes: (amount) => squash(0.18 * amount, 0.08 * amount),
+  },
+  'squish-heavy': {
+    part: 'body',
+    durationMs: 1100,
+    easing: SOFT,
+    keyframes: (amount) => [
+      { scale: '1 1' },
+      { scale: `${1 + 0.24 * amount} ${1 - 0.26 * amount}`, offset: 0.3 },
+      { scale: `${1 + 0.1 * amount} ${1 - 0.1 * amount}`, offset: 0.7 },
+      { scale: '1 1' },
+    ],
+  },
+  'squish-soft': {
+    part: 'body',
+    durationMs: 750,
+    easing: SOFT,
+    keyframes: (amount) => squash(0.12 * amount, 0.02 * amount),
+  },
+  'squish-wobble': {
+    part: 'body',
+    durationMs: 900,
+    easing: 'ease-out',
+    keyframes: (amount) => [
+      { scale: '1 1', rotate: '0deg' },
+      { scale: `${1 + 0.16 * amount} ${1 - 0.16 * amount}`, rotate: '0deg', offset: 0.2 },
+      { scale: '1 1', rotate: `${5 * amount}deg`, offset: 0.45 },
+      { rotate: `${-3.5 * amount}deg`, offset: 0.65 },
+      { rotate: `${1.5 * amount}deg`, offset: 0.82 },
+      { scale: '1 1', rotate: '0deg' },
+    ],
+  },
+  'squish-bounce': {
+    part: 'body',
+    durationMs: 900,
+    easing: 'ease-out',
+    keyframes: (amount) => [
+      { scale: '1 1', translate: '0 0' },
+      { scale: `${1 + 0.2 * amount} ${1 - 0.2 * amount}`, translate: '0 0', offset: 0.2 },
+      {
+        scale: `${1 - 0.08 * amount} ${1 + 0.12 * amount}`,
+        translate: `0 ${-18 * amount}px`,
+        offset: 0.5,
+      },
+      { scale: `${1 + 0.16 * amount} ${1 - 0.16 * amount}`, translate: '0 0', offset: 0.78 },
+      { scale: '1 1', translate: '0 0' },
+    ],
+  },
+  shiver: {
+    part: 'body',
+    durationMs: 700,
+    easing: 'linear',
+    keyframes: (amount) => [
+      ...[1, -1, 1, -1, 0.7, -0.7, 0.4, -0.4].map((side) => ({
+        translate: `${side * 1.4 * amount}px 0`,
+      })),
+      { translate: '0 0' },
+    ],
+  },
+  sigh: {
+    part: 'body',
+    durationMs: 1900,
+    easing: 'ease-in-out',
+    keyframes: (amount) => [
+      { scale: '1 1' },
+      { scale: `${1 + 0.03 * amount} ${1 + 0.04 * amount}`, offset: 0.3 },
+      { scale: `${1 + 0.06 * amount} ${1 - 0.07 * amount}`, offset: 0.65 },
+      { scale: '1 1' },
+    ],
+  },
+  // "blink blink blink"
+  blink: {
+    part: 'eyes',
+    durationMs: 900,
+    easing: 'ease-in-out',
+    keyframes: () => [
+      { scale: '1 1' },
+      ...[0.12, 0.42, 0.72].flatMap((at) => [
+        { scale: '1 0.1', offset: at },
+        { scale: '1 1', offset: at + 0.12 },
+      ]),
+      { scale: '1 1' },
+    ],
+  },
+  sway: {
+    part: 'body',
+    durationMs: 1500,
+    easing: 'ease-in-out',
+    keyframes: (amount) => [
+      { rotate: '0deg' },
+      { rotate: `${4 * amount}deg`, offset: 0.25 },
+      { rotate: `${-4 * amount}deg`, offset: 0.65 },
+      { rotate: '0deg' },
+    ],
+  },
+  hop: {
+    part: 'body',
+    durationMs: 600,
+    easing: 'cubic-bezier(.3, .7, .4, 1)',
+    keyframes: (amount) => [
+      { translate: '0 0', scale: `${1 + 0.15 * amount} ${1 - 0.15 * amount}` },
+      {
+        translate: `0 ${-14 * amount}px`,
+        scale: `${1 - 0.08 * amount} ${1 + 0.1 * amount}`,
+        offset: 0.35,
+      },
+      { translate: '0 0', scale: `${1 + 0.18 * amount} ${1 - 0.18 * amount}`, offset: 0.7 },
+      { translate: '0 0', scale: '1 1' },
+    ],
+  },
+  nod: {
+    part: 'body',
+    durationMs: 1300,
+    easing: 'ease-in-out',
+    keyframes: (amount) => [
+      { scale: '1 1', rotate: '0deg' },
+      { scale: `1 ${1 - 0.06 * amount}`, rotate: `${2 * amount}deg`, offset: 0.25 },
+      { scale: '1 1', rotate: '0deg', offset: 0.5 },
+      { scale: `1 ${1 - 0.06 * amount}`, rotate: `${2 * amount}deg`, offset: 0.75 },
+      { scale: '1 1', rotate: '0deg' },
+    ],
+  },
+  drop: {
+    part: 'body',
+    durationMs: 800,
+    easing: 'cubic-bezier(.5, 0, .6, 1)',
+    keyframes: (amount) => [
+      { translate: '0 -260px', scale: '0.9 1.12' },
+      { translate: '0 0', scale: '0.95 1.06', offset: 0.65 },
+      { scale: `${1 + 0.3 * amount} ${1 - 0.28 * amount}`, offset: 0.78 },
+      { scale: `${1 - 0.06 * amount} ${1 + 0.06 * amount}`, offset: 0.9 },
+      { translate: '0 0', scale: '1 1' },
+    ],
+  },
+  pop: {
+    part: 'body',
+    durationMs: 600,
+    easing: 'cubic-bezier(.3, 1.5, .5, 1)',
+    keyframes: () => [
+      { translate: '0 30px', scale: '0.3 0.2', opacity: 0 },
+      { opacity: 1, offset: 0.3 },
+      { translate: '0 0', scale: '1 1', opacity: 1 },
+    ],
+  },
+  land: {
+    part: 'body',
+    durationMs: 450,
+    easing: 'cubic-bezier(.3, 1.4, .5, 1)',
+    keyframes: (amount) => [
+      { scale: '1 1' },
+      { scale: `${1 + 0.15 * amount} ${1 - 0.15 * amount}`, offset: 0.4 },
+      { scale: '1 1' },
+    ],
+  },
+  jiggle: {
+    part: 'body',
+    durationMs: 420,
+    easing: 'ease-out',
+    keyframes: (amount) => [
+      { scale: '1 1' },
+      { scale: `${1 + 0.06 * amount} ${1 - 0.05 * amount}`, offset: 0.3 },
+      { scale: `${1 - 0.03 * amount} ${1 + 0.03 * amount}`, offset: 0.65 },
+      { scale: '1 1' },
+    ],
+  },
+}
+
+export const MOTION_NAMES = Object.keys(MOTIONS) as MotionName[]
+
+interface Behaviour {
+  idle: MotionName
+  tap: MotionName
+}
+
+// The bounce belongs to the happiest mochi only, so it means something.
+const TEMPERAMENT_BEHAVIOURS = {
+  'very-negative': { idle: 'shiver', tap: 'squish-heavy' },
+  negative: { idle: 'sigh', tap: 'squish-soft' },
+  neutral: { idle: 'blink', tap: 'squish' },
+  plain: { idle: 'blink', tap: 'squish' },
+  positive: { idle: 'sway', tap: 'squish-wobble' },
+  'very-positive': { idle: 'hop', tap: 'squish-bounce' },
+} as const satisfies Record<Temperament, Behaviour>
+
+const BLEND_BEHAVIOURS = {
+  'happy-tear': { idle: 'blink', tap: 'squish-wobble' },
+  'sad-nod': { idle: 'nod', tap: 'squish-soft' },
+} as const satisfies Record<Blend, Behaviour>
+
+export function behaviourFor(feeling: {
+  temperament: Temperament
+  blend: Blend | null
+}): Behaviour {
+  return feeling.blend
+    ? BLEND_BEHAVIOURS[feeling.blend]
+    : TEMPERAMENT_BEHAVIOURS[feeling.temperament]
+}
+
+/** The keyframes and timing for a motion, with its tuning applied. */
+export function motionFrames(name: MotionName, tuning: MotionTuning = {}) {
+  const motion = MOTIONS[name]
+  const tune = tuning[name] ?? { speed: 1, amount: 1 }
+  return {
+    part: motion.part,
+    keyframes: motion.keyframes(tune.amount),
+    options: { duration: motion.durationMs / tune.speed, easing: motion.easing },
+  }
+}

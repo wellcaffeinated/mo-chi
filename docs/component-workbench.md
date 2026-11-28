@@ -8,9 +8,18 @@ Each component gets a page with the component beside a control panel: sliders an
 for its settings, a picker for its states, and buttons that trigger each of its motions.
 Every page has a reduced-motion switch.
 
-**OPEN:** where the pages live. Default: a workbench route inside `web/` with one page per
-component, written as the real Svelte components so the app reuses them. The alternative is
-standalone HTML pages like `docs/sketches/`.
+The pages are real Svelte components in the app (Jasper, 2026-11-28), at `/workbench`
+(`pnpm dev:web`, then open `/workbench`; no API needed). Layout:
+
+- Each component has its own folder holding everything only it uses: `web/src/components/mochi/`
+  has the component, its helper modules with their tests, and its bench page in `bench/`.
+- Anything another component could use goes in a general place: logic in `web/src/lib/`
+  (for the mochi: `feeling.ts`, `mood-colours.ts`, `seeded-random.ts`, `idle-scheduler.ts`,
+  `scroll-triggers.ts`), the bench's own controls in `web/src/workbench/controls/`.
+- A new bench page is added to `web/src/workbench/benches.ts` and to the routes in
+  `web/src/lib/screens.ts`.
+- Design values are CSS variables in `web/src/styles/tokens.css`. A bench's "copy changed
+  settings" button copies the values changed on the page as JSON, for feedback.
 
 ## Components
 

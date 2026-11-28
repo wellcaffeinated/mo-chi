@@ -1,0 +1,286 @@
+<script lang="ts" module></script>
+
+<script lang="ts">
+  // One moment as a mochi: its moods' valences set the face, shape, colour and temperament
+  // (design brief, "The mochi"). Parents trigger motions through `play` and `playIdle`.
+  import { prefersReducedMotion } from 'svelte/motion'
+  import { type FeltMood, readFeeling } from '../../lib/feeling.ts'
+  import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
+  import { colourFill, moodColours } from '../../lib/mood-colours.ts'
+  import { faceLabel } from '../../lib/moods.ts'
+  import { quirksFor, squatFor } from './body-shape.ts'
+  import { faceShape } from './face-shape.ts'
+  import MochiFace from './mochi-face.svelte'
+  import { behaviourFor, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
+
+  export type MochiPose = 'resting' | 'dimmed' | 'floating' | 'selected'
+
+  interface Props {
+    moods: readonly FeltMood[]
+    /** The moment's id: it seeds the quirks, so a mochi always looks the same. */
+    seed?: string
+    /** Width in pixels. */
+    size?: number
+    pose?: MochiPose
+    /** How far apart in valence moods must be to count as mixed. */
+    mixedSpread?: number
+    /** 0 for identical mochi, 1 for the usual quirks. */
+    quirkAmount?: number
+    tuning?: MotionTuning
+    /** Overrides the system's reduced-motion setting. */
+    reduceMotion?: boolean
+    /** Joins this mochi to a scheduler that plays its idle motion now and then. */
+    idle?: IdleScheduler | null
+    label?: string
+    onselect?: () => void
+  }
+
+  let {
+    moods,
+    seed = '',
+    size = 56,
+    pose = 'resting',
+    mixedSpread,
+    quirkAmount = 1,
+    tuning = {},
+    reduceMotion,
+    idle = null,
+    label,
+    onselect,
+  }: Props = $props()
+
+  // At or below this average valence the mochi is dark enough to need a light face.
+  // Valence-based, so a colour the user picks later will need its own contrast check.
+  const LIGHT_INK_AT_OR_BELOW = -3
+  const FLOAT_SETTLE_MS = 280
+
+  const feeling = $derived(readFeeling(moods, { mixedSpread }))
+  const fill = $derived(colourFill(moodColours(moods)))
+  const quirks = $derived(quirksFor(seed, { amount: quirkAmount }))
+  const face = $derived(
+    faceShape({
+      valence: feeling.average,
+      blend: feeling.blend,
+      eyeSpacing: quirks.eyeSpacing,
+      blushShift: quirks.blushShift,
+    }),
+  )
+  const behaviour = $derived(behaviourFor(feeling))
+  const reduced = $derived(reduceMotion ?? prefersReducedMotion.current)
+  const usesLightInk = $derived(feeling.average !== null && feeling.average <= LIGHT_INK_AT_OR_BELOW)
+
+  let motionElement: HTMLElement | undefined = $state()
+  let floatElement: HTMLElement | undefined = $state()
+  let eyes: SVGGElement | undefined = $state()
+  const running = new Map<MotionPart, Animation>()
+
+  export function play(name: MotionName): Animation | null {
+    if (reduced) return null
+    const { part, keyframes, options } = motionFrames(name, tuning)
+    const target = part === 'eyes' ? eyes : motionElement
+    if (!target) return null
+    running.get(part)?.cancel()
+    const animation = target.animate(keyframes, options)
+    running.set(part, animation)
+    return animation
+  }
+
+  export function playIdle() {
+    return play(behaviour.idle)
+  }
+
+  $effect(() => idle?.add(playIdle))
+
+  // Letting go of a float: settle back down, then land with a squash.
+  let previousPose: MochiPose = 'resting'
+  $effect(() => {
+    const wasFloating = previousPose === 'floating'
+    previousPose = pose
+    if (!wasFloating || pose === 'floating' || reduced || !floatElement) return
+    const height = getComputedStyle(floatElement).getPropertyValue('--mochi-float-height')
+    const settle = floatElement.animate([{ translate: `0 calc(-1 * ${height})` }, { translate: '0 0' }], {
+      duration: FLOAT_SETTLE_MS,
+      easing: 'ease-in',
+    })
+    settle.onfinish = () => play('land')
+  })
+
+  function select() {
+    play(behaviour.tap)
+    onselect?.()
+  }
+</script>
+
+<button
+  type="button"
+  class="mochi"
+  data-pose={pose}
+  data-reduced={reduced || undefined}
+  aria-label={label ?? `a mochi: ${faceLabel(feeling.face)}`}
+  aria-pressed={pose === 'selected'}
+  style:--size={`${size}px`}
+  style:--squat={squatFor(feeling.average)}
+  style:--fill={fill}
+  style:--tilt={`${quirks.tilt}deg`}
+  style:--lopsided={`${quirks.lopsided}%`}
+  style:--starch-x={`${quirks.starchX}px`}
+  style:--starch-y={`${quirks.starchY}px`}
+  style:--face-shift={`${(quirks.faceShift / 40) * 100}%`}
+  style:--mochi-face-ink={usesLightInk ? 'var(--mochi-ink-on-dark)' : undefined}
+  onclick={select}
+>
+  <span class="shade"></span>
+  <span class="float" bind:this={floatElement}>
+    <span class="motion" bind:this={motionElement}>
+      <span class="body">
+        <MochiFace shape={face} bind:eyes />
+      </span>
+    </span>
+  </span>
+</button>
+
+<style>
+  .mochi {
+    position: relative;
+    display: block;
+    width: var(--size);
+    height: calc(var(--size) / var(--squat));
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition:
+      opacity 0.4s,
+      filter 0.4s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mochi:focus-visible {
+    outline: 2px solid var(--mochi-chosen);
+    outline-offset: 4px;
+    border-radius: 40%;
+  }
+
+  .float,
+  .motion,
+  .body {
+    position: absolute;
+    inset: 0;
+  }
+
+  .float,
+  .motion {
+    transform-origin: 50% 100%;
+  }
+
+  /* A soft dome, flat underneath, dusted with starch, with a shine and a shadow. */
+  .body {
+    rotate: var(--tilt);
+    transform-origin: 50% 100%;
+    border-radius:
+      calc(50% + var(--lopsided)) calc(50% - var(--lopsided)) 47% 47% /
+      64% 64% 36% 36%;
+    background:
+      radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
+      radial-gradient(circle at 50% 28%, var(--mochi-highlight), transparent 55%, var(--mochi-edge) 100%),
+      var(--fill);
+    box-shadow:
+      inset 0 calc(var(--size) * -0.05) calc(var(--size) * 0.09) var(--mochi-shade),
+      0 calc(var(--size) * 0.05) calc(var(--size) * 0.07) calc(var(--size) * -0.02) var(--mochi-shadow);
+  }
+
+  .body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: radial-gradient(var(--mochi-dust) 0.7px, transparent 1px);
+    background-size: 5px 6px;
+    background-position: var(--starch-x) var(--starch-y);
+    mask-image: radial-gradient(ellipse at 45% 20%, #000, transparent 65%);
+  }
+
+  .body :global(.face) {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--face-shift));
+    width: 84%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+
+  .shade {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: -4px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--mochi-shadow), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  [data-pose='dimmed'] {
+    opacity: var(--mochi-dimmed-opacity);
+    filter: saturate(var(--mochi-dimmed-saturation));
+  }
+
+  [data-pose='selected'] .body {
+    outline: 2px solid var(--mochi-chosen);
+    outline-offset: 3px;
+  }
+
+  [data-pose='floating'] {
+    z-index: 3;
+  }
+
+  [data-pose='floating'] .float {
+    filter: drop-shadow(0 0 5px var(--mochi-float-glow));
+    animation:
+      rise 0.5s ease-out both,
+      levitate 2.6s ease-in-out 0.5s infinite;
+  }
+
+  [data-pose='floating'] .shade {
+    opacity: 1;
+    animation: shade-breathe 2.6s ease-in-out 0.5s infinite;
+  }
+
+  [data-pose='floating'][data-reduced] .float,
+  [data-pose='floating'][data-reduced] .shade {
+    animation: none;
+    translate: 0 calc(-1 * var(--mochi-float-height));
+  }
+
+  [data-pose='floating'][data-reduced] .shade {
+    translate: none;
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 calc(-1 * var(--mochi-float-height));
+    }
+  }
+
+  @keyframes levitate {
+    0%,
+    100% {
+      translate: 0 calc(-1 * var(--mochi-float-height));
+    }
+    50% {
+      translate: 0 calc(-1 * var(--mochi-float-height) - 5px);
+    }
+  }
+
+  @keyframes shade-breathe {
+    50% {
+      scale: 0.8 1;
+      opacity: 0.7;
+    }
+  }
+</style>

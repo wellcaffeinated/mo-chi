@@ -21,4 +21,10 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
   { pattern: '/moments/:id/edit', load: () => import('../screens/moment-edit.svelte') },
   { pattern: '/people', load: () => import('../screens/people.svelte') },
   { pattern: '/stories/:kind/:key', load: () => import('../screens/story.svelte') },
+  // The component workbench (docs/component-workbench.md): prototypes with debug controls.
+  { pattern: '/workbench', load: () => import('../workbench/workbench-index.svelte') },
+  {
+    pattern: '/workbench/mochi',
+    load: () => import('../components/mochi/bench/mochi-bench.svelte'),
+  },
 ]
