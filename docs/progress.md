@@ -163,7 +163,10 @@ How to run workers, merge their branches and avoid this machine's process limits
   clocks, idle triggers that combine. The design brief's "The mochi" section is current.
   Next: component 2, the display case and shelves.
 - 2026-11-28: Display case and shelves on the workbench (`/workbench/display-case`): the
-  rotisserie roll with snapping and flicks, gold year posts whose labels fade before the
+  shelf roll with snapping and flicks, gold year posts whose labels fade before the
   shelves' name tags (the collision noted in the design brief), the case lowering for "all",
   the pencil case past today, keyboard arrows on the glass, and only the mochi near the
   screen drawn. Waiting for Jasper's feedback.
+- 2026-11-28: Jasper's notes on the case: the case itself (reflections, cornice pattern,
+  new gold shelf brackets) now moves with time as you walk past it, and the shelves no
+  longer tilt: they stay level and go round a pulley to the back of the case.

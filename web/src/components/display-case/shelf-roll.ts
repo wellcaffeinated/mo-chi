@@ -1,54 +1,59 @@
-// The shelves roll up the glass like a rotisserie (design brief, "Journey interactions"):
-// they slide up, the top one folds back under the cornice while the next one unfolds up from
-// the plinth. `roll` counts shelves: 0 shows the first shelf at the top, 1.5 is halfway
-// between the second and third.
-
-const DEGREES_PER_RADIAN = 180 / Math.PI
+// The shelves roll up the glass on a pulley, like a paternoster (design brief, "Journey
+// interactions"): they slide up the front of the case, and at the top each one goes round
+// the pulley to the back while the next one comes round the bottom pulley to the front. A
+// shelf always stays level, so its mochi never slide off. `roll` counts shelves: 0 shows the
+// first shelf at the top, 1.5 is halfway between the second and third.
 
 export interface CaseShape {
   /** How many whole shelves fit in the glass. */
   visibleShelves: number
   shelfHeight: number
+  /** How far back a shelf goes as it rounds a pulley, in pixels. */
+  depth: number
 }
 
 export interface ShelfPose {
-  /** Where the shelf's top edge sits in the glass, before it tilts. */
+  /** Where the shelf's top edge sits in the glass, at the front. */
   y: number
-  /** The edge it hinges on while folding. */
-  hinge: 'top' | 'middle' | 'bottom'
-  /** Tilt about that edge; negative folds the top back, positive leans the bottom out. */
-  angle: number
+  /** How far behind the front of the case, in pixels. */
+  depth: number
+  /** 1 at the front, fading to 0 as the shelf disappears round the back. */
+  opacity: number
 }
 
 /**
- * A shelf at `position` (its index minus the roll). Between 0 and visibleShelves - 1 it
- * lies flat. Leaving at the top or arriving at the bottom it folds, tilted so its
- * foreshortened height is exactly the room the flat shelves leave it (the cosine of the
- * tilt is its share of a shelf), so the glass is always full and nothing jumps.
+ * A shelf at `position` (its index minus the roll). Between 0 and visibleShelves - 1 it is
+ * at the front of the glass. Leaving at the top or arriving at the bottom it goes round a
+ * pulley: a quarter turn that carries it back into the case and a little up (or down),
+ * starting at the speed the flat shelves move, so nothing jumps at the hand-over.
  */
 export function shelfPose(position: number, shape: CaseShape): ShelfPose {
   const lastFlat = shape.visibleShelves - 1
   if (position < 0) {
-    return { y: 0, hinge: 'top', angle: -foldAngle(1 + position) }
+    return roundPulley({ from: 0, share: -position, direction: -1 }, shape)
   }
   if (position > lastFlat) {
-    return {
-      y: lastFlat * shape.shelfHeight,
-      hinge: 'bottom',
-      angle: foldAngle(shape.visibleShelves - position),
-    }
+    return roundPulley(
+      { from: lastFlat * shape.shelfHeight, share: position - lastFlat, direction: 1 },
+      shape,
+    )
   }
-  return { y: position * shape.shelfHeight, hinge: 'middle', angle: 0 }
+  return { y: position * shape.shelfHeight, depth: 0, opacity: 1 }
 }
 
-/** The tilt that shows `share` of a shelf's height. */
-function foldAngle(share: number) {
-  return Math.acos(clamp(share, 0, 1)) * DEGREES_PER_RADIAN
-}
-
-/** How much of a shelf's height shows in the glass at this pose. */
-export function shownHeight(pose: ShelfPose, shape: CaseShape) {
-  return shape.shelfHeight * Math.cos(pose.angle / DEGREES_PER_RADIAN)
+// A quarter turn of the pulley, by the share of a shelf rolled past the end.
+// The vertical travel is scaled by 2/π so it starts at one shelf height per shelf rolled.
+function roundPulley(
+  turn: { from: number; share: number; direction: 1 | -1 },
+  shape: CaseShape,
+): ShelfPose {
+  const angle = (Math.min(1, Math.max(0, turn.share)) * Math.PI) / 2
+  const rise = ((shape.shelfHeight * 2) / Math.PI) * Math.sin(angle)
+  return {
+    y: turn.from + turn.direction * rise,
+    depth: shape.depth * (1 - Math.cos(angle)),
+    opacity: Math.cos(angle),
+  }
 }
 
 /** True when any part of the shelf at `position` is in the glass. */

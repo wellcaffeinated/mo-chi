@@ -32,8 +32,9 @@
 </script>
 
 <script lang="ts">
-  // One glass shelf in the case: a gold-edged plate, a lacquer name tag that stays at the
-  // left of the glass, and the shelf's mochi on a strip that moves with time.
+  // One glass shelf in the case: a gold-edged plate on gold brackets, a lacquer name tag that
+  // stays at the left of the glass, and the shelf's mochi on a strip that moves with time.
+  // The plate and brackets belong to the case, so they pass by with it too.
   import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
   import { crossedLine } from '../../lib/scroll-triggers.ts'
   import Mochi from '../mochi/mochi.svelte'
@@ -83,6 +84,7 @@
 
 <div class="shelf">
   <span class="plate"></span>
+  <span class="brackets"></span>
   <div class="strip" style:width={`${trackWidth}px`}>
     {#each shown as spot, index (spot.item.id)}
       <div class="spot" style:left={`${spot.x}px`}>
@@ -112,6 +114,9 @@
   .shelf {
     --shelf-plate-height: 4px;
     --shelf-tag-max-width: 62%;
+    --shelf-bracket-height: 7px;
+    --shelf-bracket-width: 5px;
+    --shelf-bracket-spacing: 120px;
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
@@ -128,6 +133,23 @@
     box-shadow:
       0 1px 0 var(--gold),
       0 4px 8px rgb(0 0 0 / 10%);
+  }
+
+  /* Little gold brackets under the plate, spaced along the case. */
+  .brackets {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(-1 * var(--shelf-bracket-height));
+    height: var(--shelf-bracket-height);
+    background:
+      linear-gradient(
+          90deg,
+          var(--gold-light) 0,
+          var(--gold-dark) var(--shelf-bracket-width),
+          transparent var(--shelf-bracket-width)
+        )
+        calc(-1 * var(--case-offset)) 0 / var(--shelf-bracket-spacing) 100% repeat-x;
   }
 
   .strip {

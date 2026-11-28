@@ -78,6 +78,7 @@
     flick: DEFAULT_SNAP.flick,
     snapMs: DEFAULT_SNAP.durationMs,
     perspective: 560,
+    pulleyDepth: 120,
     idleSeconds: 1.5,
     randomIdle: true,
     wakeAtMiddle: true,
@@ -95,6 +96,7 @@
   let flick = $state(DEFAULTS.flick)
   let snapMs = $state(DEFAULTS.snapMs)
   let perspective = $state(DEFAULTS.perspective)
+  let pulleyDepth = $state(DEFAULTS.pulleyDepth)
   let idleSeconds = $state(DEFAULTS.idleSeconds)
   let randomIdle = $state(DEFAULTS.randomIdle)
   let wakeAtMiddle = $state(DEFAULTS.wakeAtMiddle)
@@ -153,7 +155,7 @@
   let sceneClientWidth = $state(390)
   const middleYear = $derived(track.yearAt(offset + sceneClientWidth / 2))
   const selected = $derived(selectedId ? momentById.get(selectedId) : undefined)
-  const furthestRoll = $derived(maxRoll(shelves.length, { visibleShelves, shelfHeight }))
+  const furthestRoll = $derived(maxRoll(shelves.length, { visibleShelves, shelfHeight, depth: pulleyDepth }))
   const maxOffset = $derived(Math.max(0, track.width - sceneClientWidth))
 
   // Start at today, as the journey does.
@@ -188,6 +190,7 @@
       flick,
       snapMs,
       perspective,
+      pulleyDepth,
       idleSeconds,
       randomIdle,
       wakeAtMiddle,
@@ -215,12 +218,13 @@
       <RangeField label="shelves in the glass" bind:value={visibleShelves} min={1} max={5} />
       <RangeField label="shelf height" bind:value={shelfHeight} min={50} max={130} unit="px" />
       <RangeField label="mochi size" bind:value={mochiSize} min={20} max={60} unit="px" />
-      <RangeField label="perspective of the fold" bind:value={perspective} min={200} max={2000} step={20} unit="px" />
+      <RangeField label="how far back round the pulley" bind:value={pulleyDepth} min={0} max={400} step={10} unit="px" />
+      <RangeField label="perspective (smaller: deeper)" bind:value={perspective} min={200} max={2000} step={20} unit="px" />
     </BenchGroup>
 
     <BenchGroup title="The roll">
       <RangeField label="roll (shelves)" bind:value={roll} min={0} max={Math.max(0.01, furthestRoll)} step={0.01} />
-      <p class="reading">Drag this to stop the fold anywhere. With snapping off, the shelves also stay where a drag lets go.</p>
+      <p class="reading">Drag this to stop a shelf anywhere, halfway round a pulley included. With snapping off, the shelves also stay where a drag lets go.</p>
       <ToggleField label="snap to whole shelves" bind:checked={snapEnabled} />
       <RangeField label="flick carries (shelves per px/ms)" bind:value={flick} min={0} max={12} step={0.5} disabled={!snapEnabled} />
       <RangeField label="snap time" bind:value={snapMs} min={0} max={900} step={10} unit="ms" />
@@ -239,7 +243,7 @@
 
     <BenchGroup title="Mochi">
       <SelectField label="highlight" bind:value={highlight} options={HIGHLIGHT_OPTIONS} />
-      <p class="reading">A stand-in for the cornice controls (component 5), to see floating mochi on folding shelves.</p>
+      <p class="reading">A stand-in for the cornice controls (component 5), to see floating mochi on shelves going round the pulley.</p>
       <ToggleField label="idle motions at random times" bind:checked={randomIdle} />
       <RangeField label="one mochi every" bind:value={idleSeconds} min={0.3} max={10} step={0.1} unit="s" disabled={!randomIdle} />
       <ToggleField label="idle motion on passing the middle" bind:checked={wakeAtMiddle} />
@@ -274,6 +278,7 @@
           lowered={grouping === 'all'}
           {visibleShelves}
           {shelfHeight}
+          {pulleyDepth}
           snap={{ enabled: snapEnabled, flick, durationMs: snapMs }}
           {wakeAtMiddle}
           {reduceMotion}

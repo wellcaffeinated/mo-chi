@@ -67,12 +67,15 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 ## Journey interactions
 
 - **Swipe sideways anywhere: move through time**, with momentum. Everything that belongs
-  to time moves 1:1: the case contents, the counter mochi, the windows, the noren and the
+  to time moves 1:1: the case itself (its glass reflections, cornice pattern and shelf
+  brackets, since you are walking past it) and its contents, the counter mochi, the windows, the noren and the
   ground and trees. The mountains and hills move more slowly (parallax). The sky, the
   hills' colour and the weather follow the season at the middle of the screen.
 - **Swipe up and down on the glass: roll the shelves.** Only the shelves move; the scene
-  stays put. They roll like a rotisserie: the top shelf folds back under the cornice
-  while the next one unfolds up from the plinth, and they snap to whole shelves.
+  stays put. They roll on a pulley, like a paternoster: the top shelf goes round to the
+  back of the case under the cornice while the next one comes round from the back above
+  the plinth, and they snap to whole shelves. Shelves always stay level, never tilting,
+  or the mochi would fall off (Jasper, 2026-11-28; the sketch's tilting fold is superseded).
 - **Drag along the ruler** to jump through the years.
 - **Group by** decides the shelves: one shelf per tag, person or place, biggest group
   first and the "none" group ("no tag", "just me", "no place") last. A moment sits on
@@ -203,9 +206,10 @@ These came out of many rounds of feedback (sketches L to X in
 - **Two kinds of seasonal colour.** The ground and the trees are coloured by their own
   date, so a scroll shows the seasons laid out along the years. The sky, hills and weather
   follow the date at the middle of the screen and blend smoothly between seasons.
-- **The rotisserie fold is exact.** A folding shelf's tilt is set so its foreshortened
-  height is exactly the space the other shelves leave (cosine of the tilt = its share of
-  a shelf), so the glass is always full and nothing jumps. See `shelfPose` in the sketch.
+- **The pulley is smooth.** A shelf rounding a pulley moves a quarter turn back into the
+  case, rising (or falling) at first at the same speed as the flat shelves, so nothing
+  jumps at the hand-over; it shades and fades as it goes back. See `shelfPose` in
+  `web/src/components/display-case/shelf-roll.ts`.
 - **Imprecise dates** ("2019", "March 2019") sit at mid-year or mid-month.
 - **Gestures pick an axis** after a few pixels of movement, so a diagonal swipe does one
   thing, not both.

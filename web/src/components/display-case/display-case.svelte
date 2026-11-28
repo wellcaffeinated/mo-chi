@@ -1,7 +1,7 @@
 <script lang="ts" module>
   /** How the shelves come to rest after a drag. */
   export interface SnapSettings {
-    /** Off: the shelves stop wherever they are let go, mid-fold included. */
+    /** Off: the shelves stop wherever they are let go, halfway round a pulley included. */
     enabled: boolean
     /** Shelves a flick of one pixel per millisecond carries on. */
     flick: number
@@ -36,6 +36,8 @@
     lowered?: boolean
     visibleShelves?: number
     shelfHeight?: number
+    /** How far back a shelf goes as it rounds the pulley at the top or bottom, in pixels. */
+    pulleyDepth?: number
     snap?: SnapSettings
     mochi: CaseMochiSettings
     /** Play idle motions as mochi pass the middle of the screen. */
@@ -57,6 +59,7 @@
     lowered = false,
     visibleShelves = 3,
     shelfHeight = 80,
+    pulleyDepth = 120,
     snap = DEFAULT_SNAP,
     mochi,
     wakeAtMiddle = true,
@@ -84,7 +87,7 @@
   const PAST_SILK_GAP_PX = 20
 
   let viewWidth = $state(390)
-  const shape = $derived({ visibleShelves, shelfHeight })
+  const shape = $derived({ visibleShelves, shelfHeight, depth: pulleyDepth })
   const maxOffset = $derived(Math.max(0, track.width - viewWidth))
   const glassHeight = $derived(lowered ? 0 : visibleShelves * shelfHeight)
   const leadIn = $derived(track.xOf(track.firstYear))
@@ -335,10 +338,10 @@
     {#each rolled as { shelf, pose } (shelf.key)}
       <div
         class="shelf-pose"
-        data-hinge={pose.hinge}
-        style:translate={`0 ${pose.y.toFixed(1)}px`}
-        style:rotate={`x ${pose.angle.toFixed(2)}deg`}
-        style:--fold={Math.abs(pose.angle) / 90}
+        data-behind={pose.depth > 0 || undefined}
+        style:transform={`translate3d(0, ${pose.y.toFixed(1)}px, ${(-pose.depth).toFixed(1)}px)`}
+        style:opacity={pose.opacity.toFixed(3)}
+        style:--behind={pulleyDepth > 0 ? pose.depth / pulleyDepth : 0}
       >
         <CaseShelf bind:this={shelfInstances[shelf.key]} {shelf} {offset} {viewWidth} trackWidth={track.width} {mochi} />
       </div>
@@ -350,7 +353,7 @@
         </span>
       {/each}
     </div>
-    <div class="front-glass"></div>
+    <div class="front-glass" style:width={`${track.width}px`}></div>
   </div>
 
   <div class="plinth">
@@ -420,7 +423,7 @@
           rgb(201 167 94 / 12%) 9.5px 10.5px,
           transparent 11px
         )
-        0 0 / 22px 11px,
+        calc(-1 * var(--case-offset)) 0 / 22px 11px,
       linear-gradient(var(--lacquer-light), var(--lacquer));
     box-shadow:
       inset 0 3px 0 -1px var(--gold-dark),
@@ -436,7 +439,8 @@
     top: 100%;
     height: 7px;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 0, var(--gold) 0 4px, var(--gold-dark) 4.5px 5px, transparent 5.5px) 0 0 / 14px 7px;
+    background: radial-gradient(circle at 50% 0, var(--gold) 0 4px, var(--gold-dark) 4.5px 5px, transparent 5.5px)
+      calc(-1 * var(--case-offset)) 0 / 14px 7px;
   }
 
   .glass {
@@ -444,6 +448,7 @@
     height: var(--case-glass-height);
     overflow: hidden;
     perspective: var(--case-perspective, 560px);
+    perspective-origin: var(--case-perspective-origin, 50% 30%);
     background: var(--glass);
     transition: height var(--case-move);
     outline: none;
@@ -463,24 +468,28 @@
     right: 0;
     top: 0;
     height: var(--case-shelf-height);
+    z-index: 1;
   }
 
-  [data-hinge='top'] {
-    transform-origin: 50% 0%;
+  /* Shelves at the front are drawn over the ones going round the back, and only they can
+     be tapped. */
+  .shelf-pose[data-behind] {
+    z-index: 0;
+    pointer-events: none;
   }
 
-  [data-hinge='bottom'] {
-    transform-origin: 50% 100%;
+  .shelf-pose[data-behind] :global(*) {
+    pointer-events: none;
   }
 
-  /* A folding shelf turns away from the light. */
+  /* A shelf going round the back moves into the shade of the case. */
   .shelf-pose::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: var(--glass-fold-shade);
-    opacity: var(--fold);
+    background: var(--glass-back-shade);
+    opacity: var(--behind);
   }
 
   .posts {
@@ -511,10 +520,12 @@
     text-shadow: 0 1px 0 rgb(255 255 255 / 60%);
   }
 
+  /* Reflections on the front glass, which pass by with the case as you walk along it. */
   .front-glass {
     position: absolute;
     z-index: 5;
-    inset: 0;
+    inset: 0 auto 0 0;
+    translate: calc(-1 * var(--case-offset)) 0;
     pointer-events: none;
     background: repeating-linear-gradient(
       110deg,
