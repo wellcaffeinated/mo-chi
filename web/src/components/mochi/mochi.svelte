@@ -78,13 +78,15 @@
 
   let motionElement: HTMLElement | undefined = $state()
   let floatElement: HTMLElement | undefined = $state()
+  let faceFeatures: SVGGElement | undefined = $state()
   let eyes: SVGGElement | undefined = $state()
   const running = new Map<MotionPart, Animation>()
 
   export function play(name: MotionName): Animation | null {
     if (reduced) return null
     const { part, keyframes, options } = motionFrames(name, { tuning, size })
-    const target = part === 'eyes' ? eyes : motionElement
+    const targets = { body: motionElement, face: faceFeatures, eyes }
+    const target = targets[part]
     if (!target) return null
     running.get(part)?.cancel()
     const animation = target.animate(keyframes, options)
@@ -139,7 +141,7 @@
   <span class="float" bind:this={floatElement}>
     <span class="motion" bind:this={motionElement}>
       <span class="body">
-        <MochiFace shape={face} bind:eyes />
+        <MochiFace shape={face} bind:features={faceFeatures} bind:eyes />
       </span>
     </span>
   </span>

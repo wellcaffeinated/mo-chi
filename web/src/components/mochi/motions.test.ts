@@ -16,6 +16,25 @@ describe('behaviourFor', () => {
   })
 })
 
+describe('nod', () => {
+  it('moves only the face', () => {
+    expect(MOTIONS.nod.part).toBe('face')
+  })
+})
+
+describe('hop', () => {
+  it('is a tiny, quick jump next to the leap', () => {
+    const peak = (name: 'hop' | 'leap') =>
+      Math.min(
+        ...motionFrames(name, { size: 100 }).keyframes.map((frame) =>
+          Number.parseFloat(String(frame.translate).split(' ')[1] ?? '0'),
+        ),
+      )
+    expect(peak('hop')).toBeGreaterThan(peak('leap') / 4)
+    expect(MOTIONS.hop.durationMs).toBeLessThan(MOTIONS.leap.durationMs / 2)
+  })
+})
+
 describe('sigh', () => {
   it('returns to its usual shape without squashing past it', () => {
     for (const name of ['sigh', 'sigh-heavy'] as const) {

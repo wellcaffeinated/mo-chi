@@ -23,7 +23,8 @@ export type MotionName =
   | 'jiggle'
 
 /** Which part of the mochi a motion moves. */
-export type MotionPart = 'body' | 'eyes'
+/** `face` moves every feature together; `eyes` only the eyes. */
+export type MotionPart = 'body' | 'face' | 'eyes'
 
 export interface MotionDefinition {
   part: MotionPart
@@ -127,6 +128,11 @@ function sighFrames(options: { depth: number; breathInUntil: number; holdUntil: 
 const LIGHT_SIGH = { durationMs: 1600, depth: 0.85, breathInUntil: 0.28, holdUntil: 0.36 }
 const HEAVY_SIGH = { durationMs: 3600, depth: 1.4, breathInUntil: 0.18, holdUntil: 0.26 }
 
+// A mildly happy mochi hops this many times its own width, at amount 1.
+const HOP_HEIGHT_PER_SIZE = 0.15
+// How far the face dips in a nod, in face units (the face is 40 across).
+const NOD_DIP = 1.8
+
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
   squish: {
     part: 'body',
@@ -226,31 +232,48 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
     easing: 'linear',
     keyframes: (amount, size) => leapFrames(amount, size, 0.12),
   },
+  // A mildly happy mochi's idle: a tiny jump that is over quickly.
   hop: {
     part: 'body',
-    durationMs: 600,
-    easing: 'cubic-bezier(.3, .7, .4, 1)',
-    keyframes: (amount) => [
-      { translate: '0 0', scale: `${1 + 0.15 * amount} ${1 - 0.15 * amount}` },
-      {
-        translate: `0 ${-14 * amount}px`,
-        scale: `${1 - 0.08 * amount} ${1 + 0.1 * amount}`,
-        offset: 0.35,
-      },
-      { translate: '0 0', scale: `${1 + 0.18 * amount} ${1 - 0.18 * amount}`, offset: 0.7 },
-      { translate: '0 0', scale: '1 1' },
-    ],
+    durationMs: 450,
+    easing: 'linear',
+    keyframes: (amount, size) => {
+      const height = HOP_HEIGHT_PER_SIZE * size * amount
+      return [
+        { offset: 0, translate: '0 0', scale: '1 1', easing: 'ease-out' },
+        {
+          offset: 0.12,
+          translate: '0 0',
+          scale: `${1 + 0.08 * amount} ${1 - 0.08 * amount}`,
+          easing: 'ease-out',
+        },
+        {
+          offset: 0.42,
+          translate: `0 ${-height}px`,
+          scale: `${1 - 0.03 * amount} ${1 + 0.05 * amount}`,
+          easing: 'ease-in',
+        },
+        {
+          offset: 0.72,
+          translate: '0 0',
+          scale: `${1 + 0.07 * amount} ${1 - 0.07 * amount}`,
+          easing: 'ease-out',
+        },
+        { offset: 1, translate: '0 0', scale: '1 1' },
+      ]
+    },
   },
+  // Two slow nods of the face alone; the body stays still. Distances are face units (of 40).
   nod: {
-    part: 'body',
+    part: 'face',
     durationMs: 1300,
     easing: 'ease-in-out',
     keyframes: (amount) => [
-      { scale: '1 1', rotate: '0deg' },
-      { scale: `1 ${1 - 0.06 * amount}`, rotate: `${2 * amount}deg`, offset: 0.25 },
-      { scale: '1 1', rotate: '0deg', offset: 0.5 },
-      { scale: `1 ${1 - 0.06 * amount}`, rotate: `${2 * amount}deg`, offset: 0.75 },
-      { scale: '1 1', rotate: '0deg' },
+      { translate: '0 0', scale: '1 1' },
+      { translate: `0 ${NOD_DIP * amount}px`, scale: `1 ${1 - 0.05 * amount}`, offset: 0.25 },
+      { translate: '0 0', scale: '1 1', offset: 0.5 },
+      { translate: `0 ${NOD_DIP * amount}px`, scale: `1 ${1 - 0.05 * amount}`, offset: 0.75 },
+      { translate: '0 0', scale: '1 1' },
     ],
   },
   drop: {
@@ -311,7 +334,7 @@ const TEMPERAMENT_BEHAVIOURS = {
   negative: { idle: 'sigh', tap: 'squish-soft' },
   neutral: { idle: 'blink', tap: 'squish' },
   plain: { idle: 'blink', tap: 'squish' },
-  positive: { idle: 'sway', tap: 'squish-wobble' },
+  positive: { idle: 'hop', tap: 'squish-wobble' },
   'very-positive': { idle: 'leap', tap: 'squish-bounce' },
 } as const satisfies Record<Temperament, Behaviour>
 

@@ -132,10 +132,12 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   | Very negative | A deep sigh: a bigger breath in and a long, slow exhale | A slow, heavy squish, slow to recover |
   | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | A soft squish, little rebound |
   | Neutral or plain | "Blink blink blink" | A plain squish |
-  | A bit positive | A gentle sway | A squish with a small wobble |
+  | A bit positive | A tiny, quick hop, a little bit of happiness | A squish with a small wobble |
   | Very positive | A leap: jumps very high (about its own width) and wiggles in the air | A deep squash, then the same leap |
 
-  The bounce belongs to the happiest mochi only, so it means something.
+  The big leap belongs to the happiest mochi only, so it means something. Motions grow with
+  the feeling: a little disappointment is a quick sigh, a heavy day a long one; a little
+  happiness a tiny hop, a wonderful day a leap. A sad nod moves only the face, never the body.
 - **When idle motions fire is a setting.** Default: each mochi on screen at a random
   moment, now and then, which feels quieter. In sketch X every mochi hops as it passes
   the middle of the screen, which is busy while scrolling. Other modes to offer: on
