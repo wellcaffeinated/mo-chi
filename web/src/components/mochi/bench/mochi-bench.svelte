@@ -8,12 +8,13 @@
   import ColourField from '../../../workbench/controls/colour-field.svelte'
   import RangeField from '../../../workbench/controls/range-field.svelte'
   import SelectField from '../../../workbench/controls/select-field.svelte'
+  import ToggleField from '../../../workbench/controls/toggle-field.svelte'
   import { DEFAULT_MIXED_SPREAD, type FeltMood, readFeeling } from '../../../lib/feeling.ts'
   import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
   import { createSeededRandom } from '../../../lib/seeded-random.ts'
   import Mochi, { DEFAULT_BLINK_SECONDS, DEFAULT_GLANCE_SECONDS, type MochiPose } from '../mochi.svelte'
   import { behaviourFor, MOTION_NAMES, type MotionName, type MotionTune } from '../motions.ts'
-  import CounterStrip, { type IdleTrigger } from './counter-strip.svelte'
+  import CounterStrip, { type IdleTrigger, type IdleTriggers } from './counter-strip.svelte'
   import MoodListEditor from './mood-list-editor.svelte'
 
   // Screens are given the api and the route's params; the workbench needs neither.
@@ -41,11 +42,12 @@
     { value: 'floating', label: 'floating (highlighted)' },
     { value: 'selected', label: 'selected' },
   ] as const satisfies readonly { value: MochiPose; label: string }[]
-  const TRIGGER_OPTIONS = [
-    { value: 'random', label: 'at random times' },
-    { value: 'passing-middle', label: 'passing the middle' },
-    { value: 'at-rest', label: 'when scrolling stops' },
-  ] as const satisfies readonly { value: IdleTrigger; label: string }[]
+  const TRIGGER_LABELS = {
+    random: 'at random times',
+    'passing-middle': 'passing the middle',
+    'at-rest': 'when scrolling stops',
+  } as const satisfies Record<IdleTrigger, string>
+  const TRIGGER_NAMES = ['random', 'passing-middle', 'at-rest'] as const satisfies readonly IdleTrigger[]
   type MotionPreference = 'system' | 'full' | 'reduced'
   const MOTION_PREFERENCE_OPTIONS = [
     { value: 'system', label: 'as the system says' },
@@ -63,7 +65,8 @@
   let pose: MochiPose = $state('resting')
   let quirkAmount = $state(1)
   let mixedSpread = $state(DEFAULT_MIXED_SPREAD)
-  let trigger: IdleTrigger = $state('random')
+  // By default idle motions play as mochi pass the middle, and at random times as well.
+  let triggers: IdleTriggers = $state({ random: true, 'passing-middle': true, 'at-rest': false })
   let idleSeconds = $state(1.5)
   let blinkSeconds = $state(DEFAULT_BLINK_SECONDS)
   let glanceSeconds = $state(DEFAULT_GLANCE_SECONDS)
@@ -114,8 +117,8 @@
   }
 
   function describeFeeling() {
-    const { idles, tap } = behaviourFor(feeling)
-    const motions = `idle: ${idles.join(' or ')}, tap: ${tap}`
+    const { idles, glances } = behaviourFor(feeling)
+    const motions = `idle and tap: ${idles.join(' or ')}${glances ? ', glances' : ''}`
     if (feeling.average === null) return `no valence: plain face. ${motions}`
     const blend = feeling.blend ? `, blend: ${feeling.blend}` : ''
     return `average ${feeling.average.toFixed(1)}, spread ${feeling.spread}, ${feeling.temperament}${blend}. ${motions}`
@@ -128,7 +131,7 @@
   async function copySettings() {
     const changedColours = Object.fromEntries(Object.entries(colours).filter(([variable, value]) => defaultColours[variable] !== value))
     const changedTuning = Object.fromEntries(MOTION_NAMES.filter(isTuned).map((name) => [name, tuning[name]]))
-    const settings = { colours: changedColours, tuning: changedTuning, quirkAmount, mixedSpread, idleSeconds, trigger, blinkSeconds, glanceSeconds }
+    const settings = { colours: changedColours, tuning: changedTuning, quirkAmount, mixedSpread, idleSeconds, triggers, blinkSeconds, glanceSeconds }
     await navigator.clipboard.writeText(JSON.stringify(settings, null, 2))
     copied = true
   }
@@ -155,8 +158,11 @@
     </BenchGroup>
 
     <BenchGroup title="Idle motions">
-      <SelectField label="fire" bind:value={trigger} options={TRIGGER_OPTIONS} />
-      <RangeField label="one mochi every" bind:value={idleSeconds} min={0.3} max={10} step={0.1} unit="s" disabled={trigger !== 'random'} />
+      <p class="reading">Fire idle motions (any combination):</p>
+      {#each TRIGGER_NAMES as name (name)}
+        <ToggleField label={TRIGGER_LABELS[name]} bind:checked={triggers[name]} />
+      {/each}
+      <RangeField label="one mochi every" bind:value={idleSeconds} min={0.3} max={10} step={0.1} unit="s" disabled={!triggers.random} />
       <RangeField label="open eyes blink about every (0: never)" bind:value={blinkSeconds} min={0} max={15} step={0.5} unit="s" />
       <RangeField label="happy mochi glance about every (0: never)" bind:value={glanceSeconds} min={0} max={20} step={0.5} unit="s" />
     </BenchGroup>
@@ -192,7 +198,7 @@
   <div class="sections" style={stageStyle}>
     <section>
       <h2>The big mochi</h2>
-      <p>Tap it for its tap response. The buttons play every motion.</p>
+      <p>Tap it for its valence animation (its idle motion). The buttons play every motion.</p>
       <div class="big">
         <Mochi
           bind:this={mochi}
@@ -206,7 +212,7 @@
           {reduceMotion}
           {blinkSeconds}
           {glanceSeconds}
-          idle={trigger === 'random' ? scheduler : null}
+          idle={triggers.random ? scheduler : null}
         />
       </div>
       <div class="motions">
@@ -227,14 +233,13 @@
               moods={[{ valence }]}
               seed={`scale-${valence}`}
               size={64}
-              tapPlays="idle"
               {quirkAmount}
               {mixedSpread}
               {tuning}
               {reduceMotion}
               {blinkSeconds}
               {glanceSeconds}
-              idle={trigger === 'random' ? scheduler : null}
+              idle={triggers.random ? scheduler : null}
             />
             <figcaption>{valence ?? 'none'}</figcaption>
           </figure>
@@ -258,7 +263,7 @@
               {reduceMotion}
               {blinkSeconds}
               {glanceSeconds}
-              idle={trigger === 'random' ? scheduler : null}
+              idle={triggers.random ? scheduler : null}
             />
             <figcaption>{example.name}<br /><small>{example.moods.map((mood) => mood.valence).join(' and ')}</small></figcaption>
           </figure>
@@ -272,13 +277,13 @@
         Mildly happy mochi with open eyes glance to one side now and then, each on its own
         clock; a happy, open-eyed neighbour there glances back.
       </p>
-      <CounterStrip moments={HAPPY_NEIGHBOURS} trigger="random" {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} {blinkSeconds} {glanceSeconds} />
+      <CounterStrip moments={HAPPY_NEIGHBOURS} triggers={{ random: true, 'passing-middle': false, 'at-rest': false }} {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} {blinkSeconds} {glanceSeconds} />
     </section>
 
     <section>
       <h2>On the counter</h2>
       <p>Scroll sideways to compare when idle motions fire. The dashed line is the middle of the screen.</p>
-      <CounterStrip moments={counterMoments} {trigger} {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} {blinkSeconds} {glanceSeconds} />
+      <CounterStrip moments={counterMoments} {triggers} {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} {blinkSeconds} {glanceSeconds} />
     </section>
   </div>
 </BenchLayout>

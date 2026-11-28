@@ -125,15 +125,15 @@ on the journey", which switches view, glides to its date and rolls its shelf int
 - **Small quirks** seeded from the moment's id (eye spacing, blush, a slight tilt, the
   lopsided shoulders) so no two mochi are identical, and each always looks the same.
 - **Temperament: the motions match the feeling.** Each valence band has its own idle
-  motion and its own response to a tap. Draft:
+  motion, its valence animation. Tapping a mochi plays the same motion. Draft:
 
-  | Feeling | Idle motion | When tapped |
-  |---|---|---|
-  | Very negative | A deep sigh: a bigger breath in and a long, slow exhale | A slow, heavy squish, slow to recover |
-  | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | A soft squish, little rebound |
-  | Neutral or plain | "Blink blink blink" | A plain squish |
-  | A bit positive | A tiny, quick hop, a little bit of happiness (glances run on their own clock, below) | A squish with a small wobble |
-  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) | A deep squash, then the same leap |
+  | Feeling | Idle motion (also played when tapped) |
+  |---|---|
+  | Very negative | A deep sigh: a bigger breath in and a long, slow exhale |
+  | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment |
+  | Neutral or plain | "Blink blink blink" |
+  | A bit positive | A tiny, quick hop, a little bit of happiness (glances run on their own clock, below) |
+  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) |
 
   The big leap belongs to the happiest mochi only, so it means something. Motions grow with
   the feeling: a little disappointment is a quick sigh, a heavy day a long one; a little
@@ -148,10 +148,9 @@ on the journey", which switches view, glides to its date and rolls its shelf int
 - **Open eyes blink.** Every mochi whose eyes are open dots (about -3 to +3, and the plain
   face) blinks once now and then, each on its own random clock, by default about every 5
   seconds give or take half. Arcs and squeezed eyes don't blink.
-- **When idle motions fire is a setting.** Default: each mochi on screen at a random
-  moment, now and then, which feels quieter. In sketch X every mochi hops as it passes
-  the middle of the screen, which is busy while scrolling. Other modes to offer: on
-  passing the middle, or a few near the middle when the view comes to rest.
+- **When idle motions fire is a setting, and the triggers combine.** Default: as each
+  mochi passes the middle of the screen, and also at random moments now and then. The
+  third trigger, a few near the middle when scrolling comes to rest, is off by default.
 - **Other motions:** drop and squash when added, pop up when the case lowers, float when
   highlighted, land with a squash when let go, jiggle in the baskets when you scroll.
   Jasper loves the bounce and squash; keep it soft, never frantic.
@@ -168,8 +167,11 @@ These came out of many rounds of feedback (sketches L to X in
 - **Feelings are colours, not shelves.**
 - **Feelings are read from valence, not mood names,** because people make their own
   moods (2026-11-28). Colour by valence, a gradient for mixed moods.
-- **Idle motions fire at random times by default, not on scroll.** Firing them all while
-  scrolling made sketch X busy (2026-11-28). The trigger stays configurable.
+- **Idle motions fire as mochi pass the middle and at random times, by default.** Sketch
+  X's hop on passing the middle felt busy while every mochi did the same hop; with each
+  mochi's own valence animation, Jasper wants it on, plus random times (2026-11-28). The
+  triggers stay configurable.
+- **A tap plays the mochi's valence animation**, the same motion as its idle (2026-11-28).
 - **No parallel paths, one per person.** That idea suits a social app; mo-chi is one
   person's memories.
 - **The windows move with the counter** ("we aren't on a train"). A fixed window frame

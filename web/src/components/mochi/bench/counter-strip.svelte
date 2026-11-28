@@ -1,5 +1,7 @@
 <script lang="ts" module>
   export type IdleTrigger = 'random' | 'passing-middle' | 'at-rest'
+  /** Which triggers are on; any combination. */
+  export type IdleTriggers = Record<IdleTrigger, boolean>
 </script>
 
 <script lang="ts">
@@ -12,7 +14,7 @@
 
   interface Props {
     moments: readonly { id: string; moods: FeltMood[] }[]
-    trigger: IdleTrigger
+    triggers: IdleTriggers
     scheduler: IdleScheduler | null
     tuning: MotionTuning
     quirkAmount: number
@@ -24,7 +26,7 @@
 
   let {
     moments,
-    trigger,
+    triggers,
     scheduler,
     tuning,
     quirkAmount,
@@ -65,12 +67,12 @@
 
   function onscroll(event: Event & { currentTarget: HTMLElement }) {
     const middle = middleOf(event.currentTarget)
-    if (trigger === 'passing-middle' && lastMiddle !== null) {
+    if (triggers['passing-middle'] && lastMiddle !== null) {
       wake(crossedLine({ from: lastMiddle, to: middle, positions }))
     }
     lastMiddle = middle
     clearTimeout(restTimer)
-    if (trigger === 'at-rest') {
+    if (triggers['at-rest']) {
       restTimer = setTimeout(() => wake(nearestTo({ line: middle, positions, count: WAKE_AT_REST })), REST_AFTER_MS)
     }
   }
@@ -92,7 +94,7 @@
           {reduceMotion}
           {blinkSeconds}
           {glanceSeconds}
-          idle={trigger === 'random' ? scheduler : null}
+          idle={triggers.random ? scheduler : null}
           onglance={(direction) => acknowledgeLater(index + direction, oppositeOf(direction))}
         />
       </div>

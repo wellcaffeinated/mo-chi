@@ -5,7 +5,6 @@ describe('behaviourFor', () => {
   it('keeps the bounce for the happiest mochi', () => {
     expect(behaviourFor({ temperament: 'very-positive', blend: null })).toEqual({
       idles: ['leap'],
-      tap: 'squish-bounce',
       glances: false,
     })
     expect(behaviourFor({ temperament: 'very-negative', blend: null }).idles).toEqual([

@@ -418,24 +418,23 @@ export const MOTION_NAMES = Object.keys(MOTIONS) as MotionName[]
 interface Behaviour {
   /** Idle motions to pick from at random. */
   idles: readonly MotionName[]
-  tap: MotionName
   /** Glances at its neighbours now and then, on its own clock (if its eyes are open). */
   glances: boolean
 }
 
 // The bounce belongs to the happiest mochi only, so it means something.
 const TEMPERAMENT_BEHAVIOURS = {
-  'very-negative': { idles: ['sigh-heavy'], tap: 'squish-heavy', glances: false },
-  negative: { idles: ['sigh'], tap: 'squish-soft', glances: false },
-  neutral: { idles: ['blink'], tap: 'squish', glances: false },
-  plain: { idles: ['blink'], tap: 'squish', glances: false },
-  positive: { idles: ['hop'], tap: 'squish-wobble', glances: true },
-  'very-positive': { idles: ['leap'], tap: 'squish-bounce', glances: false },
+  'very-negative': { idles: ['sigh-heavy'], glances: false },
+  negative: { idles: ['sigh'], glances: false },
+  neutral: { idles: ['blink'], glances: false },
+  plain: { idles: ['blink'], glances: false },
+  positive: { idles: ['hop'], glances: true },
+  'very-positive': { idles: ['leap'], glances: false },
 } as const satisfies Record<Temperament, Behaviour>
 
 const BLEND_BEHAVIOURS = {
-  'happy-tear': { idles: ['blink'], tap: 'squish-wobble', glances: false },
-  'sad-nod': { idles: ['nod'], tap: 'squish-soft', glances: false },
+  'happy-tear': { idles: ['blink'], glances: false },
+  'sad-nod': { idles: ['nod'], glances: false },
 } as const satisfies Record<Blend, Behaviour>
 
 export function behaviourFor(feeling: {
