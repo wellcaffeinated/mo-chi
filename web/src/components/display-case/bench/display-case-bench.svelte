@@ -55,7 +55,7 @@
     '--case-body': 'var(--ivory)',
     '--case-body-light': 'var(--ivory-light)',
     '--case-ink': '#4d4552',
-    '--case-pattern': '#8db8de',
+    '--case-pattern': '#f0a3bf',
     '--case-pattern-strength': '40%',
   }
   const LACQUER = {

@@ -77,13 +77,13 @@
   --case-body: var(--ivory);
   --case-body-light: var(--ivory-light);
   --case-ink: #4d4552;
-  /* The wave pattern on the cornice: a soft blue on the ivory, to go with the trim. */
-  --case-pattern: #8db8de;
+  /* The wave pattern on the cornice: a soft pink on the ivory, to go with the trim. */
+  --case-pattern: #f0a3bf;
   --case-pattern-strength: 40%;
-  /* The cornice's mouldings and fringe: baby blue beside the steel (Jasper, 2026-11-28; gold
-     and a yellow pattern were tried first). */
-  --case-trim: #a9d0ef;
-  --case-trim-dark: #6f9fc8;
+  /* The cornice's mouldings and fringe: candy pink beside the steel (Jasper, 2026-11-28;
+     gold with a yellow pattern and baby blue with a blue one were tried first). */
+  --case-trim: #f48fb5;
+  --case-trim-dark: #d0638e;
   --metal: var(--steel);
   --metal-light: var(--steel-light);
   --metal-dark: var(--steel-dark);
