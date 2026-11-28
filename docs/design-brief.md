@@ -158,7 +158,7 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   shared idle clock they were far too rare. A happy, open-eyed neighbour on that side
   glances back a moment later; the answer never starts another glance, so it can't ripple
   down the case. On the case the mochi are small, so glances there look further (2.5 times)
-  and come more often (about every 3.5 seconds), or they go unnoticed (Jasper, 2026-11-28).
+  or they go unnoticed, and come about every 7 seconds (Jasper, 2026-11-28).
 - **A tapped mochi glows** softly in warm light, rather than wearing an outline (Jasper,
   2026-11-28). Keyboard focus still shows an outline.
 - **Open eyes blink.** Every mochi whose eyes are open dots (about -3 to +3, and the plain

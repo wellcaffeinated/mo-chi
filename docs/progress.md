@@ -170,7 +170,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 - 2026-11-28: Jasper's notes on the case: the case itself (reflections, cornice pattern,
   new gold shelf brackets) now moves with time as you walk past it, and the shelves no
   longer tilt: they stay level and go round a pulley to the back of the case. A tapped
-  mochi now glows instead of wearing an outline, and glances on the case are bigger and
+  mochi now glows instead of wearing an outline, and glances on the case are bigger (every 7 s, Jasper) and
   more frequent. New defaults from Jasper: four shelves in view, 70 px high, 100 px back
   round the pulley, a year 1200 px wide. Floating (highlighted) mochi no longer do idle
   motions.

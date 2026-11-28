@@ -82,9 +82,9 @@
     idleSeconds: 1.5,
     randomIdle: true,
     wakeAtMiddle: true,
-    // Mochi on the case are small, so their glances are bigger and more often than the
-    // mochi's own defaults, or they are hard to notice.
-    glanceSeconds: 3.5,
+    // Mochi on the case are small, so their glances look further than the mochi's own
+    // default, or they are hard to notice. How often: Jasper's choice, 2026-11-28.
+    glanceSeconds: 7,
     glanceAmount: 2.5,
   }
 
