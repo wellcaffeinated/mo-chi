@@ -43,7 +43,7 @@ Merged into main on 2026-11-27 (991f96b). Next: Phase 4 (mochi theme and polish)
 ## Open questions for Jasper
 
 1. Create a private GitHub repo `wellcaffeinated/mo-chi` and push? (No remote yet.)
-2. Phase 4 look: 2-3 sketch variants first, or go straight to the default pastel theme?
+2. Phase 4 look: pick a direction from the sketches in `docs/sketches/` (A Clear day, after MyLife; B Tsukimi; C Keepsake), or mix them. Brief from Jasper (2026-11-27): cute but introspective, with a touch of elegance; every style value a CSS variable.
 3. Track D: hostname, `wrangler login`, Access apps (including the `/u/` bypass).
 
 How to run workers, merge their branches and avoid this machine's process limits:

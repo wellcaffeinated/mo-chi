@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch B: Tsukimi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.frame {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--foreground, #1f1f24);
+  background: var(--background, #f4f4f6);
+  padding: 20px 16px 28px;
+}
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 70ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Sketch B tokens: moon-viewing at dusk. ---- */
+.sketch-b {
+  --dusk-top: oklch(0.33 0.07 290);
+  --dusk-bottom: oklch(0.23 0.05 270);
+  --moon: #f3ead6;
+  --text: #ece7f6;
+  --text-soft: #aaa4c9;
+  --surface: rgb(255 255 255 / 6%);
+  --surface-line: rgb(255 255 255 / 11%);
+  --skewer: #cdb68b;
+
+  /* the dango colours: sakura, moon white, matcha; plus two dusk tones for low days */
+  --mood-1: #9aa1cc;
+  --mood-2: #c7c0ea;
+  --mood-3: #b9d7a6;
+  --mood-4: #f4eee0;
+  --mood-5: #f4b4c4;
+  --mochi-line: #2a2645;
+  --mochi-ink: #2a2645;
+  --mochi-blush: #f08fa8;
+
+  --font-title: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --radius-photo: 18px;
+  --radius-control: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 18px; --space-5: 26px;
+  --bead: 34px;
+  --phone-width: 340px;
+  --phone-height: 720px;
+}
+
+.sketch-b .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px;
+  background: linear-gradient(var(--dusk-top), var(--dusk-bottom));
+  color: var(--text); font-family: var(--font-body);
+  box-shadow: 0 0 0 8px #15131f, 0 18px 40px rgb(0 0 0 / 25%);
+}
+.sketch-b .mochi { width: var(--mochi-size, var(--bead)); height: var(--mochi-size, var(--bead)); flex: none; }
+.sketch-b .face-1 { --mochi-body: var(--mood-1); }
+.sketch-b .face-2 { --mochi-body: var(--mood-2); }
+.sketch-b .face-3 { --mochi-body: var(--mood-3); }
+.sketch-b .face-4 { --mochi-body: var(--mood-4); }
+.sketch-b .face-5 { --mochi-body: var(--mood-5); }
+.sketch-b .face-0 { --mochi-body: var(--mood-4); }
+
+.sketch-b .bar { display: flex; justify-content: space-between; align-items: center; padding: 20px var(--space-4) 0; }
+.sketch-b .ghost {
+  width: 38px; height: 38px; border-radius: var(--radius-control); display: grid; place-items: center;
+  border: 1px solid var(--surface-line); background: var(--surface); color: var(--text); font-size: 16px;
+}
+.sketch-b .add { background: var(--moon); color: var(--mochi-ink); border-color: var(--moon); font-size: 20px; }
+.sketch-b .brand { font-family: var(--font-title); font-weight: 700; font-size: 17px; letter-spacing: 0.04em; }
+
+/* the year, under its moon */
+.sketch-b .year { position: relative; margin: var(--space-4) var(--space-4) var(--space-3); height: 92px; }
+.sketch-b .year::before {
+  content: ""; position: absolute; right: 14px; top: 0; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffaf0, var(--moon) 55%, color-mix(in oklch, var(--moon) 70%, var(--dusk-top)));
+  box-shadow: 0 0 40px color-mix(in oklch, var(--moon) 35%, transparent);
+}
+.sketch-b .year b { position: absolute; left: 0; bottom: 4px; font-family: var(--font-title); font-size: 54px; font-weight: 500; line-height: 1; }
+.sketch-b .year span { position: absolute; left: 4px; bottom: -14px; font-size: 12px; color: var(--text-soft); }
+
+/* the skewer */
+.sketch-b .stick { list-style: none; margin: var(--space-5) 0 0; padding: 0 var(--space-4) 0 0; position: relative; }
+.sketch-b .stick::before {
+  content: ""; position: absolute; left: calc(var(--space-4) + var(--bead) / 2 - 1.5px); top: -18px; bottom: 0;
+  width: 3px; border-radius: 3px; background: var(--skewer); opacity: 0.75;
+}
+.sketch-b .stick li { display: grid; grid-template-columns: var(--bead) 1fr; gap: var(--space-3); padding: 0 0 var(--space-5) var(--space-4); position: relative; }
+.sketch-b .stick .mochi { filter: drop-shadow(0 3px 6px rgb(0 0 0 / 30%)); }
+.sketch-b .moment { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); align-items: start;
+  & time { grid-column: 1 / -1; font-size: 12px; color: var(--text-soft); }
+  & h3 { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 18px; line-height: 1.35; text-wrap: balance; }
+  & .thumb { width: 62px; height: 62px; border-radius: 14px; grid-row: 2 / span 2; grid-column: 2; }
+  & .line { grid-column: 1; margin: 2px 0 0; font-size: 12.5px; color: var(--text-soft); }
+  & q { display: block; grid-column: 1 / -1; margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--text); opacity: 0.85; quotes: "“" "”"; text-wrap: pretty; }
+}
+.sketch-b .tabs {
+  position: absolute; left: 50%; translate: -50% 0; bottom: 18px;
+  display: flex; gap: 4px; padding: 5px; border-radius: var(--radius-control);
+  background: color-mix(in oklch, var(--dusk-bottom) 70%, transparent); backdrop-filter: blur(12px);
+  border: 1px solid var(--surface-line); font-size: 13px;
+  & span { padding: 7px 14px; border-radius: var(--radius-control); color: var(--text-soft); }
+  & .on { background: var(--moon); color: var(--mochi-ink); font-weight: 700; }
+}
+
+/* detail */
+.sketch-b .hero { position: relative; height: 270px; }
+.sketch-b .hero .photo { position: absolute; inset: 0;
+  mask-image: linear-gradient(black 55%, transparent); }
+.sketch-b .hero .bar { position: relative; }
+.sketch-b .hero .ghost { background: color-mix(in oklch, var(--dusk-bottom) 55%, transparent); backdrop-filter: blur(8px); }
+.sketch-b .detail { padding: 0 var(--space-4); margin-top: -40px; position: relative; display: grid; gap: var(--space-3); }
+.sketch-b .detail h1 { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 27px; line-height: 1.3; text-wrap: balance; }
+.sketch-b .when { margin: 0; font-size: 13px; color: var(--text-soft); }
+.sketch-b .note { margin: var(--space-2) 0; font-size: 16px; line-height: 1.85; text-wrap: pretty; }
+.sketch-b .felt { display: flex; align-items: center; gap: 14px; position: relative; padding: var(--space-2) 0 22px var(--space-3); width: fit-content;
+  &::before { content: ""; position: absolute; left: 0; right: -18px; top: calc(var(--space-2) + 21px); height: 3px; border-radius: 3px; background: var(--skewer); opacity: 0.75; }
+  & figure { margin: 0; position: relative; }
+  & .mochi { position: relative; }
+  & figcaption { position: absolute; top: 48px; left: 50%; translate: -50% 0; font-size: 11.5px; color: var(--text-soft); white-space: nowrap; }
+}
+.sketch-b .who { display: flex; flex-wrap: wrap; gap: 6px; }
+.sketch-b .soft-chip { font-size: 12.5px; padding: 4px 11px; border-radius: var(--radius-control); border: 1px solid var(--surface-line); background: var(--surface); }
+
+/* add */
+.sketch-b .form { padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-4); }
+.sketch-b .form h2 { margin: 0; font-family: var(--font-title); font-size: 24px; font-weight: 700; }
+.sketch-b .ask { display: grid; gap: 6px;
+  & > span { font-family: var(--font-title); font-size: 15px; color: var(--text-soft); } }
+.sketch-b .line-input {
+  background: none; border: none; border-bottom: 1px solid var(--surface-line); color: var(--text);
+  font-family: var(--font-body); font-size: 16px; padding: 6px 0; width: 100%;
+}
+.sketch-b textarea.line-input { field-sizing: content; min-height: 2lh; resize: none; line-height: 1.7; }
+.sketch-b .beads { display: flex; flex-wrap: wrap; gap: 10px 4px; }
+.sketch-b .beads label {
+  display: grid; justify-items: center; gap: 2px; width: 46px; font-size: 11px; color: var(--text-soft); cursor: pointer;
+  & input { display: none; }
+  & .mochi { opacity: 0.45; transition: opacity 0.2s, scale 0.2s; }
+  &:has(input:checked) { color: var(--text); & .mochi { opacity: 1; scale: 1.12; } }
+}
+.sketch-b .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.sketch-b .keep { justify-self: center; background: var(--moon); color: var(--mochi-ink); border: none; border-radius: var(--radius-control); padding: 12px 30px; font-family: var(--font-title); font-weight: 700; font-size: 16px; }
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Five mochi, squished and low (1) to round and beaming (5). Colours come from
+         --mochi-body, --mochi-line, --mochi-blush and --mochi-ink on the element using them. -->
+    <symbol id="mochi-0" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23" rx="15" ry="12.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26 L22.5 26" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-1" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="27" rx="17.5" ry="9" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <path d="M13.5 25.5 l3 -1 M26.5 25.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 30.5 Q20 28 23.5 30.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-2" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="25.5" rx="16.5" ry="10.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15" cy="24" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="24" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 29.3 Q20 27.6 23 29.3" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-3" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23.5" rx="15.5" ry="12" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="22" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="22" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26.5 L22.5 26.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mochi-4" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="22.5" rx="15" ry="13.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12" cy="24.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="24.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="21" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 25 Q20 28.5 23.5 25" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-5" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="21.5" rx="14.5" ry="15" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="11.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 20 Q15.5 18 17.5 20 M22.5 20 Q24.5 18 26.5 20" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 23.5 Q20 29.5 24.5 23.5 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <h1>B · Tsukimi</h1>
+  <p>Moon-viewing at dusk. The quietest of the three: the timeline is a skewer of dango, one mochi per moment in the colour of how it felt, and the note gets the most room. Titles in a mincho serif for the elegance; the cute lives in the faces and the moon.</p>
+  <div class="phones sketch-b">
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="ghost">☰</span><span class="brand">mo-chi</span><span class="ghost add">+</span></div>
+        <div class="year"><b>2025</b><span>31 moments so far</span></div>
+        <ol class="stick">
+          <li>
+            <svg class="mochi face-5"><use href="#mochi-5"/></svg>
+            <div class="moment">
+              <time>Saturday 8 March</time>
+              <h3>Maya's first podium at the climbing comp</h3>
+              <div class="thumb" style="background: radial-gradient(circle at 25% 35%, #f7a8b8 0 9%, transparent 10%), radial-gradient(circle at 70% 30%, #9fd3c7 0 8%, transparent 9%), radial-gradient(circle at 60% 72%, #ffd27f 0 9%, transparent 10%), linear-gradient(160deg, #d9d2c8, #b8aea2)"></div>
+              <p class="line">Joe Rockheads, with Dani, Dev and Maya</p>
+            </div>
+          </li>
+          <li>
+            <svg class="mochi face-4"><use href="#mochi-4"/></svg>
+            <div class="moment">
+              <time>Friday 14 February</time>
+              <h3>Lantern walk on the Toronto Islands</h3>
+              <p class="line">with Sam</p>
+              <q>The ferry was nearly empty. We counted lanterns until we lost count.</q>
+            </div>
+          </li>
+          <li>
+            <svg class="mochi face-2"><use href="#mochi-2"/></svg>
+            <div class="moment">
+              <time>January</time>
+              <h3>Said goodbye to Biscuit</h3>
+              <p class="line">Home, with Sam</p>
+            </div>
+          </li>
+        </ol>
+        <nav class="tabs"><span class="on">Moments</span><span>People</span><span>Places</span></nav>
+      </div>
+      <figcaption>Timeline: a skewer of moments under the year's moon.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="hero">
+          <div class="photo" style="background: radial-gradient(circle at 20% 30%, #f7a8b8 0 7%, transparent 8%), radial-gradient(circle at 62% 22%, #9fd3c7 0 6%, transparent 7%), radial-gradient(circle at 78% 54%, #ffd27f 0 7%, transparent 8%), radial-gradient(circle at 35% 62%, #b9a7f2 0 6%, transparent 7%), linear-gradient(160deg, #e9e4dc, #b9b0a6)"></div>
+          <div class="bar"><span class="ghost">←</span><span class="ghost">✎</span></div>
+        </div>
+        <div class="detail">
+          <h1>Maya's first podium at the climbing comp</h1>
+          <p class="when">Saturday 8 March 2025, a year ago. Joe Rockheads.</p>
+          <p class="note">Maya took second. She is insufferable about it, and she earned it. Dev cried a little at the medals and says he didn't.</p>
+          <div class="felt">
+            <figure><svg class="mochi face-5" style="--mochi-size:44px"><use href="#mochi-5"/></svg><figcaption>excited</figcaption></figure>
+            <figure><svg class="mochi face-5" style="--mochi-size:44px"><use href="#mochi-4"/></svg><figcaption>proud</figcaption></figure>
+          </div>
+          <div class="who"><span class="soft-chip">Dani Kowalski</span><span class="soft-chip">Dev Shah</span><span class="soft-chip">Maya Chen</span><span class="soft-chip">#climbing</span></div>
+        </div>
+      </div>
+      <figcaption>A moment: the note leads; moods sit on their own skewer.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="ghost">✕</span><span class="brand">A new mochi</span><span style="width:38px"></span></div>
+        <form class="form" onsubmit="return false">
+          <label class="ask"><span>What happened?</span><input class="line-input" value="Lantern walk on the Toronto Islands"></label>
+          <label class="ask"><span>When?</span><input class="line-input" value="Friday 14 February 2025"></label>
+          <div class="ask"><span>How did it feel?</span>
+            <div class="beads">
+              <label><input type="checkbox"><svg class="mochi face-5"><use href="#mochi-5"/></svg>happy</label>
+              <label><input type="checkbox" checked><svg class="mochi face-4"><use href="#mochi-4"/></svg>content</label>
+              <label><input type="checkbox" checked><svg class="mochi face-3"><use href="#mochi-3"/></svg>calm</label>
+              <label><input type="checkbox"><svg class="mochi face-3"><use href="#mochi-4"/></svg>nostalgic</label>
+              <label><input type="checkbox"><svg class="mochi face-2"><use href="#mochi-2"/></svg>tired</label>
+              <label><input type="checkbox"><svg class="mochi face-1"><use href="#mochi-1"/></svg>sad</label>
+            </div>
+          </div>
+          <div class="pair">
+            <label class="ask"><span>Where?</span><input class="line-input" value="Toronto Islands"></label>
+            <label class="ask"><span>With whom?</span><input class="line-input" value="Sam Rivera"></label>
+          </div>
+          <label class="ask"><span>What do you want to remember?</span><textarea class="line-input">The ferry was nearly empty. We counted lanterns until we lost count.</textarea></label>
+          <button class="keep">Keep this mochi</button>
+        </form>
+      </div>
+      <figcaption>Adding: gentle questions instead of field labels.</figcaption>
+    </figure>
+
+  </div>
+</div>
+</body>
+</html>
