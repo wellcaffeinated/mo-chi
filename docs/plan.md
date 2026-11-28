@@ -90,8 +90,9 @@ Use the default unless Jasper says otherwise. Each is cheap to change later.
    HEIC on Safari (unverified: test on Sarah's phone). Over MCP, `upload_attachment`
    rejects HEIC with a message telling the agent to convert to JPEG first.
 6. **OPEN: limits.** Default: 20 MB per file; JPEG, PNG, WebP and GIF.
-7. **OPEN: Sarah's look and feel.** Default: pastel mochi palette (section 8). Jasper may
-   want 2 or 3 sketch variants before Phase 4.
+7. **Sarah's look and feel: decided 2026-11-28.** Jasper chose the mochi shop from the
+   sketches; [design-brief.md](design-brief.md) describes it and supersedes the "Mochi
+   theme" defaults in section 8 where they disagree.
 8. **OPEN: Sarah's birth date** (for "you were 27" on a moment, MyLife-style). Default:
    leave the feature out unless Jasper provides it.
 
@@ -630,7 +631,7 @@ page and people list follow a few days later.
 
 Depends on: Phase 3 screens existing. Can start with design tokens in parallel.
 
-1. **OPEN 7:** if Jasper wants options, make 2 or 3 static sketches first.
+1. Sketches: done; the chosen design is in [design-brief.md](design-brief.md).
 2. Design tokens (colours, radii, type), applied to all screens.
 3. Mood mochi SVGs, app icon, empty states, loading states, welcome card.
 4. Check on iPhone Safari (Sarah's likely device): safe areas, the home-screen launch,

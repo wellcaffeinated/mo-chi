@@ -1,0 +1,201 @@
+# mo-chi design brief: the mochi shop
+
+The look and interaction design Jasper chose for mo-chi on 2026-11-28. The working
+reference is the sketch [sketches/x-shop-windows.html](sketches/x-shop-windows.html): open it
+in a browser, it is live. This brief explains what the sketch is trying to do, so the design
+can be fine-tuned and built without losing the point. Where this brief and the sketch
+disagree, this brief wins; where the brief is silent, the sketch shows the intent.
+
+Jasper will fine-tune many elements. Treat the structure and the reasons below as settled
+and the exact colours, sizes and ornaments as drafts.
+
+## The idea in one paragraph
+
+Each moment is a soft mochi with a face. Your mochi are kept in a long glass display case
+in a sweet shop, and you walk along the counter through your life: left is the past, right
+is today. The shop has windows, and through them you see the seasons turning outside,
+year after year. Above the counter you can light up the mochi you care about (everything
+with Sam, every sad day), and they float. A second view, the baskets, puts the same mochi
+into one basket per group on the shop wall, so a collection ("all my sad mochi") can be
+seen at once.
+
+## Goals
+
+The UI must get across three things at once. Every element should serve at least one.
+
+1. **Time is passing.** The seasons outside, the years carved on the case and hung on the
+   noren, quiet years that are just empty glass, and the unbuilt case past today.
+2. **You are collecting moments.** Mochi kept in a case, gathered into baskets, counted on
+   price tags.
+3. **Mochi.** The moments are mochi, the setting is a wagashi (Japanese sweet) shop, and
+   the pun "a mochi" for a moment carries through the copy.
+
+Tone, from Jasper (2026-11-27): cute but introspective, with a touch of elegance. Every
+style value is a CSS variable, so the look can be retuned without touching components.
+
+## The world
+
+You are inside the shop, walking along the counter. You are not looking out of one fixed
+window, and you are not on a train: the windows are part of the shop wall and pass by with
+the counter, and the landscape outside moves more slowly behind them, as distant things do.
+Everything that is not a window (the top bar, the menus, the screen edges) is the shop's
+wall.
+
+There are two views of the same shop, switched at the top: **journey** and **baskets**.
+
+## Journey view, top to bottom
+
+1. **Shop wall with the controls.** App bar (menu, journey/baskets switch, add). Below it,
+   the season and year in the middle of the screen ("Late autumn, 2026", "3 years ago")
+   and the **group by** control: all, tags, people, places.
+2. **Windows and the landscape.** A row of windows in the wall, three per year, so every
+   year starts with a window. The first window of each year has an indigo noren
+   (shop-door curtain) with the year on it. Through the windows: sky, far mountains,
+   hills, ground and trees, layered for parallax. Each window has its own frame, a thin
+   gold inner edge, faint reflections and frost in its corners in winter; the snow,
+   petals, seeds and leaves fall only behind the glass.
+3. **Counter top.** Empty while the case has shelves. In "all" mode every mochi sits here.
+4. **Cornice (the case's top rail).** Black lacquer with gold. It holds the highlight
+   controls in two rows: what to highlight by (moods, people, places, tags), then which
+   one ("sad", "Sam"), each with a count.
+5. **Glass case with shelves.** One shelf per group, three in view. Gold year posts run
+   through the case.
+6. **Plinth (the base), flush with the bottom of the screen.** A gold ruler of all the
+   years, with a frame showing the stretch on screen, and ‹ › buttons to step between
+   highlighted mochi.
+
+## Journey interactions
+
+- **Swipe sideways anywhere: move through time**, with momentum. Everything that belongs
+  to time moves 1:1: the case contents, the counter mochi, the windows, the noren and the
+  ground and trees. The mountains and hills move more slowly (parallax). The sky, the
+  hills' colour and the weather follow the season at the middle of the screen.
+- **Swipe up and down on the glass: roll the shelves.** Only the shelves move; the scene
+  stays put. They roll like a rotisserie: the top shelf folds back under the cornice
+  while the next one unfolds up from the plinth, and they snap to whole shelves.
+- **Drag along the ruler** to jump through the years.
+- **Group by** decides the shelves: one shelf per tag, person or place, biggest group
+  first and the "none" group ("no tag", "just me", "no place") last. A moment sits on
+  every shelf it belongs to. **All** lowers the case down onto its base, the shelves
+  disappear and every mochi sits on the counter, piled where moments are close in time.
+- **Highlight**: pick a kind, then a value. Matching mochi rise and float gently above
+  their own shelf with a soft shadow below them, and the rest dim. The ruler shows only
+  the matches, and ‹ › walk to the next one, rolling its shelf into view. "None" lets
+  them settle back down.
+- **Tap a mochi** to open its details in a sheet over the sky.
+- **+** adds a mochi: the view glides to today and the new mochi drops into place.
+
+## Baskets view
+
+The shop wall with lacquer shelves. One woven basket per group, grouped by moods, tags,
+people or places, two to a shelf, scrolled vertically. Each basket has a paper price tag
+with the group's name and count ("sad, 2 mochi"). The mochi pile up on top of the
+basket's rim (never inside it, where they would be hidden) and tumble in with soft
+physics when a basket first scrolls into view. Tapping one opens its details with "See it
+on the journey", which switches view, glides to its date and rolls its shelf into view.
+
+## The mochi
+
+- **Body:** a soft dome, flat underneath, dusted with starch, with a shine and a shadow.
+- **Face and shape show how the moment felt:** five faces from squished to beaming, plus a
+  plain face when no mood has a valence; heavier days are squatter. The face comes from
+  the moods' average valence (plan section 5).
+- **Colour also shows the feeling:** the colour of the moment's first mood (happy yellow,
+  content green, sad rain-blue, and so on). Moods therefore never need shelves.
+- **Motion vocabulary:** squish when tapped, hop when passing the middle of the screen on
+  the counter, drop and squash when added, pop up when the case lowers, float when
+  highlighted, land with a squash when let go, jiggle in the baskets when you scroll.
+  Jasper loves the bounce and squash; keep it soft, never frantic.
+
+## Decisions and their reasons
+
+These came out of many rounds of feedback (sketches L to X in
+[sketches/](sketches/)). Don't undo them without asking Jasper.
+
+- **Highlighted mochi float on their own shelf; they do not move to the counter.**
+  Lifting them onto the counter (sketches T to U) defeated the point of the shelves.
+- **You can't highlight by the kind the shelves group by.** It would only repeat the
+  shelves.
+- **Feelings are colours, not shelves.**
+- **No parallel paths, one per person.** That idea suits a social app; mo-chi is one
+  person's memories.
+- **The windows move with the counter** ("we aren't on a train"). A fixed window frame
+  looked like riding past the scenery.
+- **The case is ornate.** Plain wood looked corny; lacquer and gold is the current answer,
+  open to fine-tuning. The glass effect is liked: keep it.
+- **The case sits flush with the bottom and holds the ruler in its base,** to save screen
+  space; the scenery sits above the case so the case never hides it.
+- **Labels are plural:** tags, people, places, moods.
+- **Collections live in the baskets view.** The journey is for time; the baskets are for
+  "show me all of X".
+
+## Subtleties that make it work
+
+- **Honest time.** Time is never compressed: a quiet year is a full year of empty glass
+  and turning seasons. That emptiness is part of the introspective tone.
+- **Past today the case is only drawn in pencil, on blank silk,** with "still to come".
+  The past fades in from blank silk on the left too.
+- **Two kinds of seasonal colour.** The ground and the trees are coloured by their own
+  date, so a scroll shows the seasons laid out along the years. The sky, hills and weather
+  follow the date at the middle of the screen and blend smoothly between seasons.
+- **The rotisserie fold is exact.** A folding shelf's tilt is set so its foreshortened
+  height is exactly the space the other shelves leave (cosine of the tilt = its share of
+  a shelf), so the glass is always full and nothing jumps. See `shelfPose` in the sketch.
+- **Imprecise dates** ("2019", "March 2019") sit at mid-year or mid-month.
+- **Gestures pick an axis** after a few pixels of movement, so a diagonal swipe does one
+  thing, not both.
+- **Scrolling is wind.** It blows the falling weather and swings the noren.
+- **The world is quiet unless you act.** The only motion you didn't cause is the weather
+  and the slow bob of highlighted mochi.
+
+## Styling
+
+- Every colour, size, radius, shadow and duration is a CSS variable on the sketch's root
+  (`.sketch-x` and `.mochi-sketch`). Components expose their own variables that default
+  to the shared tokens.
+- Current palette: rice-white mochi flavours, black lacquer with a plum depth, warm gold,
+  indigo noren, a pale paper wall, pastel seasons outside. All are drafts.
+- Type: Yomogi (handwritten) for the season line and price tags, Shippori Mincho for the
+  gold plaques, noren and year labels, Zen Maru Gothic for body text.
+- Reduced motion turns off the weather, hops, floats and drops; highlighted mochi then sit
+  raised without bobbing.
+
+## Open questions and known gaps
+
+For Jasper:
+
+- The shop wall's colour.
+- Each mood's colour. The current ones are placeholders, and happy and proud look too
+  alike. Each mood could get a colour Sarah picks, next to its valence.
+- A moment with several moods takes the first mood's colour but sits in every one of its
+  mood baskets. Is that right?
+- How this replaces the screens in plan section 8 (timeline, filters, person page): the
+  journey and baskets cover the timeline and much of filtering and the story pages, but
+  that has not been decided. The add form and the moment page are not designed in this
+  style yet.
+
+Known rough edges in the sketch:
+
+- A year post's label collides with a shelf's name tag when both are at the left edge.
+- In "all" mode the windows show a lot of empty ground below the trees.
+- Moments are sparse in time, so a screenful of shelves often holds only a few mochi.
+
+For whoever builds it:
+
+- Untested on a real phone. Touch feel, two-axis swiping, and the performance of CSS
+  masks, 3D shelf transforms and very wide strips on iPhone Safari all need checking
+  (plan Phase 4, step 4).
+- The sketch renders whole years of DOM at once. The app should only render what is near
+  the screen.
+- Gestures need accessible alternatives. The ruler has the slider role but no keyboard
+  support yet, the shelves need buttons or a keyboard path, and opening a mochi must work
+  by keyboard.
+
+## Where things are in the sketch
+
+The sketch is one self-contained HTML file; read it rather than copying it wholesale.
+Useful parts: `createJourney` (time strips, shelves, highlight, gestures), `shelfPose` (the
+rotisserie), `windowImages` and `sizeWindows` (the moving windows), `createBaskets` and
+`createPile` (basket physics), `createWeather`, `sceneColoursAt` and `SEASON_KEYS`
+(seasons), `mochiHtml`, `FLAVOUR_FOR_MOOD` and `SQUAT_FOR_FEELING` (the mochi). Earlier
+sketches show the path here; [progress.md](progress.md) lists them.
