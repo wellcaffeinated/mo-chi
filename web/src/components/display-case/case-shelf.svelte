@@ -178,12 +178,11 @@
     pointer-events: auto;
   }
 
-  /* The name tag hangs by a metal thread from a pin at the top of the shelf; it stays at the
+  /* The name tag hangs by a thread from a pin at the top of the shelf; it stays at the
      left of the glass while the mochi pass behind it. */
   .tag-hanger {
     --hanging-sign-thread-height: 10px;
     --hanging-sign-knot-inset: 5px;
-    --hanging-sign-thread: var(--metal-dark);
     --hanging-sign-pin-size: 5px;
     position: absolute;
     z-index: 4;
