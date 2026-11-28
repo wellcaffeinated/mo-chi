@@ -211,13 +211,13 @@ These came out of many rounds of feedback (sketches L to X in
 - **Honest time.** Time is never compressed: a quiet year is a full year of empty glass
   and turning seasons. That emptiness is part of the introspective tone.
 - **Past today a curtain is drawn inside the glass,** from under the cornice to the plinth, indigo in soft folds,
-  with "still to come" on a small paper sign hung on it by a light hay thread, tied at the sign's
+  with "still to come" on a small paper sign hung on it by a hay-coloured thread, tied at the sign's
   top corners and hanging from one steel pin in the middle (Jasper, 2026-11-28; it replaced
   the sketch's pencil case on blank silk). Moving through time is wind: the curtain leans
   with it and settles, and the sign swings about its pin. The past fades in from blank
   silk on the left.
 - **The shelves' name tags hang the same way** (Jasper, 2026-11-28): name tags on the same
-  light hay thread from a pin at the top of each shelf, swinging with the wind a little out of step
+  hay-coloured thread from a pin at the top of each shelf, swinging with the wind a little out of step
   with each other. Both use `web/src/components/hanging-sign.svelte`.
 - **Two kinds of seasonal colour.** The ground and the trees are coloured by their own
   date, so a scroll shows the seasons laid out along the years. The sky, hills and weather

@@ -22,7 +22,7 @@
     --thread-height: var(--hanging-sign-thread-height, 22px);
     --knot-inset: var(--hanging-sign-knot-inset, 6px);
     --thread: var(--hanging-sign-thread, var(--sign-thread));
-    --thread-width: var(--hanging-sign-thread-width, 1.2);
+    --thread-width: var(--hanging-sign-thread-width, 1.5);
     --pin-size: var(--hanging-sign-pin-size, 7px);
     position: relative;
     display: flex;
