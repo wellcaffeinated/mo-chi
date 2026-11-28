@@ -377,6 +377,16 @@
         </span>
       {/each}
     </div>
+    <div class="curtain-strip" style:width={`${track.width}px`}>
+      <div
+        class="curtain"
+        style:left={`${track.todayX + CURTAIN_GAP_PX}px`}
+        style:width={`${stillToCome}px`}
+        style:--curtain-sway={`${sway.toFixed(2)}deg`}
+      >
+        <span class="mark">still to come</span>
+      </div>
+    </div>
     <div class="front-glass" style:width={`${track.width}px`}></div>
   </div>
 
@@ -386,15 +396,6 @@
 
   <div class="edges" style:width={`${track.width}px`}>
     <div class="past-silk" style:width={`${leadIn - PAST_SILK_GAP_PX}px`}></div>
-    <div
-      class="curtain"
-      style:left={`${track.todayX + CURTAIN_GAP_PX}px`}
-      style:width={`${stillToCome}px`}
-      style:--curtain-sway={`${sway.toFixed(2)}deg`}
-    >
-      <div class="cloth"><span class="mark">still to come</span></div>
-      <span class="rod"></span>
-    </div>
   </div>
 </div>
 
@@ -403,7 +404,6 @@
     --case-cornice-height: 64px;
     --case-plinth-height: 82px;
     --case-counter-height: 150px;
-    --case-curtain-rod-height: 6px;
     --case-post-width: 3px;
     position: relative;
     overflow: visible;
@@ -575,8 +575,7 @@
     box-shadow: inset 0 3px 0 -1px var(--gold-dark);
   }
 
-  /* The past fades in from blank silk on the left; past today a curtain hangs across the
-     case and the counter above it. */
+  /* The past fades in from blank silk on the left. */
   .edges {
     position: absolute;
     z-index: 7;
@@ -595,16 +594,21 @@
     background: linear-gradient(90deg, var(--silk) 50%, transparent);
   }
 
-  .curtain {
+  /* Past today a curtain hangs inside the glass, from under the cornice to the plinth,
+     behind the front glass's reflections. */
+  .curtain-strip {
     position: absolute;
-    top: calc(-1 * var(--case-counter-height));
-    bottom: 0;
+    z-index: 3;
+    inset: 0 auto 0 0;
+    translate: calc(-1 * var(--case-offset)) 0;
+    pointer-events: none;
   }
 
-  /* Indigo cloth in soft vertical folds, hung from the rod, leaning with the wind. */
-  .cloth {
+  /* Indigo cloth in soft vertical folds, leaning with the wind. */
+  .curtain {
     position: absolute;
-    inset: calc(var(--case-curtain-rod-height) / 2) 0 0;
+    top: 0;
+    bottom: 0;
     transform-origin: 50% 0;
     transform: skewX(var(--curtain-sway, 0deg));
     background:
@@ -617,7 +621,6 @@
         var(--curtain) 24px,
         var(--curtain-dark) 34px
       );
-    border-radius: 10px 0 0 0;
     box-shadow:
       -10px 0 16px -4px rgb(20 14 18 / 35%),
       inset 6px 0 8px -4px rgb(0 0 0 / 35%);
@@ -625,36 +628,12 @@
 
   .mark {
     position: absolute;
-    top: 46px;
+    top: 28px;
     left: 34px;
     font-family: var(--font-hand);
     font-size: 18px;
     color: var(--curtain-mark);
     white-space: nowrap;
     opacity: 0.9;
-  }
-
-  .rod {
-    position: absolute;
-    top: 0;
-    left: -8px;
-    right: 0;
-    height: var(--case-curtain-rod-height);
-    border-radius: 3px;
-    background: linear-gradient(var(--gold-light), var(--gold) 50%, var(--gold-dark));
-    box-shadow: 0 2px 3px rgb(0 0 0 / 25%);
-  }
-
-  /* The rod's finial. */
-  .rod::before {
-    content: '';
-    position: absolute;
-    left: -5px;
-    top: 50%;
-    width: 12px;
-    height: 12px;
-    translate: 0 -50%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold) 55%, var(--gold-dark));
   }
 </style>

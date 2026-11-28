@@ -206,7 +206,7 @@ These came out of many rounds of feedback (sketches L to X in
 
 - **Honest time.** Time is never compressed: a quiet year is a full year of empty glass
   and turning seasons. That emptiness is part of the introspective tone.
-- **Past today a curtain is drawn across the case,** indigo in soft folds on a gold rod,
+- **Past today a curtain is drawn inside the glass,** from under the cornice to the plinth, indigo in soft folds,
   with "still to come" on it (Jasper, 2026-11-28; it replaced the sketch's pencil case on
   blank silk). Moving through time is wind: the curtain leans with it and settles. The
   past fades in from blank silk on the left.
