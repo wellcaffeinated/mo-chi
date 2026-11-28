@@ -14,7 +14,7 @@
 <script lang="ts">
   // The glass display case of the journey (design brief, "Journey view"): a lacquer cornice,
   // glass shelves that roll like a rotisserie, gold year posts, a lacquer plinth flush with
-  // the bottom, and past today the case drawn only in pencil on blank silk. In "all" mode the
+  // the bottom, and past today a curtain is drawn across what is still to come. In "all" mode the
   // case lowers onto its base and the mochi sit on the counter above it.
   //
   // Sideways drags move through time (`offset`), up and down drags on the glass roll the
@@ -82,8 +82,10 @@
   // A year post's label fades out as it reaches the shelves' name tags at the left.
   const POST_LABEL_FADE = { from: 24, to: 150 }
   const POST_DRAW_MARGIN_PX = 60
-  // The pencil case past today starts a little after today's last mochi.
-  const PENCIL_GAP_PX = 16
+  // The curtain past today hangs a little after today's last mochi.
+  const CURTAIN_GAP_PX = 16
+  // Moving through time is wind on the curtain: it leans with the movement, then settles.
+  const CURTAIN_SWAY = { degreesPerPx: 0.08, mostDegrees: 6, settlePerFrame: 0.88, stillBelow: 0.05 }
   const PAST_SILK_GAP_PX = 20
 
   let viewWidth = $state(390)
@@ -124,6 +126,7 @@
     const before = offset
     offset = clamped
     wakePassed(before, clamped)
+    blowCurtain(clamped - before)
     return clamped === target
   }
 
@@ -133,6 +136,27 @@
     for (const { shelf } of rolled) {
       shelfInstances[shelf.key]?.wakeCrossed({ from: before + middle, to: after + middle })
     }
+  }
+
+  let sway = $state(0)
+  let swayFrame = 0
+  $effect(() => () => cancelAnimationFrame(swayFrame))
+
+  function blowCurtain(moved: number) {
+    if (reduceMotion || moved === 0) return
+    const { degreesPerPx, mostDegrees } = CURTAIN_SWAY
+    sway = Math.max(-mostDegrees, Math.min(mostDegrees, sway - moved * degreesPerPx))
+    if (!swayFrame) swayFrame = requestAnimationFrame(settleCurtain)
+  }
+
+  function settleCurtain() {
+    sway *= CURTAIN_SWAY.settlePerFrame
+    if (Math.abs(sway) < CURTAIN_SWAY.stillBelow) {
+      sway = 0
+      swayFrame = 0
+      return
+    }
+    swayFrame = requestAnimationFrame(settleCurtain)
   }
 
   /** Glides to a time position. */
@@ -362,13 +386,14 @@
 
   <div class="edges" style:width={`${track.width}px`}>
     <div class="past-silk" style:width={`${leadIn - PAST_SILK_GAP_PX}px`}></div>
-    <div class="future" style:left={`${track.todayX + PENCIL_GAP_PX}px`} style:width={`${stillToCome}px`}>
-      <em>still to come</em>
-      <div class="pencil">
-        {#each { length: Math.max(0, visibleShelves - 1) } as _line, index (index)}
-          <span style:top={`calc(var(--case-cornice-height) + ${shelfHeight * (index + 1)}px)`}></span>
-        {/each}
-      </div>
+    <div
+      class="curtain"
+      style:left={`${track.todayX + CURTAIN_GAP_PX}px`}
+      style:width={`${stillToCome}px`}
+      style:--curtain-sway={`${sway.toFixed(2)}deg`}
+    >
+      <div class="cloth"><span class="mark">still to come</span></div>
+      <span class="rod"></span>
     </div>
   </div>
 </div>
@@ -378,8 +403,7 @@
     --case-cornice-height: 64px;
     --case-plinth-height: 82px;
     --case-counter-height: 150px;
-    --case-pencil-left: 90px;
-    --case-pencil-width: 160px;
+    --case-curtain-rod-height: 6px;
     --case-post-width: 3px;
     position: relative;
     overflow: visible;
@@ -551,8 +575,8 @@
     box-shadow: inset 0 3px 0 -1px var(--gold-dark);
   }
 
-  /* Blank silk: the past fades in from it on the left, and past today the case is only
-     drawn in pencil. */
+  /* The past fades in from blank silk on the left; past today a curtain hangs across the
+     case and the counter above it. */
   .edges {
     position: absolute;
     z-index: 7;
@@ -563,53 +587,74 @@
     pointer-events: none;
   }
 
-  .past-silk,
-  .future {
+  .past-silk {
     position: absolute;
     top: 0;
     bottom: 0;
-  }
-
-  .past-silk {
     left: 0;
     background: linear-gradient(90deg, var(--silk) 50%, transparent);
   }
 
-  .future {
-    background: linear-gradient(90deg, transparent, var(--silk) 70px);
+  .curtain {
+    position: absolute;
+    top: calc(-1 * var(--case-counter-height));
+    bottom: 0;
   }
 
-  .future em {
+  /* Indigo cloth in soft vertical folds, hung from the rod, leaning with the wind. */
+  .cloth {
     position: absolute;
-    left: calc(var(--case-pencil-left) + 20px);
-    bottom: calc(100% + 16px);
-    font-style: normal;
+    inset: calc(var(--case-curtain-rod-height) / 2) 0 0;
+    transform-origin: 50% 0;
+    transform: skewX(var(--curtain-sway, 0deg));
+    background:
+      linear-gradient(rgb(0 0 0 / 28%), transparent 18px),
+      repeating-linear-gradient(
+        90deg,
+        var(--curtain-dark) 0,
+        var(--curtain) 10px,
+        var(--curtain-light) 17px,
+        var(--curtain) 24px,
+        var(--curtain-dark) 34px
+      );
+    border-radius: 10px 0 0 0;
+    box-shadow:
+      -10px 0 16px -4px rgb(20 14 18 / 35%),
+      inset 6px 0 8px -4px rgb(0 0 0 / 35%);
+  }
+
+  .mark {
+    position: absolute;
+    top: 46px;
+    left: 34px;
     font-family: var(--font-hand);
-    font-size: 17px;
-    color: var(--color-ink-soft);
+    font-size: 18px;
+    color: var(--curtain-mark);
     white-space: nowrap;
+    opacity: 0.9;
   }
 
-  .pencil {
+  .rod {
     position: absolute;
-    left: var(--case-pencil-left);
-    width: var(--case-pencil-width);
     top: 0;
-    bottom: 8px;
-    border: 1.5px dashed var(--pencil);
-    border-left: none;
-    border-radius: 0 8px 8px 0;
-  }
-
-  .pencil span {
-    position: absolute;
-    left: 0;
+    left: -8px;
     right: 0;
-    border-top: 1.5px dashed var(--pencil);
-    transition: opacity 0.4s;
+    height: var(--case-curtain-rod-height);
+    border-radius: 3px;
+    background: linear-gradient(var(--gold-light), var(--gold) 50%, var(--gold-dark));
+    box-shadow: 0 2px 3px rgb(0 0 0 / 25%);
   }
 
-  [data-lowered] .pencil span {
-    opacity: 0;
+  /* The rod's finial. */
+  .rod::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold) 55%, var(--gold-dark));
   }
 </style>

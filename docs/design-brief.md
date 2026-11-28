@@ -206,8 +206,10 @@ These came out of many rounds of feedback (sketches L to X in
 
 - **Honest time.** Time is never compressed: a quiet year is a full year of empty glass
   and turning seasons. That emptiness is part of the introspective tone.
-- **Past today the case is only drawn in pencil, on blank silk,** with "still to come".
-  The past fades in from blank silk on the left too.
+- **Past today a curtain is drawn across the case,** indigo in soft folds on a gold rod,
+  with "still to come" on it (Jasper, 2026-11-28; it replaced the sketch's pencil case on
+  blank silk). Moving through time is wind: the curtain leans with it and settles. The
+  past fades in from blank silk on the left.
 - **Two kinds of seasonal colour.** The ground and the trees are coloured by their own
   date, so a scroll shows the seasons laid out along the years. The sky, hills and weather
   follow the date at the middle of the screen and blend smoothly between seasons.

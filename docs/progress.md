@@ -172,5 +172,6 @@ How to run workers, merge their branches and avoid this machine's process limits
   longer tilt: they stay level and go round a pulley to the back of the case. A tapped
   mochi now glows instead of wearing an outline, and glances on the case look further
   (2.5 times) and come about every 7 seconds. New defaults from Jasper: four shelves in view, 70 px high, 100 px back
-  round the pulley, a year 1200 px wide. Floating (highlighted) mochi no longer do idle
+  round the pulley, a year 1200 px wide. Past today a curtain now hangs across the case
+  instead of the pencil case on silk. Floating (highlighted) mochi no longer do idle
   motions.

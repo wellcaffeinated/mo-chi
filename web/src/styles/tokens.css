@@ -60,7 +60,7 @@
   --mochi-dimmed-saturation: 0.55;
 
   /* The display case (components/display-case): black lacquer with a plum depth and warm
-     gold, glass shelves, the case past today drawn in pencil on blank silk. Drafts. */
+     gold, glass shelves, and past today an indigo curtain. Drafts. */
   --lacquer: #231a20;
   --lacquer-light: #3b2c34;
   --gold: #c9a75e;
@@ -71,7 +71,10 @@
   --glass-shelf: rgb(255 255 255 / 55%);
   --glass-shine: rgb(255 255 255 / 15%);
   --glass-back-shade: rgb(35 26 32 / 30%);
-  --pencil: rgb(60 64 76 / 38%);
+  --curtain: #2f4470;
+  --curtain-dark: #233457;
+  --curtain-light: #3d5687;
+  --curtain-mark: #f4f1ea;
   --silk: #eef0f1;
   --font-plaque: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --font-hand: "Yomogi", "Comic Sans MS", cursive;

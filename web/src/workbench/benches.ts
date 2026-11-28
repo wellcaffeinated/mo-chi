@@ -15,6 +15,6 @@ export const BENCHES: readonly Bench[] = [
     path: '/workbench/display-case',
     name: 'Display case and shelves',
     summary:
-      'The lacquer case, rolling shelves, year posts, lowering for "all", the pencil case past today.',
+      'The lacquer case, rolling shelves, year posts, lowering for "all", the curtain past today.',
   },
 ]

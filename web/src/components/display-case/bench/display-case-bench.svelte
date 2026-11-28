@@ -59,7 +59,7 @@
   const LONG_NAME_TAIL = ' and the long walk home along the water afterwards'
   const LEAD_IN = 170
   const STILL_TO_COME = 360
-  // Today starts this far from the left of the screen, so the pencil case shows beside it.
+  // Today starts this far from the left of the screen, so the curtain shows beside it.
   const TODAY_FROM_LEFT = 160
   const NUDGE = { within: 26, by: 24 }
   const COUNTER_MOCHI_SIZE = 42
