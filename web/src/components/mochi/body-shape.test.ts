@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { quirksFor, shineFor, squatFor } from './body-shape.ts'
-
-describe('shineFor', () => {
-  it('is glossy from about neutral up and matte on the darkest days', () => {
-    expect(shineFor(3)).toBe(1)
-    expect(shineFor(null)).toBe(1)
-    expect(shineFor(-5)).toBe(0)
-    expect(shineFor(-3)).toBeGreaterThan(0)
-    expect(shineFor(-3)).toBeLessThan(1)
-  })
-})
+import { NO_QUIRKS, quirksFor, squatFor } from './body-shape.ts'
 
 describe('squatFor', () => {
   it('is flatter for heavier days', () => {
@@ -25,10 +15,10 @@ describe('quirksFor', () => {
     expect(quirksFor('moment-1')).not.toEqual(quirksFor('moment-2'))
   })
 
-  it('has no quirks at amount 0, apart from the starch offset', () => {
-    const { starchX, starchY, ...quirks } = quirksFor('moment-1', { amount: 0 })
+  it('has no quirks at amount 0', () => {
+    const quirks = quirksFor('moment-1', { amount: 0 })
     // === treats -0 as 0, where toEqual would not
     expect(Object.values(quirks).every((value) => value === 0)).toBe(true)
-    expect(starchX + starchY).toBeGreaterThan(0)
+    expect(Object.keys(quirks)).toEqual(Object.keys(NO_QUIRKS))
   })
 })

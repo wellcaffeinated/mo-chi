@@ -43,11 +43,12 @@
   --mochi-ink-on-dark: #f4ede9;
   --mochi-blush: rgb(236 116 140 / 55%);
   --mochi-tear: #9cc7ee;
-  --mochi-shine: rgb(255 255 255 / 80%);
-  --mochi-highlight: rgb(255 255 255 / 35%);
+  /* The shine is the mochi's own colour mixed with this much white, never pure white. */
+  --mochi-shine-lightness: 75%;
+  --mochi-shine-strength: 85%;
+  --mochi-highlight-strength: 40%;
   --mochi-shade: rgb(90 45 60 / 18%);
   --mochi-edge: rgb(90 48 64 / 16%);
-  --mochi-dust: rgb(255 255 255 / 55%);
   --mochi-shadow: rgb(60 30 40 / 24%);
   --mochi-float-height: 18px;
   --mochi-float-glow: rgb(255 236 180 / 70%);

@@ -7,7 +7,7 @@ describe('behaviourFor', () => {
       idle: 'leap',
       tap: 'squish-bounce',
     })
-    expect(behaviourFor({ temperament: 'very-negative', blend: null }).idle).toBe('shiver')
+    expect(behaviourFor({ temperament: 'very-negative', blend: null }).idle).toBe('sigh-heavy')
     expect(behaviourFor({ temperament: 'neutral', blend: null }).idle).toBe('blink')
   })
 

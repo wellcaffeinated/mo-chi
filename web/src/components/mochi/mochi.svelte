@@ -6,9 +6,9 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { type FeltMood, readFeeling } from '../../lib/feeling.ts'
   import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
-  import { colourFill, moodColours } from '../../lib/mood-colours.ts'
+  import { colourFill, moodColours, valenceColour } from '../../lib/mood-colours.ts'
   import { faceLabel } from '../../lib/moods.ts'
-  import { quirksFor, shineFor, squatFor } from './body-shape.ts'
+  import { quirksFor, squatFor } from './body-shape.ts'
   import { faceShape } from './face-shape.ts'
   import MochiFace from './mochi-face.svelte'
   import { behaviourFor, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
@@ -55,7 +55,11 @@
   const FLOAT_SETTLE_MS = 280
 
   const feeling = $derived(readFeeling(moods, { mixedSpread }))
-  const fill = $derived(colourFill(moodColours(moods)))
+  const colours = $derived(moodColours(moods))
+  const fill = $derived(colourFill(colours))
+  // The shine is a light tint of the mochi's own colour: its one colour, or for a mixed
+  // moment the colour of its average.
+  const tint = $derived(colours.length === 1 ? colours[0] : valenceColour(feeling.average))
   const quirks = $derived(quirksFor(seed, { amount: quirkAmount }))
   const face = $derived(
     faceShape({
@@ -120,12 +124,10 @@
   aria-pressed={pose === 'selected'}
   style:--size={`${size}px`}
   style:--squat={squatFor(feeling.average)}
-  style:--shine={shineFor(feeling.average)}
+  style:--tint={tint}
   style:--fill={fill}
   style:--tilt={`${quirks.tilt}deg`}
   style:--lopsided={`${quirks.lopsided}%`}
-  style:--starch-x={`${quirks.starchX}px`}
-  style:--starch-y={`${quirks.starchY}px`}
   style:--face-shift={`${(quirks.faceShift / 40) * 100}%`}
   style:--mochi-face-ink={usesLightInk ? 'var(--mochi-ink-on-dark)' : undefined}
   onclick={select}
@@ -174,7 +176,7 @@
     transform-origin: 50% 100%;
   }
 
-  /* A soft dome, flat underneath, dusted with starch, with a shine and a shadow. */
+  /* A soft dome, flat underneath, with a shine and a shadow. */
   .body {
     rotate: var(--tilt);
     transform-origin: 50% 100%;
@@ -189,29 +191,25 @@
       0 calc(var(--size) * 0.05) calc(var(--size) * 0.07) calc(var(--size) * -0.02) var(--mochi-shadow);
   }
 
-  /* The shine, faded out on dark mochi so they look matte. */
+  /* The shine: a very light colour of the mochi's own hue, never pure white. */
   .body::before {
+    --shine: color-mix(in oklch, var(--tint), white var(--mochi-shine-lightness));
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    opacity: var(--shine);
     background:
-      radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
-      radial-gradient(circle at 50% 28%, var(--mochi-highlight), transparent 55%);
-  }
-
-  .body::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background-image: radial-gradient(var(--mochi-dust) 0.7px, transparent 1px);
-    background-size: 5px 6px;
-    background-position: var(--starch-x) var(--starch-y);
-    mask-image: radial-gradient(ellipse at 45% 20%, #000, transparent 65%);
+      radial-gradient(
+        ellipse 30% 20% at 34% 24%,
+        color-mix(in oklch, var(--shine) var(--mochi-shine-strength), transparent),
+        transparent 75%
+      ),
+      radial-gradient(
+        circle at 50% 28%,
+        color-mix(in oklch, var(--shine) var(--mochi-highlight-strength), transparent),
+        transparent 55%
+      );
   }
 
   .body :global(.face) {

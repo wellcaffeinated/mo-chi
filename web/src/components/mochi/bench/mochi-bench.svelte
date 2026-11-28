@@ -12,7 +12,7 @@
   import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
   import { createSeededRandom } from '../../../lib/seeded-random.ts'
   import Mochi, { type MochiPose } from '../mochi.svelte'
-  import { MOTION_NAMES, type MotionName, type MotionTune } from '../motions.ts'
+  import { behaviourFor, MOTION_NAMES, type MotionName, type MotionTune } from '../motions.ts'
   import CounterStrip, { type IdleTrigger } from './counter-strip.svelte'
   import MoodListEditor from './mood-list-editor.svelte'
 
@@ -108,9 +108,11 @@
   }
 
   function describeFeeling() {
-    if (feeling.average === null) return 'no valence: plain face, plain temperament'
+    const { idle, tap } = behaviourFor(feeling)
+    const motions = `idle: ${idle}, tap: ${tap}`
+    if (feeling.average === null) return `no valence: plain face. ${motions}`
     const blend = feeling.blend ? `, blend: ${feeling.blend}` : ''
-    return `average ${feeling.average.toFixed(1)}, spread ${feeling.spread}, ${feeling.temperament}${blend}`
+    return `average ${feeling.average.toFixed(1)}, spread ${feeling.spread}, ${feeling.temperament}${blend}. ${motions}`
   }
 
   function isTuned(name: MotionName) {

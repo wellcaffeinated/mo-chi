@@ -14,17 +14,6 @@ export function squatFor(valence: number | null): number {
   return SQUAT_AT_MOST_NEGATIVE + (SQUAT_AT_MOST_POSITIVE - SQUAT_AT_MOST_NEGATIVE) * share
 }
 
-// Dark mochi are matte: the shine fades out as the valence falls between these two.
-const FULL_SHINE_FROM = -1.5
-const MATTE_AT_OR_BELOW = -4
-
-/** How shiny the mochi is, from 1 (glossy) down to 0 (matte) on the heaviest days. */
-export function shineFor(valence: number | null): number {
-  if (valence === null) return 1
-  const share = (valence - MATTE_AT_OR_BELOW) / (FULL_SHINE_FROM - MATTE_AT_OR_BELOW)
-  return Math.min(1, Math.max(0, share))
-}
-
 /** Small differences seeded from the moment's id. They carry no meaning. */
 export interface Quirks {
   /** Degrees the whole mochi leans. */
@@ -37,9 +26,6 @@ export interface Quirks {
   faceShift: number
   /** Percentage points one shoulder is rounder than the other. */
   lopsided: number
-  /** Pixels the starch dusting is offset, so the dots never line up between mochi. */
-  starchX: number
-  starchY: number
 }
 
 // The largest quirk of each kind, at quirk amount 1.
@@ -49,7 +35,6 @@ const QUIRK_LIMITS = {
   blushShift: 1,
   faceShift: 0.8,
   lopsided: 5,
-  starch: 5,
 }
 
 export const NO_QUIRKS: Quirks = {
@@ -58,8 +43,6 @@ export const NO_QUIRKS: Quirks = {
   blushShift: 0,
   faceShift: 0,
   lopsided: 0,
-  starchX: 0,
-  starchY: 0,
 }
 
 /** Quirks for a seed, scaled by `amount` (0 for none, 1 for the usual). */
@@ -73,7 +56,5 @@ export function quirksFor(seed: string, options: { amount?: number } = {}): Quir
     blushShift: signed(QUIRK_LIMITS.blushShift),
     faceShift: signed(QUIRK_LIMITS.faceShift),
     lopsided: signed(QUIRK_LIMITS.lopsided),
-    starchX: random() * QUIRK_LIMITS.starch,
-    starchY: random() * QUIRK_LIMITS.starch,
   }
 }

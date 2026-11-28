@@ -11,6 +11,7 @@ export type MotionName =
   | 'squish-bounce'
   | 'shiver'
   | 'sigh'
+  | 'sigh-heavy'
   | 'blink'
   | 'sway'
   | 'hop'
@@ -100,6 +101,25 @@ function leapFrames(amount: number, size: number, crouchUntil: number): Keyframe
   ]
 }
 
+// A deep sigh: a fairly quick breath in that stretches it upward, a short hold, then a
+// long exhale that sinks it a little below its usual shape before it settles.
+function sighFrames(depth: number): Keyframe[] {
+  return [
+    { offset: 0, scale: '1 1', easing: 'ease-out' },
+    { offset: 0.18, scale: `${1 - 0.06 * depth} ${1 + 0.13 * depth}`, easing: 'ease-in-out' },
+    {
+      offset: 0.26,
+      scale: `${1 - 0.065 * depth} ${1 + 0.14 * depth}`,
+      easing: 'cubic-bezier(.35, 0, .25, 1)',
+    },
+    { offset: 0.86, scale: `${1 + 0.07 * depth} ${1 - 0.08 * depth}`, easing: 'ease-in-out' },
+    { offset: 1, scale: '1 1' },
+  ]
+}
+
+// The darkest mochi sigh deeper and slower.
+const HEAVY_SIGH_DEPTH = 1.4
+
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
   squish: {
     part: 'body',
@@ -155,23 +175,17 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
       { translate: '0 0' },
     ],
   },
-  // A deep sigh: a fairly quick breath in that stretches it upward, a short hold, then a
-  // long exhale that sinks it a little below its usual shape before it settles.
   sigh: {
     part: 'body',
     durationMs: 2800,
     easing: 'linear',
-    keyframes: (amount) => [
-      { offset: 0, scale: '1 1', easing: 'ease-out' },
-      { offset: 0.18, scale: `${1 - 0.06 * amount} ${1 + 0.13 * amount}`, easing: 'ease-in-out' },
-      {
-        offset: 0.26,
-        scale: `${1 - 0.065 * amount} ${1 + 0.14 * amount}`,
-        easing: 'cubic-bezier(.35, 0, .25, 1)',
-      },
-      { offset: 0.86, scale: `${1 + 0.07 * amount} ${1 - 0.08 * amount}`, easing: 'ease-in-out' },
-      { offset: 1, scale: '1 1' },
-    ],
+    keyframes: (amount) => sighFrames(amount),
+  },
+  'sigh-heavy': {
+    part: 'body',
+    durationMs: 3600,
+    easing: 'linear',
+    keyframes: (amount) => sighFrames(amount * HEAVY_SIGH_DEPTH),
   },
   // "blink blink blink"
   blink: {
@@ -286,7 +300,7 @@ interface Behaviour {
 
 // The bounce belongs to the happiest mochi only, so it means something.
 const TEMPERAMENT_BEHAVIOURS = {
-  'very-negative': { idle: 'shiver', tap: 'squish-heavy' },
+  'very-negative': { idle: 'sigh-heavy', tap: 'squish-heavy' },
   negative: { idle: 'sigh', tap: 'squish-soft' },
   neutral: { idle: 'blink', tap: 'squish' },
   plain: { idle: 'blink', tap: 'squish' },
