@@ -220,9 +220,10 @@ function lookingToward(direction: Direction, amount: number) {
 }
 
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
+  // A neutral mochi's tap: an unhurried squash and rebound.
   squish: {
     part: 'body',
-    durationMs: 550,
+    durationMs: 800,
     easing: SPRINGY,
     keyframes: (amount) => squash(0.18 * amount, 0.08 * amount),
   },
