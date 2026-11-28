@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch R: Spiral plate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.frame { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #1f1f24); background: var(--background, #f4f4f6); padding: 20px 16px 28px; }
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 72ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; width: calc(var(--phone-width) + 16px); }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Shared mochi tokens: a flavour (colour) per kind of moment, a face per feeling. ---- */
+.mochi-sketch {
+  --sakura: #f6cdd5;
+  --matcha: #c5d9a4;
+  --yuzu: #f4e095;
+  --kinako: #e8cda5;
+  --goma: #c4bfc6;
+  --imo: #d2bfe8;
+  --azuki: #d4a5a2;
+  --ramune: #c0dcee;
+  --shiro: #fbf8f6;
+
+  --mochi-ink: #4a3340;
+  --mochi-blush: rgb(236 116 140 / 42%);
+  --mochi-shine: rgb(255 255 255 / 80%);
+  --mochi-shade: rgb(90 45 60 / 18%);
+  --mochi-dust: rgb(255 255 255 / 55%);
+  --mochi-shadow: rgb(60 30 40 / 24%);
+  --mochi-edge: #5a3040;        /* mixed into the flavour for the underside */
+
+  --font-hand: "Klee One", cursive;
+  --font-body: "Zen Maru Gothic", system-ui, sans-serif;
+  --phone-width: 340px; --phone-height: 720px;
+  --phone-bezel: #2b2229;
+}
+.mochi-sketch .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px; font-family: var(--font-body);
+  box-shadow: 0 0 0 8px var(--phone-bezel), 0 18px 40px rgb(0 0 0 / 18%);
+}
+
+/* A mochi: a soft dome, flat underneath, dusted with starch. Squatter when the day felt heavier. */
+.mochi-sketch .mochi {
+  --size: 56px; --flavour: var(--shiro); --squat: 1.12;
+  position: relative; display: block; flex: none;
+  width: var(--size); height: calc(var(--size) / var(--squat));
+  border-radius: 50% 50% 47% 47% / 64% 64% 36% 36%;
+  background:
+    radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
+    radial-gradient(circle at 50% 28%, color-mix(in oklch, var(--flavour), white 35%), var(--flavour) 55%, color-mix(in oklch, var(--flavour), var(--mochi-edge) 16%) 100%);
+  box-shadow:
+    inset 0 calc(var(--size) * -0.05) calc(var(--size) * 0.09) var(--mochi-shade),
+    0 calc(var(--size) * 0.05) calc(var(--size) * 0.07) calc(var(--size) * -0.02) var(--mochi-shadow);
+}
+.mochi-sketch .mochi::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background-image: radial-gradient(var(--mochi-dust) 0.7px, transparent 1px);
+  background-size: 5px 6px;
+  mask-image: radial-gradient(ellipse at 45% 20%, #000, transparent 65%);
+}
+.mochi-sketch .mochi .face { position: absolute; left: 50%; top: 50%; width: 84%; aspect-ratio: 1; translate: -50% -50%; overflow: visible; }
+.mochi-sketch .mochi.squish { animation: squish 0.55s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+@keyframes squish {
+  0% { scale: 1 1; }
+  25% { scale: 1.18 0.8; }
+  55% { scale: 0.94 1.08; }
+  100% { scale: 1 1; }
+}
+
+.mochi-sketch .flavour-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--flavour); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); vertical-align: -1px; margin-right: 6px; }
+
+/* the details block; each sketch styles its own container */
+.mochi-sketch .details .when { font-family: var(--font-hand); font-size: 11.5px; opacity: 0.7; }
+.mochi-sketch .details h2 { margin: 2px 0 0; font-family: var(--font-hand); font-weight: 600; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+.mochi-sketch .details .note { margin: 6px 0 0; font-family: var(--font-hand); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.mochi-sketch .details .flavour { margin: 6px 0 0; font-size: 12px; opacity: 0.85; }
+.mochi-sketch .details .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+  & span { font-size: 11.5px; padding: 2px 8px; border: 1.2px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; } }
+.mochi-sketch .details .pic { float: right; width: 62px; height: 62px; margin: 0 0 4px 10px; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 15%); rotate: 3deg; }
+
+.mochi-sketch .seg { display: flex; width: fit-content; margin: 8px auto 0; background: var(--seg-bg, rgb(255 255 255 / 65%)); border-radius: 999px; padding: 3px; gap: 2px;
+  & button { border: none; background: none; font: inherit; font-size: 12px; color: inherit; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  & button[aria-pressed="true"] { background: var(--seg-on-bg, var(--mochi-ink)); color: var(--seg-on-ink, #fff); } }
+.mochi-sketch :is(button, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring, #c94d63); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mochi-sketch .mochi.squish { animation: none; } }
+
+
+
+
+/* ---- Sketch R tokens: a porcelain plate with a kinako spiral, a year to a turn, the newest at the rim. ---- */
+.sketch-r {
+  --linen: #e3e7ec;
+  --linen-deep: #d2d8e0;
+  --porcelain: #fcfcfa;
+  --porcelain-shade: #e7eaee;
+  --sometsuke: #2c4a7e;           /* the indigo rim, as on blue-and-white ware */
+  --sometsuke-faint: rgb(44 74 126 / 28%);
+  --rim-letter: #f4f6fb;
+  --kinako: #c39a5e;              /* the roasted-soy dusting the spiral is drawn in */
+  --kinako-soft: rgb(195 154 94 / 28%);
+  --still-to-come: rgb(44 74 126 / 30%);
+  --seal: #c63c3f;                /* today, like a red seal */
+  --seal-glow: rgb(198 60 63 / 35%);
+  --ink: #24304a;
+  --ink-soft: #6c7790;
+  --card: #ffffff;
+  --chosen: #ffffff;
+  --chosen-glow: rgb(198 60 63 / 60%);
+  --kin-glow: rgb(44 74 126 / 70%);
+  --focus-ring: var(--sometsuke);
+
+  --dish-size: 324px;
+  --dish-top: 74px;
+  --font-hand: "Shippori Mincho", serif;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+}
+.sketch-r .phone { color: var(--ink); background: radial-gradient(ellipse at 50% 30%, var(--linen), var(--linen-deep) 85%); }
+
+.sketch-r .bar { position: absolute; z-index: 5; inset: 0 0 auto; padding: 18px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+.sketch-r .brand { font-family: var(--font-hand); font-weight: 600; font-size: 20px; }
+.sketch-r .btn { width: 36px; height: 36px; border: none; border-radius: 50%; display: grid; place-items: center; background: var(--porcelain); color: var(--ink); font-size: 15px; box-shadow: 0 1px 4px rgb(36 48 74 / 15%); cursor: pointer; }
+.sketch-r .btn.add { background: var(--sometsuke); color: var(--porcelain); font-size: 20px; }
+
+.sketch-r .dish {
+  position: absolute; top: var(--dish-top); left: 50%; width: var(--dish-size); height: var(--dish-size); translate: -50% 0;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  filter: drop-shadow(0 14px 16px rgb(36 48 74 / 22%));
+}
+.sketch-r .dish:active { cursor: grabbing; }
+.sketch-r .dish svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sketch-r .rim-letters text { font-family: var(--font-hand); font-size: 8.5px; fill: var(--rim-letter); text-anchor: middle; dominant-baseline: central; }
+.sketch-r .coil-soft { fill: none; stroke: var(--kinako-soft); stroke-linecap: round; }
+.sketch-r .coil-dust { fill: none; stroke: var(--kinako); stroke-linecap: round; stroke-dasharray: 0.1 3.4; }
+.sketch-r .coil-ahead { fill: none; stroke: var(--still-to-come); stroke-width: 1; stroke-linecap: round; stroke-dasharray: 0.1 5; }
+.sketch-r .year-label { font-family: var(--font-hand); fill: var(--ink-soft); text-anchor: end; }
+.sketch-r .now-dot { fill: var(--seal); }
+.sketch-r .now-halo { fill: var(--seal-glow); }
+.sketch-r .ray { stroke: var(--sometsuke-faint); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.sketch-r .mochi-layer { position: absolute; inset: 0; clip-path: circle(147px at 50% 50%); pointer-events: none; }
+.sketch-r .mochi-layer .mochi { position: absolute; left: 0; top: 0; transform-origin: 50% 88%; pointer-events: auto; cursor: pointer; will-change: transform; }
+.sketch-r .mochi-layer .mochi.chosen { filter: drop-shadow(2px 0 0 var(--chosen)) drop-shadow(-2px 0 0 var(--chosen)) drop-shadow(0 2px 0 var(--chosen)) drop-shadow(0 -2px 0 var(--chosen)) drop-shadow(0 0 6px var(--chosen-glow)); }
+.sketch-r .mochi-layer .mochi.kin { filter: drop-shadow(0 0 4px var(--kin-glow)); }
+
+.sketch-r .readout { position: absolute; top: calc(var(--dish-top) + var(--dish-size) + 8px); left: 20px; right: 20px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+.sketch-r .readout .season { font-family: var(--font-hand); font-weight: 600; font-size: 20px; white-space: nowrap; }
+.sketch-r .readout .ago { grid-row: 2; font-size: 12px; color: var(--ink-soft); }
+.sketch-r .readout .today { grid-row: 1 / 3; grid-column: 2; border: 1.2px solid var(--sometsuke); color: var(--sometsuke); background: none; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.sketch-r .readout .today[hidden] { display: none; }
+
+.sketch-r .card {
+  position: absolute; top: calc(var(--dish-top) + var(--dish-size) + 62px); left: 12px; right: 12px; bottom: 12px; overflow-y: auto; box-sizing: border-box;
+  background: var(--card); border-radius: 16px; padding: 12px 16px 14px; box-shadow: 0 1px 2px rgb(36 48 74 / 8%), 0 10px 24px rgb(36 48 74 / 12%);
+}
+.sketch-r .card .hint { margin: 4px 0 0; font-family: var(--font-hand); font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.sketch-r .card .details.changed { animation: arrive 0.3s ease-out; }
+@keyframes arrive { from { opacity: 0; translate: 0 6px; } }
+.sketch-r .kin-list { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--sometsuke-faint); list-style: none; }
+.sketch-r .kin-list h3 { margin: 0 0 6px; font-family: var(--font-hand); font-weight: 600; font-size: 13px; color: var(--sometsuke); }
+.sketch-r .kin-list button { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: none; padding: 4px 0; font: inherit; font-size: 12.5px; color: inherit; text-align: left; cursor: pointer;
+  & .mochi { --size: 20px; }
+  & b { font-family: var(--font-hand); font-weight: 600; min-width: 34px; } }
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Mochi faces only, centred on (20, 20): squished and low (1) to beaming (5), 0 when no feeling was given.
+         The body is the .mochi element itself. Colours come from --mochi-ink and --mochi-blush. -->
+    <symbol id="face-0" viewBox="0 0 40 40">
+      <circle cx="15.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M18 24 L22 24" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-1" viewBox="0 0 40 40">
+      <path d="M13.5 19.5 l3 -1 M26.5 19.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 24.5 Q20 22 23.5 24.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-2" viewBox="0 0 40 40">
+      <circle cx="15" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 24.8 Q20 23.1 23 24.8" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-3" viewBox="0 0 40 40">
+      <circle cx="12.5" cy="23" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="23" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 24 L22.5 24" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="face-4" viewBox="0 0 40 40">
+      <circle cx="12" cy="22.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="22.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="19" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 23 Q20 26.5 23.5 23" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-5" viewBox="0 0 40 40">
+      <circle cx="11.5" cy="22" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="22" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 18.5 Q15.5 16.5 17.5 18.5 M22.5 18.5 Q24.5 16.5 26.5 18.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 22 Q20 28 24.5 22 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+
+<div class="frame">
+  <h1>R · Spiral plate</h1>
+  <p>A porcelain plate with a spiral dusted on it in kinako. The spiral makes one turn a year, with January at the top like twelve on a clock, so every moment sits at its time of year and the same week lands in the same direction year after year. The newest year runs just inside the rim and each older one is a little smaller, so the past recedes toward the middle, and the spiral's tip is today: it grows a little every day, with the rest of this year faintly dotted ahead of it. Turn the plate like a dial to wind back: older years swell out to the rim while newer ones slide off the edge. Tap a mochi to read it and to see what happened around the same time in other years. After the iPod click wheel and the Apple Watch crown. Live.</p>
+  <div class="phones sketch-r mochi-sketch">
+    <figure><div class="phone" data-dish></div><figcaption>Drag round the plate (or scroll on it) to wind back; tap a mochi, then one of its other years.</figcaption></figure>
+  </div>
+</div>
+
+<template id="dish-shell">
+  <div class="bar"><button class="btn" aria-label="Menu">☰</button><span class="brand">mo-chi</span><button class="btn add" aria-label="Add a mochi">+</button></div>
+  <div class="dish" role="slider" tabindex="0" aria-label="Time on the plate">
+    <svg viewBox="0 0 324 324" aria-hidden="true">
+      <defs>
+        <radialGradient id="porcelain-glaze" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="var(--porcelain)"/><stop offset="0.8" stop-color="var(--porcelain)"/><stop offset="1" stop-color="var(--porcelain-shade)"/></radialGradient>
+        <clipPath id="dish-inside"><circle cx="162" cy="162" r="147"/></clipPath>
+      </defs>
+      <circle cx="162" cy="162" r="161" fill="url(#porcelain-glaze)"/>
+      <circle cx="162" cy="162" r="154.5" fill="none" stroke="var(--sometsuke)" stroke-width="11"/>
+      <circle cx="162" cy="162" r="147.5" fill="none" stroke="var(--sometsuke)" stroke-width="0.8"/>
+      <g class="rim-letters"></g>
+      <g clip-path="url(#dish-inside)">
+        <line class="ray" x1="162" y1="162" x2="162" y2="162" visibility="hidden"/>
+        <g class="coils"></g>
+        <path class="coil-ahead"/>
+        <g class="years"></g>
+        <circle class="now-halo" r="7"/><circle class="now-dot" r="3"/>
+      </g>
+    </svg>
+    <div class="mochi-layer"></div>
+  </div>
+  <div class="readout"><span class="season"></span><span class="ago"></span><button class="today" hidden>Today</button></div>
+  <section class="card" aria-live="polite"><div class="body"></div></section>
+</template>
+
+<script>
+const MOMENTS = [{"t": "Rain on Kensington, Sam's umbrella", "d": "2026-11-02", "p": "Kensington Market", "w": ["Sam"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "Your umbrella had one bent spoke and you held it over me anyway.", "ph": true}, {"t": "Sofia's marathon training long run", "d": "2026-10-24", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Owen's gig under the Kensington awning", "d": "2026-10-10", "p": "Kensington Market", "w": ["Owen"], "m": ["happy", "proud"], "g": ["music"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Sam and I, five years", "d": "2026-09-18", "p": null, "w": ["Sam"], "m": ["excited"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Dad's 60th at the Dartmouth ferry", "d": "2026-09-06", "p": "Dartmouth Ferry", "w": ["Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": true, "n": "We rode the ferry out and back three times.", "ph": true}, {"t": "Lake Joseph with the Tuesday crew", "d": "2026-08-08", "p": "Lake Joseph cottage", "w": ["Maya", "Dani", "Owen", "Leah"], "m": ["happy"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "The dock held five people for the first time this summer.", "ph": true}, {"t": "Nadia's leaving drinks", "d": "2026-08", "p": null, "w": ["Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "Nadia's sheet cake had the wrong name spelled on top, and she laughed harder than anyone.", "ph": true}, {"t": "Priya's visit from Calgary", "d": "2026-07-10", "p": null, "w": ["Priya"], "m": ["excited"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "We sat on the Islands ferry in both directions and didn't care.", "ph": true}, {"t": "Mum's birthday, the new garden on video", "d": "2026-06-22", "p": null, "w": ["Ngozi"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": false, "n": "Your mum wanted to see the new garden.", "ph": false}, {"t": "Riverdale block party", "d": "2026-06", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Dev's new job setting routes", "d": "2026-05-14", "p": "Joe Rockheads", "w": ["Dev"], "m": [], "g": ["climbing", "work"], "f": 0, "h": false, "n": "Dev is setting the wall we used to fight on.", "ph": true}, {"t": "Sofia and Dani, 10k in the rain", "d": "2026-05", "p": null, "w": ["Sofia", "Dani"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "We got soaked before the first kilometre and kept going anyway.", "ph": false}, {"t": "Spring 5k with the running club", "d": "2026-04-12", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "Sofia handed me a cold banana at the finish line.", "ph": true}, {"t": "Mum's garden plan on the kitchen table", "d": "2026-04-04", "p": null, "w": ["Ngozi"], "m": ["happy"], "g": ["family", "cooking"], "f": 5, "h": false, "n": "Mum drew the beds on the back of a bill.", "ph": false}, {"t": "Ines's new show poster", "d": "2026-03-21", "p": null, "w": ["Ines"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "First talk at the design meetup", "d": "2026-03", "p": "Lumen Health office", "w": [], "m": ["happy"], "g": ["work"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Snowshoeing at Algonquin with Sam", "d": "2026-02-14", "p": "Algonquin Park", "w": ["Sam"], "m": ["content", "nostalgic"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "You led the whole way and kept saying 'almost there' every twenty minutes.", "ph": false}, {"t": "Bumped into Marcus on Dundas", "d": "2026-02-03", "p": null, "w": ["Marcus"], "m": ["calm"], "g": ["friendship"], "f": 4, "h": false, "n": "Coffee was polite.", "ph": false}, {"t": "Chidi moves to Vancouver", "d": "2026-02", "p": null, "w": ["Chidi"], "m": ["content", "tired"], "g": ["moving", "family"], "f": 3, "h": false, "n": "Mum packed him three tins again, and he said he would eat them in the truck.", "ph": true}, {"t": "Algonquin, the second winter", "d": "2026-01-16", "p": "Algonquin Park", "w": ["Dani"], "m": ["calm"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "Dani and I skied the whole loop and didn't see another person.", "ph": true}, {"t": "Forty books in a year", "d": "2025-12-31", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Leah's visit, Christmas market", "d": "2025-12-13", "p": null, "w": ["Leah"], "m": ["happy"], "g": ["photography", "winter"], "f": 5, "h": false, "n": "We ate roasted chestnuts on the stairs and argued about whether the bratwurst was worth the line.", "ph": true}, {"t": "Halloween in Riverdale, Lucía's street", "d": "2025-10-26", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Lucía's kids dressed as a pizza and a lighthouse.", "ph": true}, {"t": "Half marathon with Sofia", "d": "2025-10-19", "p": null, "w": ["Sofia"], "m": ["excited"], "g": ["running"], "f": 5, "h": false, "n": "Sofia ran the first ten with me, then sprinted off at mile twelve and left me to cheer from the side.", "ph": true}, {"t": "Sam and I, four years", "d": "2025-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Night market in Kensington", "d": "2025-09-06", "p": "Kensington Market", "w": ["Sam"], "m": ["happy"], "g": ["travel"], "f": 5, "h": false, "n": "You bought a jacket you didn't need and wore it all night.", "ph": false}, {"t": "Ahmed's wedding in Ottawa", "d": "2025-08-23", "p": null, "w": ["Ahmed", "Zoë", "Tomás", "Priya"], "m": ["happy", "proud"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "**Ahmed's speech** ran longer than the ceremony.", "ph": true}, {"t": "Dani's birthday on the Islands", "d": "2025-08-15", "p": "Toronto Islands", "w": ["Dani"], "m": [], "g": ["birthdays", "friendship"], "f": 0, "h": false, "n": "Dani wanted a picnic and got one, complete with a gust that flipped the table.", "ph": true}, {"t": "Summer tomatoes on the Riverdale balcony", "d": "2025-08", "p": null, "w": ["Lucía"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Okafor family reunion in Halifax", "d": "2025-07-10", "p": "Nana's house", "w": ["Ngozi", "Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy"], "g": ["family", "travel"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Mum's birthday, first in person since the surgery", "d": "2025-06-22", "p": null, "w": ["Ngozi", "Emeka"], "m": ["content", "nostalgic"], "g": ["birthdays", "family"], "f": 4, "h": false, "n": "Mum wore the blue cardigan, and Dad made the cake from the bottom of the drawer.", "ph": true}, {"t": "Tomás moves back to Montréal", "d": "2025-05-30", "p": null, "w": ["Tomás"], "m": ["calm"], "g": ["moving", "friendship"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Owen's birthday at the bar", "d": "2025-05", "p": null, "w": ["Owen"], "m": [], "g": ["birthdays"], "f": 0, "h": false, "n": "Owen made everyone sing before he had even blown out the candle.", "ph": true}, {"t": "Maya's first podium at the climbing comp", "d": "2025-03-08", "p": "Joe Rockheads", "w": ["Maya", "Dani", "Dev"], "m": ["excited"], "g": ["climbing"], "f": 5, "h": true, "n": "Maya took second.", "ph": true}, {"t": "Lumen restructure, second round", "d": "2025-02-11", "p": "Lumen Health office", "w": ["Nadia"], "m": ["anxious", "nervous"], "g": ["work"], "f": 2, "h": false, "n": "Less drama than the first time, but more quiet packing in the kitchen.", "ph": false}, {"t": "New year's climbing resolution, lead every week", "d": "2025-01-04", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy"], "g": ["climbing"], "f": 5, "h": false, "n": "Lead every week, no excuses.", "ph": true}, {"t": "Found Nana's home videos", "d": "2025", "p": null, "w": ["Ada"], "m": ["content", "tired"], "g": ["grief", "photography"], "f": 3, "h": false, "n": "**Eight tapes**, labelled in pencil.", "ph": true}, {"t": "Lumen holiday party at the King Street office", "d": "2024-11-16", "p": "Lumen Health office", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Hannah's speech was short and kind, which made it the best one we've had.", "ph": false}, {"t": "Ines's show in Montréal, with Zoë", "d": "2024-10-12", "p": null, "w": ["Ines", "Zoë"], "m": ["happy", "proud"], "g": ["photography", "friendship"], "f": 5, "h": false, "n": "Ines hung the new series in a room with one big window.", "ph": false}, {"t": "Concordia reunion weekend", "d": "2024-10-05", "p": "Concordia University", "w": ["Zoë", "Priya", "Tomás", "Ahmed"], "m": [], "g": ["school", "friendship"], "f": 0, "h": false, "n": "Strange seeing the library with new carpet.", "ph": true}, {"t": "Sam and I, three years", "d": "2024-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "Three years.", "ph": false}, {"t": "Sam's birthday picnic in Trinity Bellwoods", "d": "2024-07-19", "p": "Trinity Bellwoods Park", "w": ["Sam"], "m": ["excited"], "g": ["birthdays", "friendship"], "f": 5, "h": false, "n": "Sam's sister brought a cake shaped like a climbing hold.", "ph": true}, {"t": "Toronto Islands with Sam, ferry to the bike rentals", "d": "2024-06-08", "p": "Toronto Islands", "w": ["Sam"], "m": [], "g": ["travel"], "f": 0, "h": false, "n": "We rented bikes with bad brakes and rode the whole loop.", "ph": true}, {"t": "Riverdale Farm with Lucía", "d": "2024-05-11", "p": "Riverdale Farm", "w": ["Lucía"], "m": ["happy"], "g": ["family"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "New design system at Lumen", "d": "2024-05", "p": "Lumen Health office", "w": ["Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Nadia and I spent six weeks arguing about the button radius.", "ph": false}, {"t": "Scarborough Bluffs solo walk", "d": "2024-04-06", "p": "Scarborough Bluffs", "w": [], "m": ["calm"], "g": ["photography"], "f": 4, "h": false, "n": "A quiet morning.", "ph": true}, {"t": "Cooking Ada's stew for Mum in the hospital kitchen", "d": "2024-03-20", "p": null, "w": ["Ngozi", "Ada"], "m": ["content", "tired"], "g": ["cooking", "family", "grief"], "f": 3, "h": false, "n": "Mum said it wasn't right.", "ph": true}, {"t": "Mum's surgery, three weeks in Halifax", "d": "2024-03-04", "p": "Victoria General Hospital", "w": ["Ngozi", "Emeka"], "m": ["tired"], "g": ["family"], "f": 3, "h": false, "n": "Sat by the bed most days.", "ph": true}, {"t": "Lead climbing for the first time", "d": "2024-02-17", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": true, "n": "Dev held the rope and didn't let go even when I shouted.", "ph": false}, {"t": "First snowboard day with Sam", "d": "2024-02", "p": null, "w": ["Sam"], "m": [], "g": ["winter"], "f": 0, "h": false, "n": "You spent most of the morning on your back, and you still went up again after lunch.", "ph": false}, {"t": "First book of the reading club", "d": "2024-01", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Nana's birthday cake recipe, found in a tin", "d": "2024", "p": null, "w": ["Ada"], "m": [], "g": ["cooking", "family"], "f": 0, "h": false, "n": "**Found in a tin**, under the old buttons.", "ph": false}, {"t": "Sofia's coaching plan, written on a napkin", "d": "2024", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "Sofia drew a chart on a napkin: four runs a week, one rest day, and a little star for every week I didn't skip.", "ph": false}, {"t": "Cooking class with Maya and Dani", "d": "2023-09-09", "p": null, "w": ["Maya", "Dani"], "m": [], "g": ["cooking", "friendship"], "f": 0, "h": false, "n": "The dumplings looked like small sad boats.", "ph": true}, {"t": "Photo club walk with Leah", "d": "2023-05", "p": null, "w": ["Leah"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "We walked the whole west end and shot almost nothing in focus.", "ph": true}, {"t": "Dad's blood pressure scare", "d": "2022-11-19", "p": null, "w": ["Emeka"], "m": ["sad", "anxious"], "g": ["family"], "f": 2, "h": false, "n": "Two nights in observation.", "ph": true}, {"t": "Hannah's wedding in Oakville", "d": "2022-07-30", "p": null, "w": ["Hannah", "Nadia"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "**Hannah's vows** made Nadia cry before anyone else.", "ph": true}, {"t": "Just a Thursday", "d": "2022-03-03", "p": null, "w": [], "m": [], "g": [], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Trivia night with Hannah and Nadia", "d": "2021-11", "p": null, "w": ["Hannah", "Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "We came second by one point and blamed the sports round, which Nadia says was rigged.", "ph": true}, {"t": "Moved into Riverdale, Lucía next door", "d": "2021-08", "p": null, "w": ["Lucía"], "m": ["content", "nostalgic"], "g": ["moving"], "f": 4, "h": false, "n": "Lucía left a loaf of bread on the step with a note saying 'you'll need this.' She was right.", "ph": false}, {"t": "Owen's bass in the living room", "d": "2021-03", "p": null, "w": ["Owen"], "m": [], "g": ["music"], "f": 0, "h": false, "n": "He practised the same riff for two hours, then played it for us as if it were new.", "ph": true}, {"t": "Leah's zine launch on Zoom", "d": "2020-11", "p": null, "w": ["Leah"], "m": ["content", "tired"], "g": ["photography"], "f": 3, "h": false, "n": "Leah's laptop camera froze on the best page.", "ph": true}, {"t": "Climbing gym reopened, Dev sets the route", "d": "2020-07-04", "p": "Joe Rockheads", "w": ["Dev", "Maya", "Dani"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": false, "n": "The walls were brand new and so was everyone's nerves.", "ph": false}, {"t": "Stay-home week, sourdough starter named Gerald", "d": "2020-03-20", "p": null, "w": [], "m": ["content", "tired"], "g": ["cooking"], "f": 3, "h": false, "n": "", "ph": false}, {"t": "Dev teaches me to belay", "d": "2019-12", "p": "Joe Rockheads", "w": ["Dev"], "m": ["content", "nostalgic"], "g": ["climbing"], "f": 4, "h": false, "n": "Dev made me practise catches fifty times.", "ph": false}, {"t": "Moved into Parkdale", "d": "2019-09-01", "p": "The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale", "w": [], "m": ["content", "tired"], "g": ["moving"], "f": 3, "h": false, "n": "Neighbourhood co-op bakery downstairs.", "ph": false}, {"t": "Sunday long run with Sofia", "d": "2019-04-07", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Work offsite at Scarborough Bluffs", "d": "2018-08-05", "p": "Scarborough Bluffs", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "The bluffs were beautiful and the flip chart did not survive the wind.", "ph": false}, {"t": "Breakup with Marcus, by phone", "d": "2018-02-14", "p": null, "w": ["Marcus"], "m": ["sad", "anxious"], "g": ["grief"], "f": 2, "h": false, "n": "He said it kindly.", "ph": false}, {"t": "Trinity Bellwoods with a bottle of cheap wine", "d": "2017-08-12", "p": "Trinity Bellwoods Park", "w": ["Zoë"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "The wine was undrinkable and we drank it all anyway.", "ph": true}, {"t": "Packing the Montréal apartment with Zoë", "d": "2017-06-20", "p": null, "w": ["Zoë"], "m": ["anxious", "nervous"], "g": ["moving"], "f": 2, "h": false, "n": "Zoë labelled every box with a drawing.", "ph": false}, {"t": "Winter solstice dinner at Zoë's", "d": "2016-12-21", "p": null, "w": ["Zoë", "Priya", "Tomás"], "m": ["happy", "proud"], "g": ["cooking", "winter"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Photo club show", "d": "2016-05-12", "p": null, "w": ["Leah"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Someone hung my diptych upside down.", "ph": true}, {"t": "Dad's knee surgery", "d": "2015-10-13", "p": null, "w": ["Emeka"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He wouldn't use the walker until I threatened to tell Mum.", "ph": true}, {"t": "Ahmed's thesis draft", "d": "2015", "p": null, "w": ["Ahmed"], "m": [], "g": ["school"], "f": 0, "h": false, "n": "He sent it at 3am with the subject line 'please read.' I read it at 8.", "ph": true}, {"t": "Ines's gallery opening", "d": "2014-07", "p": null, "w": ["Ines"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Crowded, warm, and the good wine ran out by eight.", "ph": false}, {"t": "Pottery class with Ines", "d": "2014-02-22", "p": null, "w": ["Ines"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Ines's bowl was perfect.", "ph": true}, {"t": "Saturday at Jean-Talon Market", "d": "2013-11-09", "p": "Jean-Talon Market", "w": ["Zoë"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "Zoë haggled over a single peach.", "ph": true}, {"t": "Living in Montréal", "d": "2013-08-25", "p": "Concordia University", "w": [], "m": [], "g": ["moving", "school"], "f": 0, "h": false, "n": "Four winters, two apartments and one very loud radiator.", "ph": true}, {"t": "Tour of Dalhousie", "d": "2012-10-14", "p": "Dalhousie University", "w": [], "m": [], "g": ["school"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Chords with Jordan on the back step", "d": "2011-11-04", "p": null, "w": ["Jordan"], "m": [], "g": ["music", "friendship"], "f": 0, "h": false, "n": "We played the same four chords for an hour.", "ph": true}, {"t": "Nana's kitchen clock stopped working", "d": "2010", "p": null, "w": ["Ada"], "m": [], "g": ["family"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Snowball fight on the Common with Bea", "d": "2009-01-17", "p": null, "w": ["Bea"], "m": ["happy", "proud"], "g": ["winter", "friendship"], "f": 5, "h": false, "n": "Bea hit me in the back of the neck with a perfect ball of ice.", "ph": true}, {"t": "Sleepover in the basement with Ify", "d": "2007-02-03", "p": null, "w": ["Ify"], "m": ["content", "nostalgic"], "g": ["friendship"], "f": 4, "h": false, "n": "We stayed up telling ghost stories, then both slept with the light on.", "ph": true}, {"t": "Obinna's wedding", "d": "2005-09-10", "p": null, "w": ["Obinna", "Ngozi", "Emeka"], "m": ["happy", "proud"], "g": ["family"], "f": 5, "h": true, "n": "Long night, longer speeches.", "ph": true}, {"t": "Ferry ride with Dad", "d": "2003-05-18", "p": "Dartmouth Ferry", "w": ["Emeka"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "", "ph": true}, {"t": "Chidi's bike crash on Quinpool", "d": "2000", "p": null, "w": ["Chidi"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He insisted he was fine, then fainted at the dinner table.", "ph": true}]
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char])
+const hashOf = (text) => [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 100003, 7)
+
+function displayDate(partial) {
+  const [year, month, day] = partial.split('-')
+  if (!month) return year
+  const monthName = MONTHS[Number(month) - 1]
+  if (!day) return `${monthName} ${year}`
+  const weekday = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })
+  return `${weekday} ${Number(day)} ${monthName.slice(0, 3)} ${year}`
+}
+function photoBackground(title) {
+  const hue = hashOf(title) % 360
+  return `radial-gradient(circle at 30% 35%, oklch(0.92 0.06 ${(hue + 40) % 360}) 0 14%, transparent 15%), radial-gradient(circle at 72% 62%, oklch(0.86 0.07 ${(hue + 200) % 360}) 0 11%, transparent 12%), linear-gradient(160deg, oklch(0.88 0.05 ${hue}), oklch(0.76 0.06 ${(hue + 30) % 360}))`
+}
+
+// A mochi's flavour (its colour) comes from its first tag; untagged moments are plain shiro.
+// OPEN: in the app each tag could get a flavour Sarah picks.
+const FLAVOUR_FOR_TAG = {
+  friendship: 'sakura', birthdays: 'sakura',
+  family: 'azuki',
+  running: 'matcha', climbing: 'matcha',
+  travel: 'yuzu',
+  winter: 'ramune', school: 'ramune',
+  cooking: 'kinako', moving: 'kinako',
+  music: 'imo', photography: 'imo', reading: 'imo',
+  work: 'goma', grief: 'goma',
+}
+const flavourOf = (moment) => FLAVOUR_FOR_TAG[moment.g[0]] ?? 'shiro'
+
+// Width over height: a heavier day sits low and flat, a bright one stands up round.
+const SQUAT_FOR_FEELING = { 0: 1.12, 1: 1.45, 2: 1.28, 3: 1.16, 4: 1.07, 5: 0.99 }
+
+function mochiHtml(moment, { size, index } = {}) {
+  const sizeStyle = size ? `--size:${size}px; ` : ''
+  const indexAttribute = index === undefined ? '' : ` data-index="${index}"`
+  return `<span class="mochi"${indexAttribute} style="${sizeStyle}--flavour:var(--${flavourOf(moment)}); --squat:${SQUAT_FOR_FEELING[moment.f]}"><svg class="face" viewBox="0 0 40 40"><use href="#face-${moment.f}"/></svg></span>`
+}
+
+function flavourLine(moment) {
+  const flavour = flavourOf(moment)
+  const kind = moment.g.length ? `${flavour}, for #${moment.g[0]}` : 'shiro, plain'
+  const felt = moment.m.length ? `, felt ${escapeHtml(moment.m.join(' and '))}` : ''
+  return `<span class="flavour-swatch" style="--flavour:var(--${flavour})"></span>${kind}${felt}`
+}
+
+function detailsHtml(moment) {
+  const chips = [moment.p, ...moment.w, ...moment.g.map((tag) => `#${tag}`)].filter(Boolean)
+  return `<div class="details">
+    ${moment.ph ? `<span class="pic" style="background:${photoBackground(moment.t)}"></span>` : ''}
+    <span class="when">${displayDate(moment.d)}</span>
+    <h2>${escapeHtml(moment.t)}${moment.h ? ' ✿' : ''}</h2>
+    ${moment.n ? `<p class="note">${escapeHtml(moment.n.replace(/\*\*/g, ''))}</p>` : ''}
+    <p class="flavour">${flavourLine(moment)}</p>
+    <div class="chips">${chips.map((chip) => `<span>${escapeHtml(chip)}</span>`).join('')}</div>
+  </div>`
+}
+
+// What each grouping files a moment under; a moment can sit in several groups.
+const NO_GROUP = { tag: 'no tag', person: 'nobody', place: 'no place' }
+const KEYS_FOR = {
+  year: (moment) => [moment.d.slice(0, 4)],
+  tag: (moment) => (moment.g.length ? moment.g : [NO_GROUP.tag]),
+  person: (moment) => (moment.w.length ? moment.w : [NO_GROUP.person]),
+  place: (moment) => [moment.p ?? NO_GROUP.place],
+}
+const LABEL_FOR = {
+  year: (key) => key,
+  tag: (key) => (key === NO_GROUP.tag ? key : `#${key}`),
+  person: (key) => key,
+  place: (key) => key,
+}
+
+function groupMoments(by) {
+  const groups = new Map()
+  MOMENTS.forEach((moment, index) => {
+    for (const key of KEYS_FOR[by](moment)) groups.set(key, [...(groups.get(key) ?? []), index])
+  })
+  const isNone = (key) => Object.values(NO_GROUP).includes(key)
+  const keys = [...groups.keys()]
+  const sorted = by === 'year'
+    ? keys.sort().reverse()
+    : keys.sort((a, b) => Number(isNone(a)) - Number(isNone(b)) || a.localeCompare(b))
+  // inside a group, newest first (MOMENTS is already newest first)
+  return sorted.map((key) => ({ key, label: LABEL_FOR[by](key), indexes: groups.get(key) }))
+}
+
+const GROUP_BUTTONS = '<button data-by="year">by time</button><button data-by="tag">tag</button><button data-by="person">person</button><button data-by="place">place</button>'
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Restart the squish animation on a mochi, so a second tap squishes again. */
+function squish(element) {
+  element.classList.remove('squish')
+  void element.offsetWidth
+  element.classList.add('squish')
+}
+
+
+const TODAY = '2026-11-28'
+const TURN = 2 * Math.PI
+const MS_PER_DAY = 1000 * 60 * 60 * 24
+const DAYS_PER_YEAR = 365.25
+const MID_MONTH = 15
+const MID_YEAR = 0.5                // where a moment with only a year sits
+
+const CENTRE = 162
+const FOCUS_RADIUS = 128            // px; where the year being looked at runs, just inside the rim
+const RIM_LETTER_RADIUS = 154.5
+const GROWTH_PER_YEAR = 1.45        // each turn outward is this much bigger than the one inside it
+const MOCHI_BASE_PX = 40
+const MOCHI_PER_RADIUS = 0.27       // a mochi's width as a share of its distance from the centre
+const SMALLEST_MOCHI_PX = 5
+const FADE_END = 1.16               // newer mochi fade out between the focus radius and this multiple of it
+const COILS_DRAWN = 13
+const POINTS_PER_COIL = 90
+const YEAR_LABEL_PER_RADIUS = 0.085
+const SMALLEST_YEAR_LABEL_PX = 4.5
+const DEAD_CENTRE_PX = 22           // too near the middle to read a turning angle
+const TAP_MOST_TURN = 0.06          // radians; less than this between press and release is a tap
+const INERTIA_DECAY_PER_FRAME = 0.94
+const WHEEL_YEARS_PER_PX = 0.0012
+const WOBBLE = { kick: 7, stiffness: 0.12, damping: 0.16, most: 0.2 }
+const SETTLE_MS = 1500
+const KIN_DAYS = 12                 // "around this time" in other years
+const MONTH_LETTERS = 'JFMAMJJASOND'
+const SEASON_OF_MONTH = ['Midwinter', 'Late winter', 'Early spring', 'Spring', 'Late spring', 'Early summer', 'Midsummer', 'Late summer', 'Early autumn', 'Autumn', 'Late autumn', 'Early winter']
+
+function isLeapYear(year) {
+  return new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1
+}
+
+/** A partial date as a decimal year: 2026.5 is the start of July. */
+function decimalYear(partial) {
+  const [year, month, day] = partial.split('-').map(Number)
+  if (!month) return year + MID_YEAR
+  const dayOfYear = (Date.UTC(year, month - 1, day || MID_MONTH) - Date.UTC(year, 0, 1)) / MS_PER_DAY
+  return year + dayOfYear / (isLeapYear(year) ? 366 : 365)
+}
+
+const TODAY_T = decimalYear(TODAY)
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
+const fractionOfYear = (t) => t - Math.floor(t)
+const wrapAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle))
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
+
+// The spiral is logarithmic, so winding it is the same as zooming it: months never move, years flow outward.
+function radiusAt(t, focus) {
+  return FOCUS_RADIUS * GROWTH_PER_YEAR ** (t - focus)
+}
+function pointAt(t, focus) {
+  const radius = radiusAt(t, focus)
+  const angle = TURN * fractionOfYear(t)
+  return { radius, angle, x: CENTRE + radius * Math.sin(angle), y: CENTRE - radius * Math.cos(angle) }
+}
+function fadeAt(radius) {
+  return clamp((FOCUS_RADIUS * FADE_END - radius) / (FOCUS_RADIUS * (FADE_END - 1)), 0, 1)
+}
+
+function coilPath(from, to, focus) {
+  const steps = Math.max(2, Math.round(POINTS_PER_COIL * (to - from)))
+  const points = Array.from({ length: steps + 1 }, (_, step) => pointAt(from + ((to - from) * step) / steps, focus))
+  return points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join('')
+}
+
+function seasonLine(focus) {
+  const month = Math.min(11, Math.floor(fractionOfYear(focus) * 12))
+  return `${SEASON_OF_MONTH[month]}, ${Math.floor(focus)}`
+}
+function agoLine(focus) {
+  const years = TODAY_T - focus
+  if (years < 0.03) return 'today'
+  if (years < 1) return `${Math.max(1, Math.round(years * 12))} months ago`
+  const whole = Math.round(years)
+  return whole === 1 ? 'a year ago' : `${whole} years ago`
+}
+
+const isYearOnly = (moment) => !moment.d.includes('-')
+function daysApartInTheYear(one, two) {
+  const apart = Math.abs(fractionOfYear(one) - fractionOfYear(two))
+  return Math.min(apart, 1 - apart) * DAYS_PER_YEAR
+}
+
+const NEW_MOCHI = { t: 'A new mochi', d: TODAY, p: null, w: [], m: ['happy'], g: [], f: 5, h: false, n: 'Set down at the tip of the spiral.', ph: false }
+
+function createSpiralPlate(root) {
+  root.append(document.getElementById('dish-shell').content.cloneNode(true))
+  const dish = root.querySelector('.dish')
+  const svg = dish.querySelector('svg')
+  const coils = svg.querySelector('.coils')
+  const ahead = svg.querySelector('.coil-ahead')
+  const yearLabels = svg.querySelector('.years')
+  const nowDot = svg.querySelector('.now-dot')
+  const nowHalo = svg.querySelector('.now-halo')
+  const ray = svg.querySelector('.ray')
+  const layer = dish.querySelector('.mochi-layer')
+  const season = root.querySelector('.season')
+  const ago = root.querySelector('.ago')
+  const todayButton = root.querySelector('.today')
+  const cardBody = root.querySelector('.card .body')
+  const svgNamespace = 'http://www.w3.org/2000/svg'
+  function svgElement(tag, className) {
+    const element = document.createElementNS(svgNamespace, tag)
+    element.setAttribute('class', className)
+    return element
+  }
+
+  svg.querySelector('.rim-letters').innerHTML = [...MONTH_LETTERS].map((letter, month) => {
+    const angle = (TURN * (month + 0.5)) / 12
+    return `<text x="${CENTRE + RIM_LETTER_RADIUS * Math.sin(angle)}" y="${CENTRE - RIM_LETTER_RADIUS * Math.cos(angle)}">${letter}</text>`
+  }).join('')
+
+  const coilSlots = Array.from({ length: COILS_DRAWN + 1 }, () => {
+    const soft = svgElement('path', 'coil-soft')
+    const dust = svgElement('path', 'coil-dust')
+    const label = svgElement('text', 'year-label')
+    coils.append(soft, dust)
+    yearLabels.append(label)
+    return { soft, dust, label }
+  })
+
+  let moments = MOMENTS
+  let placed = []
+  const oldestT = Math.min(...moments.map((moment) => decimalYear(moment.d)))
+  const lowestFocus = oldestT + 0.25
+  let focus = TODAY_T
+  let shownFocus = NaN
+  let velocity = 0            // years per ms, after a flick
+  let wobble = 0
+  let wobbleSpeed = 0
+  let restlessUntil = 0
+  let tween = null
+  let chosen = null
+  let frame = 0
+  let lastTime = 0
+
+  function place(moment, index) {
+    const holder = document.createElement('div')
+    holder.innerHTML = mochiHtml(moment, { size: MOCHI_BASE_PX, index })
+    const element = holder.firstElementChild
+    layer.append(element)
+    return { moment, index, element, t: decimalYear(moment.d) }
+  }
+  placed = moments.map(place)
+
+  function drawCoils() {
+    const newestYear = Math.floor(focus) + 1
+    coilSlots.forEach((slot, back) => {
+      const year = newestYear - back
+      const end = Math.min(year + 1, TODAY_T)
+      const hidden = end <= year || year < Math.floor(oldestT)
+      for (const element of [slot.soft, slot.dust, slot.label]) element.setAttribute('visibility', hidden ? 'hidden' : 'visible')
+      if (hidden) return
+      const path = coilPath(year, end, focus)
+      const middleRadius = radiusAt((year + end) / 2, focus)
+      slot.soft.setAttribute('d', path)
+      slot.soft.setAttribute('stroke-width', (middleRadius * 0.075).toFixed(2))
+      slot.dust.setAttribute('d', path)
+      slot.dust.setAttribute('stroke-width', clamp(middleRadius * 0.022, 0.6, 3).toFixed(2))
+      drawYearLabel(slot.label, year)
+    })
+    ahead.setAttribute('d', coilPath(TODAY_T, Math.ceil(TODAY_T), focus))
+    ahead.setAttribute('opacity', fadeAt(radiusAt(TODAY_T, focus)).toFixed(2))
+    const now = pointAt(TODAY_T, focus)
+    for (const dot of [nowDot, nowHalo]) {
+      dot.setAttribute('cx', now.x)
+      dot.setAttribute('cy', now.y)
+      dot.setAttribute('opacity', fadeAt(now.radius).toFixed(2))
+    }
+  }
+
+  function drawYearLabel(label, year) {
+    const radius = radiusAt(year, focus)
+    const size = radius * YEAR_LABEL_PER_RADIUS
+    label.setAttribute('visibility', size < SMALLEST_YEAR_LABEL_PX ? 'hidden' : 'visible')
+    label.setAttribute('x', CENTRE - 4)
+    label.setAttribute('y', CENTRE - radius + size * 1.25)
+    label.setAttribute('font-size', size.toFixed(2))
+    label.setAttribute('opacity', fadeAt(radius).toFixed(2))
+    label.textContent = year
+  }
+
+  // hot path: every mochi, every frame while the plate moves
+  function drawMochi() {
+    const squashX = 1 + wobble
+    const squashY = 1 - wobble
+    for (const item of placed) {
+      const point = pointAt(item.t, focus)
+      const scale = (point.radius * MOCHI_PER_RADIUS) / MOCHI_BASE_PX
+      const fade = fadeAt(point.radius)
+      const visible = point.radius * MOCHI_PER_RADIUS >= SMALLEST_MOCHI_PX && fade > 0
+      item.element.style.visibility = visible ? 'visible' : 'hidden'
+      if (!visible) continue
+      item.element.style.opacity = fade
+      item.element.style.zIndex = Math.round(point.radius)
+      item.element.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -88%) scale(${scale * squashX}, ${scale * squashY})`
+    }
+  }
+
+  function drawReadout() {
+    season.textContent = seasonLine(focus)
+    ago.textContent = agoLine(focus)
+    todayButton.hidden = TODAY_T - focus < 0.03
+    dish.setAttribute('aria-valuetext', `${seasonLine(focus)}, ${agoLine(focus)}`)
+  }
+
+  function drawRay() {
+    if (!chosen) {
+      ray.setAttribute('visibility', 'hidden')
+      return
+    }
+    const angle = TURN * fractionOfYear(chosen.t)
+    ray.setAttribute('visibility', 'visible')
+    ray.setAttribute('x2', CENTRE + 150 * Math.sin(angle))
+    ray.setAttribute('y2', CENTRE - 150 * Math.cos(angle))
+  }
+
+  function draw() {
+    if (focus !== shownFocus) {
+      drawCoils()
+      drawReadout()
+      shownFocus = focus
+    }
+    drawMochi()
+  }
+
+  function setFocus(next) {
+    const before = focus
+    focus = clamp(next, lowestFocus, TODAY_T)
+    if (!reduceMotion) wobbleSpeed += (focus - before) * WOBBLE.kick
+    wake()
+  }
+
+  function wake() {
+    restlessUntil = performance.now() + SETTLE_MS
+    if (!frame) frame = requestAnimationFrame(tick)
+  }
+
+  function tick(time) {
+    const elapsed = lastTime ? Math.min(48, time - lastTime) : 16
+    lastTime = time
+    if (tween) stepTween(time)
+    else if (Math.abs(velocity) > 1e-7) stepInertia(elapsed)
+    stepWobble()
+    draw()
+    const resting = !tween && Math.abs(velocity) <= 1e-7 && time > restlessUntil
+    frame = resting ? 0 : requestAnimationFrame(tick)
+    if (!resting) return
+    lastTime = 0
+    showHint()
+  }
+
+  function stepInertia(elapsed) {
+    const before = focus
+    setFocus(focus + velocity * elapsed)
+    velocity = focus === before ? 0 : velocity * INERTIA_DECAY_PER_FRAME ** (elapsed / 16)
+  }
+
+  function stepWobble() {
+    wobbleSpeed += -wobble * WOBBLE.stiffness - wobbleSpeed * WOBBLE.damping
+    wobble = clamp(wobble + wobbleSpeed, -WOBBLE.most, WOBBLE.most)
+  }
+
+  function stepTween(time) {
+    const progress = clamp((time - tween.start) / tween.duration, 0, 1)
+    setFocus(tween.from + (tween.to - tween.from) * easeInOut(progress))
+    if (progress < 1) return
+    const done = tween.done
+    tween = null
+    done?.()
+  }
+
+  function windTo(target, { duration = 900, done } = {}) {
+    velocity = 0
+    tween = { from: focus, to: clamp(target, lowestFocus, TODAY_T), start: performance.now(), duration: reduceMotion ? 1 : duration, done }
+    wake()
+  }
+
+  function aroundTheSameTime(t, { except } = {}) {
+    return placed
+      .filter((other) => other !== except && !isYearOnly(other.moment) && daysApartInTheYear(other.t, t) <= KIN_DAYS)
+      .sort((a, b) => b.t - a.t)
+  }
+
+  function kinListHtml(kin, heading) {
+    if (!kin.length) return ''
+    const rows = kin.map((other) => `<button data-index="${other.index}">${mochiHtml(other.moment)}<b>${Math.floor(other.t)}</b>${escapeHtml(other.moment.t)}</button>`)
+    return `<div class="kin-list"><h3>${heading}</h3>${rows.join('')}</div>`
+  }
+
+  // With nothing chosen, the card lists what happened around the plate's season in every year.
+  let hintShownFor = ''
+  function showHint() {
+    const season = seasonLine(focus)
+    if (chosen || season === hintShownFor) return
+    hintShownFor = season
+    const kin = aroundTheSameTime(focus).filter((item) => item.t <= focus + 0.05)
+    cardBody.innerHTML = `<p class="hint">Turn the plate like a dial to wind back through the years. Tap a mochi to read it.</p>${kinListHtml(kin, 'Around this time of year')}`
+  }
+
+  function choose(item) {
+    for (const element of layer.querySelectorAll('.chosen, .kin')) element.classList.remove('chosen', 'kin')
+    chosen = item
+    item.element.classList.add('chosen')
+    squish(item.element)
+    const kin = isYearOnly(item.moment) ? [] : aroundTheSameTime(item.t, { except: item })
+    for (const other of kin) other.element.classList.add('kin')
+    cardBody.innerHTML = `${detailsHtml(item.moment)}${kinListHtml(kin, 'Around this time in other years')}`
+    cardBody.querySelector('.details').classList.add('changed')
+    drawRay()
+  }
+
+  function pointerAngle(event) {
+    const box = dish.getBoundingClientRect()
+    const dx = event.clientX - (box.left + box.width / 2)
+    const dy = event.clientY - (box.top + box.height / 2)
+    if (Math.hypot(dx, dy) < DEAD_CENTRE_PX) return null
+    return Math.atan2(dx, -dy)
+  }
+
+  let drag = null
+  dish.addEventListener('pointerdown', (event) => {
+    const angle = pointerAngle(event)
+    drag = { last: angle, turned: 0, time: performance.now() }
+    velocity = 0
+    tween = null
+    dish.setPointerCapture(event.pointerId)
+  })
+  dish.addEventListener('pointermove', (event) => {
+    if (!drag) return
+    const angle = pointerAngle(event)
+    if (angle === null || drag.last === null) {
+      drag.last = angle
+      return
+    }
+    const turned = wrapAngle(angle - drag.last)
+    const now = performance.now()
+    drag.last = angle
+    drag.turned += Math.abs(turned)
+    setFocus(focus + turned / TURN)
+    velocity = turned / TURN / Math.max(8, now - drag.time)
+    drag.time = now
+  })
+  dish.addEventListener('pointerup', (event) => {
+    if (!drag) return
+    const wasTap = drag.turned < TAP_MOST_TURN
+    const stale = performance.now() - drag.time > 80
+    drag = null
+    if (stale) velocity = 0
+    if (!wasTap) return
+    velocity = 0
+    const element = document.elementFromPoint(event.clientX, event.clientY)?.closest('.mochi')
+    const item = placed.find((candidate) => candidate.element === element)
+    if (item) choose(item)
+  })
+  dish.addEventListener('pointercancel', () => { drag = null })
+  dish.addEventListener('wheel', (event) => {
+    event.preventDefault()
+    velocity = 0
+    tween = null
+    setFocus(focus - event.deltaY * WHEEL_YEARS_PER_PX)
+  }, { passive: false })
+  dish.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1 / 12, ArrowDown: -1 / 12, ArrowRight: 1 / 12, ArrowUp: 1 / 12, PageDown: -1, PageUp: 1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    windTo(focus + step, { duration: 300 })
+  })
+  cardBody.addEventListener('click', (event) => {
+    const button = event.target.closest('.kin-list button')
+    if (!button) return
+    const item = placed.find((candidate) => candidate.index === Number(button.dataset.index))
+    windTo(item.t + 0.05, { done: () => choose(item) })
+  })
+  todayButton.addEventListener('click', () => windTo(TODAY_T))
+  root.querySelector('.btn.add').addEventListener('click', () => {
+    windTo(TODAY_T, {
+      duration: 700,
+      done: () => {
+        moments = [...moments, NEW_MOCHI]
+        const item = place(NEW_MOCHI, moments.length - 1)
+        placed = [...placed, item]
+        draw()
+        choose(item)
+      },
+    })
+  })
+
+  draw()
+  showHint()
+}
+
+for (const root of document.querySelectorAll('[data-dish]')) createSpiralPlate(root)
+</script>
+</body>
+</html>
