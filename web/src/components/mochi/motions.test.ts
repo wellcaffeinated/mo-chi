@@ -5,6 +5,7 @@ describe('behaviourFor', () => {
   it('keeps the bounce for the happiest mochi', () => {
     expect(behaviourFor({ temperament: 'very-positive', blend: null })).toEqual({
       idles: ['leap'],
+      tap: ['face-lift', 'wobble'],
       glances: false,
     })
     expect(behaviourFor({ temperament: 'very-negative', blend: null }).idles).toEqual([
@@ -18,6 +19,14 @@ describe('behaviourFor', () => {
       idles: ['hop'],
       glances: true,
     })
+  })
+
+  it('gives sad mochi a squish and shiver when tapped, neutral ones their idle', () => {
+    expect(behaviourFor({ temperament: 'negative', blend: null }).tap).toEqual(['squish-shiver'])
+    expect(behaviourFor({ temperament: 'very-negative', blend: null }).tap).toEqual([
+      'squish-shiver',
+    ])
+    expect(behaviourFor({ temperament: 'neutral', blend: null }).tap).toBeNull()
   })
 
   it('lets a blend override the temperament', () => {
@@ -38,6 +47,16 @@ describe('glances', () => {
     expect(glanceToward(-1)).toBe('glance-left')
     expect(sideOfGlance('glance-right')).toBe(1)
     expect(sideOfGlance('hop')).toBeNull()
+  })
+})
+
+describe('squish-shiver', () => {
+  it('stays squished the whole time it shivers', () => {
+    const frames = motionFrames('squish-shiver', { size: 56 }).keyframes
+    const shivering = frames.filter((frame) => String(frame.translate) !== '0 0')
+    expect(shivering.length).toBeGreaterThan(4)
+    expect(new Set(shivering.map((frame) => frame.scale)).size).toBe(1)
+    expect(shivering[0]?.scale).not.toBe('1 1')
   })
 })
 

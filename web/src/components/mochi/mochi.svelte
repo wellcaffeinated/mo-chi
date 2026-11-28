@@ -51,6 +51,8 @@
     glanceSeconds?: number
     label?: string
     onselect?: () => void
+    /** What a tap plays: its tap motion (the default) or its idle motion. */
+    tapPlays?: 'tap' | 'idle'
     /** Told when this mochi glances at a neighbour, so the neighbour can glance back. */
     onglance?: (direction: Direction) => void
   }
@@ -69,6 +71,7 @@
     glanceSeconds = DEFAULT_GLANCE_SECONDS,
     label,
     onselect,
+    tapPlays = 'tap',
     onglance,
   }: Props = $props()
 
@@ -175,8 +178,18 @@
   })
 
   // A tap plays the same motion as the mochi's idle: its valence animation.
+  /** The temperament's tap motions, played together, or its idle motion if it has none. */
+  export function playTap() {
+    if (!behaviour.tap) return playIdle()
+    for (const name of behaviour.tap) play(name)
+  }
+
   function select() {
-    playIdle()
+    if (tapPlays === 'idle') {
+      playIdle()
+    } else {
+      playTap()
+    }
     onselect?.()
   }
 </script>

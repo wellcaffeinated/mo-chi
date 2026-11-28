@@ -117,8 +117,9 @@
   }
 
   function describeFeeling() {
-    const { idles, glances } = behaviourFor(feeling)
-    const motions = `idle and tap: ${idles.join(' or ')}${glances ? ', glances' : ''}`
+    const { idles, tap, glances } = behaviourFor(feeling)
+    const tapped = tap ? tap.join(' with ') : 'its idle'
+    const motions = `idle: ${idles.join(' or ')}, tap: ${tapped}${glances ? ', glances' : ''}`
     if (feeling.average === null) return `no valence: plain face. ${motions}`
     const blend = feeling.blend ? `, blend: ${feeling.blend}` : ''
     return `average ${feeling.average.toFixed(1)}, spread ${feeling.spread}, ${feeling.temperament}${blend}. ${motions}`
@@ -198,7 +199,7 @@
   <div class="sections" style={stageStyle}>
     <section>
       <h2>The big mochi</h2>
-      <p>Tap it for its valence animation (its idle motion). The buttons play every motion.</p>
+      <p>Tap it for its tap motion. The buttons play every motion.</p>
       <div class="big">
         <Mochi
           bind:this={mochi}
@@ -217,6 +218,7 @@
       </div>
       <div class="motions">
         <button type="button" class="primary" onclick={() => mochi?.playIdle()}>its idle motion</button>
+        <button type="button" class="primary" onclick={() => mochi?.playTap()}>its tap motion</button>
         {#each MOTION_NAMES as name (name)}
           <button type="button" onclick={() => mochi?.play(name)}>{name}</button>
         {/each}
@@ -233,6 +235,7 @@
               moods={[{ valence }]}
               seed={`scale-${valence}`}
               size={64}
+              tapPlays="idle"
               {quirkAmount}
               {mixedSpread}
               {tuning}

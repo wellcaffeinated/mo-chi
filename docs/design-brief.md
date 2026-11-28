@@ -125,15 +125,17 @@ on the journey", which switches view, glides to its date and rolls its shelf int
 - **Small quirks** seeded from the moment's id (eye spacing, blush, a slight tilt, the
   lopsided shoulders) so no two mochi are identical, and each always looks the same.
 - **Temperament: the motions match the feeling.** Each valence band has its own idle
-  motion, its valence animation. Tapping a mochi plays the same motion. Draft:
+  motion (its valence animation) and its own response to a tap. Draft:
 
-  | Feeling | Idle motion (also played when tapped) |
-  |---|---|
-  | Very negative | A deep sigh: a bigger breath in and a long, slow exhale |
-  | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment |
-  | Neutral or plain | "Blink blink blink" |
-  | A bit positive | A tiny, quick hop, a little bit of happiness (glances run on their own clock, below) |
-  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) |
+  | Feeling | Idle motion | When tapped |
+  |---|---|---|
+  | Very negative | A deep sigh: a bigger breath in and a long, slow exhale | Squishes down, shivers while squished, then comes back up |
+  | A bit negative | A quick sigh: stretches up as it breathes in, then a short exhale back to its usual shape, a little disappointment | The same squish and shiver |
+  | Neutral or plain | "Blink blink blink" | Its idle motion |
+  | A bit positive | A tiny, quick hop, a little bit of happiness (glances run on their own clock, below) | The face lifts a little while the body does a small wobble |
+  | Very positive | A leap that wiggles in the air, higher the happier: about 0.4 of its width at +3, 0.65 at +4, 0.9 at +5; a lower leap is over sooner (time in the air grows with the square root of the height) | The same face lift and wobble |
+
+  Mixed moments (happy tear, sad nod) play their idle motion when tapped.
 
   The big leap belongs to the happiest mochi only, so it means something. Motions grow with
   the feeling: a little disappointment is a quick sigh, a heavy day a long one; a little
@@ -171,7 +173,8 @@ These came out of many rounds of feedback (sketches L to X in
   X's hop on passing the middle felt busy while every mochi did the same hop; with each
   mochi's own valence animation, Jasper wants it on, plus random times (2026-11-28). The
   triggers stay configurable.
-- **A tap plays the mochi's valence animation**, the same motion as its idle (2026-11-28).
+- **Taps have their own motions for happy and sad mochi** (2026-11-28): a face lift and
+  wobble for happy ones, a squish and shiver for sad ones. Neutral ones play their idle.
 - **No parallel paths, one per person.** That idea suits a social app; mo-chi is one
   person's memories.
 - **The windows move with the counter** ("we aren't on a train"). A fixed window frame

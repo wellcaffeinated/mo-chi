@@ -24,6 +24,9 @@ export type MotionName =
   | 'pop'
   | 'land'
   | 'jiggle'
+  | 'face-lift'
+  | 'wobble'
+  | 'squish-shiver'
 
 /** Which part of the mochi a motion moves. */
 /** `face` moves every feature together; `eyes` only the eyes. */
@@ -167,6 +170,10 @@ const HEAVY_SIGH = { durationMs: 3600, depth: 1.4, breathInUntil: 0.18, holdUnti
 
 // A mildly happy mochi hops this many times its own width, at amount 1.
 const HOP_HEIGHT_PER_SIZE = 0.15
+// How far a tapped happy mochi lifts its face (face units), and how far a squished sad
+// mochi shivers (pixels).
+const FACE_LIFT = 2
+const SHIVER_PX = 1.3
 // How far the face dips in a nod, in face units (the face is 40 across).
 const NOD_DIP = 1.8
 // How far a glancing face slides sideways (face units) and how far it tilts.
@@ -400,6 +407,48 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
       { scale: '1 1' },
     ],
   },
+  // Tapped, a happy mochi lifts its face a little (played together with a wobble).
+  'face-lift': {
+    part: 'face',
+    durationMs: 1100,
+    easing: 'linear',
+    keyframes: (amount) => [
+      { offset: 0, translate: '0 0', easing: 'ease-out' },
+      { offset: 0.2, translate: `0 ${-FACE_LIFT * amount}px` },
+      { offset: 0.7, translate: `0 ${-FACE_LIFT * amount}px`, easing: 'ease-in-out' },
+      { offset: 1, translate: '0 0' },
+    ],
+  },
+  // A small side-to-side wobble about the base that dies away.
+  wobble: {
+    part: 'body',
+    durationMs: 1000,
+    easing: 'ease-out',
+    keyframes: (amount) => [
+      ...[0, 5, -4, 2.5, -1.2, 0].map((degrees) => ({ rotate: `${degrees * amount}deg` })),
+    ],
+  },
+  // Tapped, a sad mochi squishes down, shivers while squished, then slowly comes back up.
+  'squish-shiver': {
+    part: 'body',
+    durationMs: 1500,
+    easing: 'linear',
+    keyframes: (amount) => {
+      const squished = `${1 + 0.12 * amount} ${1 - 0.14 * amount}`
+      const shiver = [1, -1, 1, -1, 1, -1, 0.6, -0.6].map((side, index, sides) => ({
+        offset: 0.18 + (0.5 * (index + 1)) / (sides.length + 1),
+        scale: squished,
+        translate: `${side * SHIVER_PX * amount}px 0`,
+      }))
+      return [
+        { offset: 0, scale: '1 1', translate: '0 0', easing: 'ease-out' },
+        { offset: 0.18, scale: squished, translate: '0 0' },
+        ...shiver,
+        { offset: 0.72, scale: squished, translate: '0 0', easing: 'ease-in-out' },
+        { offset: 1, scale: '1 1', translate: '0 0' },
+      ]
+    },
+  },
   jiggle: {
     part: 'body',
     durationMs: 420,
@@ -418,23 +467,25 @@ export const MOTION_NAMES = Object.keys(MOTIONS) as MotionName[]
 interface Behaviour {
   /** Idle motions to pick from at random. */
   idles: readonly MotionName[]
+  /** Motions played together when tapped, or null to play an idle motion. */
+  tap: readonly MotionName[] | null
   /** Glances at its neighbours now and then, on its own clock (if its eyes are open). */
   glances: boolean
 }
 
 // The bounce belongs to the happiest mochi only, so it means something.
 const TEMPERAMENT_BEHAVIOURS = {
-  'very-negative': { idles: ['sigh-heavy'], glances: false },
-  negative: { idles: ['sigh'], glances: false },
-  neutral: { idles: ['blink'], glances: false },
-  plain: { idles: ['blink'], glances: false },
-  positive: { idles: ['hop'], glances: true },
-  'very-positive': { idles: ['leap'], glances: false },
+  'very-negative': { idles: ['sigh-heavy'], tap: ['squish-shiver'], glances: false },
+  negative: { idles: ['sigh'], tap: ['squish-shiver'], glances: false },
+  neutral: { idles: ['blink'], tap: null, glances: false },
+  plain: { idles: ['blink'], tap: null, glances: false },
+  positive: { idles: ['hop'], tap: ['face-lift', 'wobble'], glances: true },
+  'very-positive': { idles: ['leap'], tap: ['face-lift', 'wobble'], glances: false },
 } as const satisfies Record<Temperament, Behaviour>
 
 const BLEND_BEHAVIOURS = {
-  'happy-tear': { idles: ['blink'], glances: false },
-  'sad-nod': { idles: ['nod'], glances: false },
+  'happy-tear': { idles: ['blink'], tap: null, glances: false },
+  'sad-nod': { idles: ['nod'], tap: null, glances: false },
 } as const satisfies Record<Blend, Behaviour>
 
 export function behaviourFor(feeling: {
