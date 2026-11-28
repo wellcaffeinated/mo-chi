@@ -8,7 +8,7 @@
   import type { IdleScheduler } from '../../../lib/idle-scheduler.ts'
   import { crossedLine, nearestTo } from '../../../lib/scroll-triggers.ts'
   import Mochi from '../mochi.svelte'
-  import type { MotionTuning } from '../motions.ts'
+  import { type Direction, type MotionTuning, oppositeOf } from '../motions.ts'
 
   interface Props {
     moments: readonly { id: string; moods: FeltMood[] }[]
@@ -40,6 +40,13 @@
 
   function middleOf(element: HTMLElement) {
     return element.scrollLeft + element.clientWidth / 2
+  }
+
+  // A neighbour glances back a moment after it is glanced at.
+  const ACKNOWLEDGE_AFTER_MS = 450
+
+  function acknowledgeLater(index: number, direction: Direction) {
+    setTimeout(() => instances[index]?.acknowledge(direction), ACKNOWLEDGE_AFTER_MS)
   }
 
   function wake(indices: readonly number[]) {
@@ -75,6 +82,7 @@
           {reduceMotion}
           {blinkSeconds}
           idle={trigger === 'random' ? scheduler : null}
+          onglance={(direction) => acknowledgeLater(index + direction, oppositeOf(direction))}
         />
       </div>
     {/each}

@@ -14,6 +14,7 @@ export type MotionName =
   | 'sigh-heavy'
   | 'blink'
   | 'blink-once'
+  | 'glance'
   | 'sway'
   | 'hop'
   | 'leap'
@@ -42,6 +43,14 @@ export interface MotionContext {
   size: number
   /** The moment's average valence, for motions that grow with the feeling. */
   valence: number | null
+  /** Which way a motion that has a side goes: -1 left, 1 right. */
+  direction: Direction
+}
+
+export type Direction = -1 | 1
+
+export function oppositeOf(direction: Direction): Direction {
+  return direction === 1 ? -1 : 1
 }
 
 export interface MotionTune {
@@ -160,6 +169,9 @@ const HEAVY_SIGH = { durationMs: 3600, depth: 1.4, breathInUntil: 0.18, holdUnti
 const HOP_HEIGHT_PER_SIZE = 0.15
 // How far the face dips in a nod, in face units (the face is 40 across).
 const NOD_DIP = 1.8
+// How far a glancing face slides sideways (face units) and how far it tilts.
+const GLANCE_SHIFT = 2.4
+const GLANCE_TILT_DEGREES = 6
 
 export const MOTIONS: Record<MotionName, MotionDefinition> = {
   squish: {
@@ -249,6 +261,26 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
     durationMs: 220,
     easing: 'ease-in-out',
     keyframes: () => [{ scale: '1 1' }, { scale: '1 0.1', offset: 0.45 }, { scale: '1 1' }],
+  },
+  // A happy mochi acknowledging a neighbour: the face slides a little to one side and tilts
+  // toward it, holds, and comes back. Distances are face units (the face is 40 across).
+  glance: {
+    part: 'face',
+    durationMs: 1700,
+    easing: 'ease-in-out',
+    keyframes: (amount, mochi) => {
+      const side = mochi.direction * amount
+      const looking = {
+        translate: `${GLANCE_SHIFT * side}px ${-0.3 * amount}px`,
+        rotate: `${GLANCE_TILT_DEGREES * side}deg`,
+      }
+      return [
+        { translate: '0 0', rotate: '0deg' },
+        { ...looking, offset: 0.22 },
+        { ...looking, offset: 0.72 },
+        { translate: '0 0', rotate: '0deg' },
+      ]
+    },
   },
   sway: {
     part: 'body',
@@ -361,23 +393,24 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
 export const MOTION_NAMES = Object.keys(MOTIONS) as MotionName[]
 
 interface Behaviour {
-  idle: MotionName
+  /** Idle motions to pick from at random. */
+  idles: readonly MotionName[]
   tap: MotionName
 }
 
 // The bounce belongs to the happiest mochi only, so it means something.
 const TEMPERAMENT_BEHAVIOURS = {
-  'very-negative': { idle: 'sigh-heavy', tap: 'squish-heavy' },
-  negative: { idle: 'sigh', tap: 'squish-soft' },
-  neutral: { idle: 'blink', tap: 'squish' },
-  plain: { idle: 'blink', tap: 'squish' },
-  positive: { idle: 'hop', tap: 'squish-wobble' },
-  'very-positive': { idle: 'leap', tap: 'squish-bounce' },
+  'very-negative': { idles: ['sigh-heavy'], tap: 'squish-heavy' },
+  negative: { idles: ['sigh'], tap: 'squish-soft' },
+  neutral: { idles: ['blink'], tap: 'squish' },
+  plain: { idles: ['blink'], tap: 'squish' },
+  positive: { idles: ['hop', 'glance'], tap: 'squish-wobble' },
+  'very-positive': { idles: ['leap'], tap: 'squish-bounce' },
 } as const satisfies Record<Temperament, Behaviour>
 
 const BLEND_BEHAVIOURS = {
-  'happy-tear': { idle: 'blink', tap: 'squish-wobble' },
-  'sad-nod': { idle: 'nod', tap: 'squish-soft' },
+  'happy-tear': { idles: ['blink'], tap: 'squish-wobble' },
+  'sad-nod': { idles: ['nod'], tap: 'squish-soft' },
 } as const satisfies Record<Blend, Behaviour>
 
 export function behaviourFor(feeling: {
@@ -392,12 +425,12 @@ export function behaviourFor(feeling: {
 /** The keyframes and timing for a motion, with its tuning applied. */
 export function motionFrames(
   name: MotionName,
-  options: { tuning?: MotionTuning; size: number; valence?: number | null },
+  options: { tuning?: MotionTuning; size: number; valence?: number | null; direction?: Direction },
 ) {
-  const { tuning = {}, size, valence = null } = options
+  const { tuning = {}, size, valence = null, direction = 1 } = options
   const motion = MOTIONS[name]
   const tune = tuning[name] ?? { speed: 1, amount: 1 }
-  const mochi = { size, valence }
+  const mochi = { size, valence, direction }
   const duration = (motion.durationMs * (motion.durationScale?.(mochi) ?? 1)) / tune.speed
   return {
     part: motion.part,

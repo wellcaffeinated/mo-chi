@@ -88,6 +88,10 @@
   $effect(() => scheduler.stop)
 
   const counterMoments = createCounterMoments()
+  const HAPPY_NEIGHBOURS = [1, 2, 1.5, 2.5, 1].map((valence, index) => ({
+    id: `neighbour-${index}`,
+    moods: [{ valence }],
+  }))
 
   onMount(() => {
     const rootStyle = getComputedStyle(document.documentElement)
@@ -109,8 +113,8 @@
   }
 
   function describeFeeling() {
-    const { idle, tap } = behaviourFor(feeling)
-    const motions = `idle: ${idle}, tap: ${tap}`
+    const { idles, tap } = behaviourFor(feeling)
+    const motions = `idle: ${idles.join(' or ')}, tap: ${tap}`
     if (feeling.average === null) return `no valence: plain face. ${motions}`
     const blend = feeling.blend ? `, blend: ${feeling.blend}` : ''
     return `average ${feeling.average.toFixed(1)}, spread ${feeling.spread}, ${feeling.temperament}${blend}. ${motions}`
@@ -204,6 +208,8 @@
       </div>
       <div class="motions">
         <button type="button" class="primary" onclick={() => mochi?.playIdle()}>its idle motion</button>
+        <button type="button" onclick={() => mochi?.play('glance', { direction: -1 })}>glance left</button>
+        <button type="button" onclick={() => mochi?.play('glance', { direction: 1 })}>glance right</button>
         {#each MOTION_NAMES as name (name)}
           <button type="button" onclick={() => mochi?.play(name)}>{name}</button>
         {/each}
@@ -255,6 +261,15 @@
           </figure>
         {/each}
       </div>
+    </section>
+
+    <section>
+      <h2>Happy neighbours</h2>
+      <p>
+        Mildly happy mochi with open eyes now and then glance to one side; a happy, open-eyed
+        neighbour there glances back. Their idle motions always fire at random here.
+      </p>
+      <CounterStrip moments={HAPPY_NEIGHBOURS} trigger="random" {scheduler} {tuning} {quirkAmount} {mixedSpread} {reduceMotion} {blinkSeconds} />
     </section>
 
     <section>

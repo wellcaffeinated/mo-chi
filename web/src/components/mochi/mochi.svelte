@@ -16,7 +16,7 @@
   import { quirksFor, squatFor } from './body-shape.ts'
   import { faceShape } from './face-shape.ts'
   import MochiFace from './mochi-face.svelte'
-  import { behaviourFor, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
+  import { behaviourFor, type Direction, type MotionName, type MotionPart, type MotionTuning, motionFrames } from './motions.ts'
 
   interface Props {
     moods: readonly FeltMood[]
@@ -40,6 +40,8 @@
     /** What a tap plays: the tap response (the default) or the idle motion. */
     tapPlays?: 'tap-response' | 'idle'
     onselect?: () => void
+    /** Told when this mochi glances at a neighbour, so the neighbour can glance back. */
+    onglance?: (direction: Direction) => void
   }
 
   let {
@@ -56,6 +58,7 @@
     label,
     tapPlays = 'tap-response',
     onselect,
+    onglance,
   }: Props = $props()
 
   // At or below this average valence the mochi is dark enough to need a light face.
@@ -89,26 +92,47 @@
   let eyes: SVGGElement | undefined = $state()
   const running = new Map<MotionPart, Animation>()
 
-  export function play(name: MotionName): Animation | null {
+  export function play(name: MotionName, options: { direction?: Direction } = {}): Animation | null {
     if (reduced) return null
-    const { part, keyframes, options } = motionFrames(name, { tuning, size, valence: feeling.average })
+    const { part, keyframes, options: timing } = motionFrames(name, {
+      tuning,
+      size,
+      valence: feeling.average,
+      direction: options.direction,
+    })
     const targets = { body: motionElement, face: faceFeatures, eyes }
     const target = targets[part]
     if (!target) return null
     running.get(part)?.cancel()
-    const animation = target.animate(keyframes, options)
+    const animation = target.animate(keyframes, timing)
     running.set(part, animation)
     return animation
   }
 
   export function playIdle() {
-    return play(behaviour.idle)
+    const choice = behaviour.idles[Math.floor(Math.random() * behaviour.idles.length)] ?? 'blink'
+    if (choice === 'glance') return glance(Math.random() < 0.5 ? -1 : 1)
+    return play(choice)
+  }
+
+  /** Glance to one side, and tell the parent so a neighbour there can glance back. */
+  export function glance(direction: Direction) {
+    const animation = play('glance', { direction })
+    if (animation) onglance?.(direction)
+    return animation
+  }
+
+  /** Glance back at a neighbour, if this mochi is one that glances. It never starts a chain. */
+  export function acknowledge(direction: Direction) {
+    if (!canGlance) return null
+    return play('glance', { direction })
   }
 
   $effect(() => idle?.add(playIdle))
 
   // Eyes drawn as open dots blink once now and then, each mochi on its own random clock.
   const hasOpenEyes = $derived(face.eyes.kind === 'dot')
+  const canGlance = $derived(hasOpenEyes && behaviour.idles.includes('glance'))
   $effect(() => {
     if (!hasOpenEyes || reduced || blinkSeconds <= 0) return
     const blinker = createIdleScheduler({
@@ -134,7 +158,11 @@
   })
 
   function select() {
-    play(tapPlays === 'idle' ? behaviour.idle : behaviour.tap)
+    if (tapPlays === 'idle') {
+      playIdle()
+    } else {
+      play(behaviour.tap)
+    }
     onselect?.()
   }
 </script>

@@ -4,15 +4,33 @@ import { behaviourFor, MOTIONS, motionFrames } from './motions.ts'
 describe('behaviourFor', () => {
   it('keeps the bounce for the happiest mochi', () => {
     expect(behaviourFor({ temperament: 'very-positive', blend: null })).toEqual({
-      idle: 'leap',
+      idles: ['leap'],
       tap: 'squish-bounce',
     })
-    expect(behaviourFor({ temperament: 'very-negative', blend: null }).idle).toBe('sigh-heavy')
-    expect(behaviourFor({ temperament: 'neutral', blend: null }).idle).toBe('blink')
+    expect(behaviourFor({ temperament: 'very-negative', blend: null }).idles).toEqual([
+      'sigh-heavy',
+    ])
+    expect(behaviourFor({ temperament: 'neutral', blend: null }).idles).toEqual(['blink'])
+  })
+
+  it('gives a mildly happy mochi a hop or a glance', () => {
+    expect(behaviourFor({ temperament: 'positive', blend: null }).idles).toEqual(['hop', 'glance'])
   })
 
   it('lets a blend override the temperament', () => {
-    expect(behaviourFor({ temperament: 'negative', blend: 'sad-nod' }).idle).toBe('nod')
+    expect(behaviourFor({ temperament: 'negative', blend: 'sad-nod' }).idles).toEqual(['nod'])
+  })
+})
+
+describe('glance', () => {
+  it('moves only the face, toward the side it is given', () => {
+    expect(MOTIONS.glance.part).toBe('face')
+    const shiftTo = (direction: -1 | 1) =>
+      Number.parseFloat(
+        String(motionFrames('glance', { size: 56, direction }).keyframes[1]?.translate),
+      )
+    expect(shiftTo(1)).toBeGreaterThan(0)
+    expect(shiftTo(-1)).toBeLessThan(0)
   })
 })
 
@@ -95,7 +113,7 @@ describe('motionFrames', () => {
 
   it('starts and ends every motion at rest, except the entrances', () => {
     for (const [name, motion] of Object.entries(MOTIONS)) {
-      const frames = motion.keyframes(1, { size: 56, valence: null })
+      const frames = motion.keyframes(1, { size: 56, valence: null, direction: 1 })
       const last = frames.at(-1) ?? {}
       for (const value of [last.scale, last.translate, last.rotate].filter(Boolean)) {
         expect(['1 1', '0 0', '0deg'], name).toContain(value)
