@@ -43,6 +43,24 @@
     sad: (moment: DemoMoment) => moment.moods.some((mood) => mood.valence !== null && mood.valence < 0),
     happy: (moment: DemoMoment) => moment.moods.some((mood) => mood.valence !== null && mood.valence >= 3),
   } as const satisfies Record<Highlight, (moment: DemoMoment) => boolean>
+  // The case's finish: its body and its metal fittings, as overrides of the design tokens.
+  type Finish = 'ivory-steel' | 'ivory-gold' | 'lacquer-gold' | 'lacquer-steel'
+  const FINISH_OPTIONS = [
+    { value: 'ivory-steel', label: 'ivory and steel' },
+    { value: 'ivory-gold', label: 'ivory and gold' },
+    { value: 'lacquer-gold', label: 'black lacquer and gold (the sketch)' },
+    { value: 'lacquer-steel', label: 'black lacquer and steel' },
+  ] as const satisfies readonly { value: Finish; label: string }[]
+  const IVORY = { '--case-body': 'var(--ivory)', '--case-body-light': 'var(--ivory-light)', '--case-ink': '#4d4552' }
+  const LACQUER = { '--case-body': 'var(--lacquer)', '--case-body-light': 'var(--lacquer-light)', '--case-ink': 'var(--gold-ink)' }
+  const STEEL = { '--metal': 'var(--steel)', '--metal-light': 'var(--steel-light)', '--metal-dark': 'var(--steel-dark)' }
+  const GOLD = { '--metal': 'var(--gold)', '--metal-light': 'var(--gold-light)', '--metal-dark': 'var(--gold-dark)' }
+  const FINISHES = {
+    'ivory-steel': { ...IVORY, ...STEEL },
+    'ivory-gold': { ...IVORY, ...GOLD },
+    'lacquer-gold': { ...LACQUER, ...GOLD },
+    'lacquer-steel': { ...LACQUER, ...STEEL },
+  } as const satisfies Record<Finish, Record<string, string>>
   type SceneWidth = 'phone' | 'small-phone' | 'wide'
   const SCENE_OPTIONS = [
     { value: 'phone', label: 'phone (390 px)' },
@@ -112,6 +130,12 @@
   })
   let highlight: Highlight = $state('none')
   let sceneWidth: SceneWidth = $state('phone')
+  let finish: Finish = $state('ivory-steel')
+  const finishStyle = $derived(
+    Object.entries(FINISHES[finish])
+      .map(([variable, value]) => `${variable}: ${value}`)
+      .join('; '),
+  )
   let motionPreference: MotionPreference = $state('system')
   let selectedId: string | null = $state(null)
   let copied = $state(false)
@@ -267,6 +291,7 @@
 
     <BenchGroup title="Scene">
       <SelectField label="width" bind:value={sceneWidth} options={SCENE_OPTIONS} />
+      <SelectField label="case finish" bind:value={finish} options={FINISH_OPTIONS} />
     </BenchGroup>
 
     <BenchGroup title="Feedback">
@@ -283,7 +308,7 @@
     </p>
     <div class="scene" bind:this={sceneElement} bind:clientWidth={sceneClientWidth} style:width={SCENE_WIDTHS[sceneWidth]}>
       <div class="outside"></div>
-      <div class="case-holder" style:--case-perspective={`${perspective}px`}>
+      <div class="case-holder" style={finishStyle} style:--case-perspective={`${perspective}px`}>
         <DisplayCase
           bind:this={displayCase}
           bind:offset
@@ -420,14 +445,14 @@
     padding: 22px 12px 0;
     font-family: var(--font-plaque);
     font-size: 11px;
-    color: var(--gold-ink);
+    color: var(--case-ink);
     opacity: 0.5;
   }
 
   .placeholder.ruler {
     flex: 1;
     padding: 12px;
-    border: 1px solid var(--gold-dark);
+    border: 1px solid var(--metal);
     border-radius: 4px;
   }
 </style>

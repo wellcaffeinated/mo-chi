@@ -34,7 +34,7 @@
 </script>
 
 <script lang="ts">
-  // One glass shelf in the case: a gold-edged plate on gold brackets, a lacquer name tag that
+  // One glass shelf in the case: a metal-edged plate on metal brackets, a name tag that
   // stays at the left of the glass, and the shelf's mochi on a strip that moves with time.
   // The plate and brackets belong to the case, so they pass by with it too.
   import type { IdleScheduler } from '../../lib/idle-scheduler.ts'
@@ -141,11 +141,11 @@
     height: var(--shelf-plate-height);
     background: var(--glass-shelf);
     box-shadow:
-      0 1px 0 var(--gold),
+      0 1px 0 var(--metal),
       0 4px 8px rgb(0 0 0 / 10%);
   }
 
-  /* Little gold brackets under the plate, spaced along the case. */
+  /* Little metal brackets under the plate, spaced along the case. */
   .brackets {
     position: absolute;
     left: 0;
@@ -155,8 +155,8 @@
     background:
       linear-gradient(
           90deg,
-          var(--gold-light) 0,
-          var(--gold-dark) var(--shelf-bracket-width),
+          var(--metal-light) 0,
+          var(--metal-dark) var(--shelf-bracket-width),
           transparent var(--shelf-bracket-width)
         )
         calc(-1 * var(--case-offset)) 0 / var(--shelf-bracket-spacing) 100% repeat-x;
@@ -178,12 +178,12 @@
     pointer-events: auto;
   }
 
-  /* The name tag hangs by a gold thread from a pin at the top of the shelf; it stays at the
+  /* The name tag hangs by a metal thread from a pin at the top of the shelf; it stays at the
      left of the glass while the mochi pass behind it. */
   .tag-hanger {
     --hanging-sign-thread-height: 10px;
     --hanging-sign-knot-inset: 5px;
-    --hanging-sign-thread: var(--gold);
+    --hanging-sign-thread: var(--metal-dark);
     --hanging-sign-pin-size: 5px;
     position: absolute;
     z-index: 4;
@@ -198,10 +198,11 @@
     gap: 4px;
     min-width: 0;
     padding: 2px 8px 2px;
-    border: 1px solid var(--gold);
+    border: 1px solid var(--metal);
     border-radius: 3px;
-    background: var(--lacquer);
-    color: var(--gold-ink);
+    background: var(--case-body);
+    color: var(--case-ink);
+    box-shadow: 0 1px 3px rgb(40 40 50 / 18%);
     font-family: var(--font-plaque);
     font-size: 10.5px;
     white-space: nowrap;

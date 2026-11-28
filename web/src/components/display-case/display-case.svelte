@@ -12,8 +12,8 @@
 </script>
 
 <script lang="ts">
-  // The glass display case of the journey (design brief, "Journey view"): a lacquer cornice,
-  // glass shelves that roll like a rotisserie, gold year posts, a lacquer plinth flush with
+  // The glass display case of the journey (design brief, "Journey view"): a cornice, glass
+  // shelves that roll on a pulley, metal year posts, a plinth flush with
   // the bottom, and past today a curtain is drawn across what is still to come. In "all" mode the
   // case lowers onto its base and the mochi sit on the counter above it.
   //
@@ -449,27 +449,27 @@
     pointer-events: auto;
   }
 
-  /* The cornice: lacquer with a gold wave pattern, gold mouldings and a scalloped fringe. */
+  /* The cornice: the case's body with a wave pattern, metal mouldings and a scalloped fringe. */
   .cornice {
     position: relative;
     z-index: 2;
     height: var(--case-cornice-height);
-    border-top: 2px solid var(--gold);
+    border-top: 2px solid var(--metal);
     background:
       radial-gradient(
           circle at 50% 100%,
           transparent 5px,
-          rgb(201 167 94 / 16%) 5.5px 6.5px,
+          color-mix(in srgb, var(--metal-dark) 22%, transparent) 5.5px 6.5px,
           transparent 7px 9px,
-          rgb(201 167 94 / 12%) 9.5px 10.5px,
+          color-mix(in srgb, var(--metal-dark) 16%, transparent) 9.5px 10.5px,
           transparent 11px
         )
         calc(-1 * var(--case-offset)) 0 / 22px 11px,
-      linear-gradient(var(--lacquer-light), var(--lacquer));
+      linear-gradient(var(--case-body-light), var(--case-body));
     box-shadow:
-      inset 0 3px 0 -1px var(--gold-dark),
-      inset 0 -2px 0 var(--gold-dark),
-      0 3px 0 -1px var(--gold);
+      inset 0 3px 0 -1px var(--metal-dark),
+      inset 0 -2px 0 var(--metal-dark),
+      0 3px 0 -1px var(--metal);
   }
 
   .cornice::after {
@@ -480,7 +480,7 @@
     top: 100%;
     height: 7px;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 0, var(--gold) 0 4px, var(--gold-dark) 4.5px 5px, transparent 5.5px)
+    background: radial-gradient(circle at 50% 0, var(--metal) 0 4px, var(--metal-dark) 4.5px 5px, transparent 5.5px)
       calc(-1 * var(--case-offset)) 0 / 14px 7px;
   }
 
@@ -496,7 +496,7 @@
   }
 
   .glass:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--gold-light);
+    box-shadow: inset 0 0 0 2px var(--metal-dark);
   }
 
   [data-reduced] .glass {
@@ -547,7 +547,7 @@
     bottom: 0;
     width: var(--case-post-width);
     translate: -50% 0;
-    background: linear-gradient(90deg, var(--gold-light), var(--gold) 50%, var(--gold-dark));
+    background: linear-gradient(90deg, var(--metal-light), var(--metal) 50%, var(--metal-dark));
   }
 
   .post b {
@@ -557,7 +557,7 @@
     font-family: var(--font-plaque);
     font-weight: 700;
     font-size: 11px;
-    color: var(--gold-dark);
+    color: var(--metal-dark);
     text-shadow: 0 1px 0 rgb(255 255 255 / 60%);
   }
 
@@ -578,7 +578,7 @@
     );
   }
 
-  /* The plinth: flush with the bottom, lacquer with a gold edge. */
+  /* The plinth: flush with the bottom, the case's body with a metal edge. */
   .plinth {
     position: relative;
     z-index: 6;
@@ -587,9 +587,9 @@
     display: flex;
     gap: 6px;
     align-items: stretch;
-    border-top: 2px solid var(--gold);
-    background: linear-gradient(var(--lacquer-light), var(--lacquer) 40%);
-    box-shadow: inset 0 3px 0 -1px var(--gold-dark);
+    border-top: 2px solid var(--metal);
+    background: linear-gradient(var(--case-body-light), var(--case-body) 40%);
+    box-shadow: inset 0 3px 0 -1px var(--metal-dark);
   }
 
   /* The past fades in from blank silk on the left. */

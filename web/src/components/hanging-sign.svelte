@@ -83,7 +83,7 @@
     height: var(--pin-size);
     translate: -50% 0;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold) 55%, var(--gold-dark));
+    background: radial-gradient(circle at 35% 35%, var(--metal-light), var(--metal) 55%, var(--metal-dark));
     box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
   }
 </style>

@@ -59,14 +59,27 @@
   --mochi-dimmed-opacity: 0.45;
   --mochi-dimmed-saturation: 0.55;
 
-  /* The display case (components/display-case): black lacquer with a plum depth and warm
-     gold, glass shelves, and past today an indigo curtain. Drafts. */
+  /* The display case (components/display-case): its body (cornice, plinth, name tags), its
+     metal fittings (edges, brackets, year posts, pins), glass shelves, and past today an
+     indigo curtain. Ivory and steel since 2026-11-28 (Jasper wanted something brighter than
+     the sketch's black lacquer and gold, which the workbench keeps to compare). Drafts. */
+  --ivory: #f8f2e4;
+  --ivory-light: #fffcf4;
+  --steel: #9ea8b3;
+  --steel-light: #eef2f5;
+  --steel-dark: #5f6a76;
   --lacquer: #231a20;
   --lacquer-light: #3b2c34;
   --gold: #c9a75e;
   --gold-light: #efdca4;
   --gold-dark: #8a6a32;
   --gold-ink: #e9d49a;
+  --case-body: var(--ivory);
+  --case-body-light: var(--ivory-light);
+  --case-ink: #4d4552;
+  --metal: var(--steel);
+  --metal-light: var(--steel-light);
+  --metal-dark: var(--steel-dark);
   --glass: rgb(255 255 255 / 16%);
   --glass-shelf: rgb(255 255 255 / 55%);
   --glass-shine: rgb(255 255 255 / 15%);
