@@ -23,7 +23,7 @@
   --ink-soft: #8d7f8c;
   --twine: #b39672;
   --twine-dark: #8e7352;
-  --thread: #c94d63;            /* the red thread to the details */
+  --thread: #c94d63;            /* the open slip's knot */
   --hanko: #c94d63;
   /* paper colours for the slips */
   --paper-1: #fffaf6;
@@ -45,6 +45,9 @@
   --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
 
   --slip-gap: 26px;             /* string showing between one slip and the next */
+  --rail-w: 20px;               /* the index down the right edge */
+  --rail-top: 112px;
+  --rail-bottom: 200px;
   --focus-line: 34%;            /* the slip nearest this height is the open one */
   /* the motion, read by the script */
   --string-bow: 0.9;            /* how far the string bows per px/frame of pull */
@@ -66,21 +69,22 @@
   border: 1.5px solid var(--hanko); display: grid; place-items: center; rotate: -10deg;
   & .mochi { --mochi-size: calc(var(--stamp-size) * 0.8); }
 }
-.sketch-k .bar { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 18px 16px 10px;
-  background: linear-gradient(var(--sky) 60%, transparent); }
+.sketch-k .bar { position: absolute; z-index: 5; inset: 0 0 auto; padding: 18px 16px 14px;
+  background: linear-gradient(var(--sky) 70%, transparent); }
+.sketch-k .bar .row { display: flex; justify-content: space-between; align-items: center; }
+.sketch-k .seg { display: flex; width: fit-content; margin: 8px auto 0; background: rgb(255 255 255 / 65%); border-radius: 999px; padding: 3px; gap: 2px;
+  & button { border: none; background: none; font: inherit; font-size: 12px; color: var(--ink); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  & button[aria-pressed="true"] { background: var(--ink); color: var(--paper-1); } }
 .sketch-k .brand { font-family: var(--font-hand); font-weight: 600; font-size: 20px; }
 .sketch-k .btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-1); font-size: 15px; box-shadow: 0 1px 4px rgb(63 43 59 / 12%); }
 .sketch-k .btn.add { background: var(--hanko); color: var(--paper-1); font-size: 20px; }
 
 /* the scroller holds the slips in a column; the string is drawn over it each frame */
 .sketch-k .scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.sketch-k .column { display: flex; flex-direction: column; align-items: center; padding: 90px 0 330px; }
+.sketch-k .column { display: flex; flex-direction: column; align-items: center; padding: 120px 0 330px; }
 .sketch-k svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .sketch-k .twine { fill: none; stroke: var(--twine); stroke-width: 2.2; }
 .sketch-k .twine-twist { fill: none; stroke: var(--twine-dark); stroke-width: 2.2; stroke-dasharray: 2 4; opacity: 0.6; }
-.sketch-k svg.overlay.front { z-index: 3; }
-.sketch-k .thread-end { fill: var(--thread); }
-.sketch-k .thread { fill: none; stroke: var(--thread); stroke-width: 1.3; stroke-dasharray: 5 3; opacity: 0.8; }
 
 /* a slip: hangs from its knot at the top centre and swings around it */
 .sketch-k .slip {
@@ -105,9 +109,27 @@
   box-shadow: 0 2px 5px rgb(0 0 0 / 15%); z-index: 3; }
 .sketch-k .slip.has-photo .paper { padding-right: 40px; }
 .sketch-k .slip.focus .knot { background: var(--thread); }
-.sketch-k .slip.year { --w: 74px; }
-.sketch-k .slip.year .paper { background: var(--kraft); padding: 18px 0 8px; display: block; text-align: center; border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; clip-path: none; }
-.sketch-k .slip.year b { font-family: var(--font-hand); font-weight: 600; font-size: 16px; color: var(--kraft-ink); }
+.sketch-k .slip.label { --w: auto; min-width: 74px; max-width: 200px; }
+.sketch-k .slip.label .paper { background: var(--kraft); padding: 18px 16px 8px; display: block; text-align: center; border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; clip-path: none; }
+.sketch-k .slip.label b { font-family: var(--font-hand); font-weight: 600; font-size: 16px; color: var(--kraft-ink); white-space: nowrap; }
+
+/* the thin index down the right edge: drag or tap to skip through the groups */
+.sketch-k .rail {
+  position: absolute; z-index: 6; right: 3px; top: var(--rail-top); bottom: var(--rail-bottom); width: var(--rail-w);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: 6px 0; border-radius: 999px; touch-action: none; cursor: ns-resize; user-select: none;
+}
+.sketch-k .rail:hover, .sketch-k .rail.scrubbing { background: rgb(255 255 255 / 55%); }
+.sketch-k .rail span { font-size: 8.5px; line-height: 1; color: var(--ink-soft); letter-spacing: -0.02em; text-align: center; width: 100%; overflow: hidden; }
+.sketch-k .rail span.dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-soft); flex: none; }
+.sketch-k .rail span.on { color: var(--hanko); font-weight: 700; }
+.sketch-k .rail span.dot.on { background: var(--hanko); width: 5px; height: 5px; }
+.sketch-k .bubble {
+  position: absolute; z-index: 7; right: 30px; padding: 6px 12px; border-radius: 10px; translate: 0 -50%;
+  background: var(--kraft); color: var(--kraft-ink); font-family: var(--font-hand); font-weight: 600; font-size: 15px;
+  box-shadow: 0 4px 12px rgb(63 43 59 / 20%); pointer-events: none; opacity: 0; transition: opacity 0.15s;
+}
+.sketch-k .bubble.show { opacity: 1; }
 
 /* the details float in a sheet at the bottom, tied to the open slip by the red thread */
 .sketch-k .sheet {
@@ -120,8 +142,6 @@
   transition: max-height 0.35s ease;
 }
 .sketch-k .sheet.open { max-height: 460px; overflow-y: auto; }
-.sketch-k .sheet .clip { position: absolute; top: -9px; right: 22px; width: 16px; height: 22px; border-radius: 8px;
-  border: 2.5px solid var(--ink-soft); border-bottom-color: transparent; }
 .sketch-k .sheet .body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
 .sketch-k .sheet .body.changed { animation: arrive 0.3s ease-out; }
 @keyframes arrive { from { opacity: 0; translate: 0 6px; } }
@@ -134,7 +154,7 @@
 .sketch-k .sheet .felt { grid-column: 1 / -1; margin: 0; font-family: var(--font-hand); font-size: 13px; color: var(--hanko); }
 .sketch-k .sheet .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px;
   & span { font-size: 11.5px; padding: 2px 8px; border: 1.2px solid var(--ink-soft); border-radius: 6px; background: var(--sheet); } }
-.sketch-k .sheet .more { position: absolute; right: 48px; top: 12px; font-size: 11px; color: var(--ink-soft); }
+.sketch-k .sheet .more { position: absolute; right: 14px; top: 12px; font-size: 11px; color: var(--ink-soft); }
 </style>
 </head>
 <body style="margin:0">
@@ -180,7 +200,7 @@
 
 <div class="frame">
   <h1>K · Paper on a string</h1>
-  <p>Each moment is a small slip of paper knotted onto a length of twine, with kraft labels for the years. Scrolling pulls the string up and brings new slips with it; the string bows with the speed of the pull, the slips trail and swing on their knots, and when you stop they sway a little before settling. The slip at the focus line is the open one: a red thread ties it to the floating sheet at the bottom, which holds its details. Tap the sheet to open it fully; tap a slip to bring it to the focus line. Live.</p>
+  <p>Each moment is a small slip of paper knotted onto a length of twine, with kraft labels tied on for each group (years, or tags, people or places). Scrolling pulls the string up and brings new slips with it; the string bows with the speed of the pull, the slips trail and swing on their knots, and when you stop they sway a little before settling. The slip at the focus line is the open one (its knot turns red) and its details float in the sheet at the bottom; tap the sheet to open it fully. The thin index on the right skips through the groups: drag along it or tap. Live.</p>
   <div class="phones sketch-k">
     <figure><div class="phone" data-string></div><figcaption>Scroll, then let go and watch the slips settle.</figcaption></figure>
   </div>
@@ -189,9 +209,13 @@
 <template id="string-shell">
   <div class="scroller"><div class="column"></div></div>
   <svg class="overlay"><path class="twine"></path><path class="twine-twist"></path></svg>
-  <svg class="overlay front"><path class="thread"></path><circle class="thread-end" r="2.6"></circle></svg>
-  <div class="bar"><span class="btn">☰</span><span class="brand">mo-chi</span><span class="btn add">+</span></div>
-  <section class="sheet" aria-live="polite"><span class="clip"></span><span class="more">tap to open</span><div class="body"></div></section>
+  <div class="bar">
+    <div class="row"><span class="btn">☰</span><span class="brand">mo-chi</span><span class="btn add">+</span></div>
+    <div class="seg" data-groups><button data-by="year">by time</button><button data-by="tag">tag</button><button data-by="person">person</button><button data-by="place">place</button></div>
+  </div>
+  <nav class="rail" aria-label="Skip to a group"></nav>
+  <span class="bubble"></span>
+  <section class="sheet" aria-live="polite"><span class="more">tap to open</span><div class="body"></div></section>
 </template>
 
 <script>
@@ -251,16 +275,54 @@ function detailsHtml(moment) {
     <div class="chips">${chips.map((chip) => `<span>${escapeHtml(chip)}</span>`).join('')}</div>`
 }
 
+// What each grouping files a moment under; a moment can sit in several groups.
+const NO_GROUP = { tag: 'no tag', person: 'nobody', place: 'no place' }
+const KEYS_FOR = {
+  year: (moment) => [moment.d.slice(0, 4)],
+  tag: (moment) => (moment.g.length ? moment.g : [NO_GROUP.tag]),
+  person: (moment) => (moment.w.length ? moment.w : [NO_GROUP.person]),
+  place: (moment) => [moment.p ?? NO_GROUP.place],
+}
+const LABEL_FOR = {
+  year: (key) => key,
+  tag: (key) => (key === NO_GROUP.tag ? key : `#${key}`),
+  person: (key) => key,
+  place: (key) => key,
+}
+// The rail's short form: '26 for a year, the first letters of a name.
+const RAIL_LABEL_FOR = {
+  year: (key) => `’${key.slice(2)}`,
+  tag: (key) => (key === NO_GROUP.tag ? '–' : key.slice(0, 3)),
+  person: (key) => (key === NO_GROUP.person ? '–' : key.slice(0, 2)),
+  place: (key) => (key === NO_GROUP.place ? '–' : key.slice(0, 2)),
+}
+// Past this many groups the rail shows dots; the bubble still names each one.
+const RAIL_MAX_LABELS = 22
+
+function groupMoments(by) {
+  const groups = new Map()
+  MOMENTS.forEach((moment, index) => {
+    for (const key of KEYS_FOR[by](moment)) groups.set(key, [...(groups.get(key) ?? []), index])
+  })
+  const isNone = (key) => Object.values(NO_GROUP).includes(key)
+  const keys = [...groups.keys()]
+  const sorted = by === 'year'
+    ? keys.sort().reverse()
+    : keys.sort((a, b) => Number(isNone(a)) - Number(isNone(b)) || a.localeCompare(b))
+  // inside a group, newest first (MOMENTS is already newest first)
+  return sorted.map((key) => ({ key, indexes: groups.get(key) }))
+}
+
 function createString(root) {
   root.append(document.querySelector('#string-shell').content.cloneNode(true))
   const scroller = root.querySelector('.scroller')
   const column = root.querySelector('.column')
   const twine = root.querySelector('.twine')
   const twist = root.querySelector('.twine-twist')
-  const thread = root.querySelector('.thread')
-  const threadEnd = root.querySelector('.thread-end')
   const sheet = root.querySelector('.sheet')
   const sheetBody = root.querySelector('.sheet .body')
+  const rail = root.querySelector('.rail')
+  const bubble = root.querySelector('.bubble')
   const styles = getComputedStyle(root)
   const tune = (name) => parseFloat(styles.getPropertyValue(name))
   const motion = {
@@ -269,38 +331,51 @@ function createString(root) {
   }
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // Newest first, with a kraft year label tied on before each year.
-  let html = ''
-  let lastYear = ''
-  MOMENTS.forEach((moment, index) => {
-    const year = moment.d.slice(0, 4)
-    if (year !== lastYear) {
-      html += `<article class="slip year"><span class="knot"></span><span class="hole"></span><div class="paper"><b>${year}</b></div></article>`
-      lastYear = year
-    }
-    html += slipHtml(moment, index)
-  })
-  column.innerHTML = html
-  const slips = [...column.children].map((element) => ({
-    element, top: 0, height: 0, angle: 0, velocity: 0, x: 0, xPrev: 0, xPrevPrev: 0,
-    // longer slips swing a little slower
-    stiffness: motion.stiffness * (0.8 + ((hashOf(element.textContent) % 40) / 100)),
-  }))
+  let groupBy = 'year'
+  let groups = []
+  let labelSlips = []   // the label slip that starts each group, in group order
+  let slips = []
+  let focused = null
+  let currentGroup = -1
+
+  function render() {
+    groups = groupMoments(groupBy)
+    column.innerHTML = groups.map((group) =>
+      `<article class="slip label"><span class="knot"></span><span class="hole"></span><div class="paper"><b>${escapeHtml(LABEL_FOR[groupBy](group.key))}</b></div></article>`
+      + group.indexes.map((index) => slipHtml(MOMENTS[index], index)).join(''),
+    ).join('')
+    slips = [...column.children].map((element) => ({
+      element, top: 0, height: 0, angle: 0, velocity: 0, x: 0, xPrev: 0, xPrevPrev: 0,
+      // slips swing at slightly different rates, so they never move in lockstep
+      stiffness: motion.stiffness * (0.8 + ((hashOf(element.textContent) % 40) / 100)),
+    }))
+    labelSlips = slips.filter((slip) => slip.element.classList.contains('label'))
+    const useDots = groups.length > RAIL_MAX_LABELS
+    rail.innerHTML = groups.map((group, index) =>
+      `<span data-group="${index}" class="${useDots ? 'dot' : ''}">${useDots ? '' : escapeHtml(RAIL_LABEL_FOR[groupBy](group.key))}</span>`,
+    ).join('')
+    for (const button of root.querySelectorAll('[data-by]')) button.setAttribute('aria-pressed', String(button.dataset.by === groupBy))
+    measure()
+    focused = null
+    currentGroup = -1
+    scroller.scrollTop = 0
+    wake()
+  }
+
   function measure() {
     for (const slip of slips) {
       slip.top = slip.element.offsetTop
       slip.height = slip.element.offsetHeight
     }
   }
-  measure()
 
   let lastScroll = scroller.scrollTop
   let pull = 0          // smoothed scroll speed, px per frame
-  let focused = -1
   let running = false
 
   const viewHeight = () => scroller.clientHeight
   const centreX = () => scroller.clientWidth / 2
+  const focusLine = () => viewHeight() * tune('--focus-line') / 100
   // The string is a quadratic curve from the top to the bottom of the screen that bows sideways.
   const bowAt = (y, bow) => {
     const t = Math.min(1, Math.max(0, y / viewHeight()))
@@ -308,14 +383,21 @@ function createString(root) {
   }
 
   function setFocus(slip) {
-    const index = Number(slip.element.dataset.index)
-    if (Number.isNaN(index) || index === focused) return
-    focused = index
+    if (slip === focused) return
+    focused = slip
     for (const other of slips) other.element.classList.toggle('focus', other === slip)
-    sheetBody.innerHTML = detailsHtml(MOMENTS[index])
+    sheetBody.innerHTML = detailsHtml(MOMENTS[Number(slip.element.dataset.index)])
     sheetBody.classList.remove('changed')
     void sheetBody.offsetWidth
     sheetBody.classList.add('changed')
+  }
+
+  function markGroup(scrollTop) {
+    const line = scrollTop + focusLine()
+    const index = Math.max(0, labelSlips.findLastIndex((label) => label.top <= line + 10))
+    if (index === currentGroup) return
+    currentGroup = index
+    for (const [position, mark] of [...rail.children].entries()) mark.classList.toggle('on', position === index)
   }
 
   function frame() {
@@ -326,7 +408,7 @@ function createString(root) {
     const bow = reduceMotion ? 0 : Math.max(-motion.bowMax, Math.min(motion.bowMax, pull * motion.bow))
     const height = viewHeight()
     const cx = centreX()
-    const focusY = height * parseFloat(styles.getPropertyValue('--focus-line')) / 100
+    const focusY = focusLine()
 
     let busy = Math.abs(pull) > 0.05
     let nearest = null
@@ -351,7 +433,7 @@ function createString(root) {
       if (Math.abs(slip.angle) > 0.02 || Math.abs(slip.velocity) > 0.005) busy = true
       slip.element.style.transform = `translateX(${slip.x.toFixed(2)}px) rotate(${slip.angle.toFixed(3)}deg)`
       const distance = Math.abs(y + 30 - focusY)
-      if (!slip.element.classList.contains('year') && distance < nearestDistance) {
+      if (!slip.element.classList.contains('label') && distance < nearestDistance) {
         nearest = slip
         nearestDistance = distance
       }
@@ -360,22 +442,8 @@ function createString(root) {
     const path = `M ${cx} 0 Q ${cx + 2 * bow} ${height / 2} ${cx} ${height}`
     twine.setAttribute('d', path)
     twist.setAttribute('d', path)
-    if (nearest) {
-      setFocus(nearest)
-      // the red thread runs from the open slip's lower corner to the clip on the sheet
-      const box = nearest.element.getBoundingClientRect()
-      const rootBox = root.getBoundingClientRect()
-      const sheetBox = sheet.getBoundingClientRect()
-      // tied at the open slip's right edge, it runs down the right margin to the clip on the sheet
-      const fromX = box.right - rootBox.left - 4
-      const fromY = box.top - rootBox.top + box.height * 0.55
-      const margin = rootBox.width - 14
-      const toX = sheetBox.right - rootBox.left - 30
-      const toY = sheetBox.top - rootBox.top - 4
-      thread.setAttribute('d', `M ${fromX} ${fromY} C ${margin} ${fromY + 10}, ${margin} ${toY - 40}, ${toX} ${toY}`)
-      threadEnd.setAttribute('cx', fromX)
-      threadEnd.setAttribute('cy', fromY)
-    }
+    if (nearest) setFocus(nearest)
+    markGroup(scrollTop)
     if (busy) requestAnimationFrame(frame)
     else running = false
   }
@@ -385,17 +453,59 @@ function createString(root) {
     requestAnimationFrame(frame)
   }
 
+  /** Scroll so a group's label sits just above the focus line. */
+  function jumpToGroup(index, behavior) {
+    const label = labelSlips[index]
+    if (!label) return
+    scroller.scrollTo({ top: label.top - focusLine() + 10, behavior })
+  }
+
+  // The rail: press, drag and release anywhere along it; the group under the finger is shown
+  // in the bubble and the string is pulled straight to it.
+  function groupAt(clientY) {
+    const box = rail.getBoundingClientRect()
+    const fraction = Math.min(0.999, Math.max(0, (clientY - box.top) / box.height))
+    return Math.floor(fraction * groups.length)
+  }
+  function scrubTo(clientY) {
+    const index = groupAt(clientY)
+    const rootBox = root.getBoundingClientRect()
+    bubble.textContent = LABEL_FOR[groupBy](groups[index].key)
+    bubble.style.top = `${clientY - rootBox.top}px`
+    bubble.classList.add('show')
+    jumpToGroup(index, 'instant')
+  }
+  rail.addEventListener('pointerdown', (event) => {
+    rail.setPointerCapture(event.pointerId)
+    rail.classList.add('scrubbing')
+    scrubTo(event.clientY)
+  })
+  rail.addEventListener('pointermove', (event) => {
+    if (rail.hasPointerCapture(event.pointerId)) scrubTo(event.clientY)
+  })
+  const endScrub = () => {
+    rail.classList.remove('scrubbing')
+    bubble.classList.remove('show')
+  }
+  rail.addEventListener('pointerup', endScrub)
+  rail.addEventListener('pointercancel', endScrub)
+
   scroller.addEventListener('scroll', wake, { passive: true })
   column.addEventListener('click', (event) => {
     const element = event.target.closest('.slip')
     if (!element) return
     const slip = slips.find((candidate) => candidate.element === element)
-    const focusY = viewHeight() * parseFloat(styles.getPropertyValue('--focus-line')) / 100
-    scroller.scrollTo({ top: slip.top + 30 - focusY, behavior: 'smooth' })
+    scroller.scrollTo({ top: slip.top + 30 - focusLine(), behavior: 'smooth' })
   })
   sheet.addEventListener('click', () => sheet.classList.toggle('open'))
+  root.querySelector('[data-groups]').addEventListener('click', (event) => {
+    const by = event.target.closest('[data-by]')?.dataset.by
+    if (!by || by === groupBy) return
+    groupBy = by
+    render()
+  })
   window.addEventListener('resize', () => { measure(); wake() })
-  wake()
+  render()
 }
 
 for (const root of document.querySelectorAll('[data-string]')) createString(root)
