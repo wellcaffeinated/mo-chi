@@ -467,10 +467,9 @@
     opacity: 0.5;
   }
 
+  /* The ruler sits straight on the plinth, with no box around it (Jasper, 2026-11-28). */
   .placeholder.ruler {
     flex: 1;
     padding: 12px;
-    border: 1px solid var(--metal);
-    border-radius: 4px;
   }
 </style>

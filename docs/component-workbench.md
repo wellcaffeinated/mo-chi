@@ -31,7 +31,7 @@ The pages are real Svelte components in the app (Jasper, 2026-11-28), at `/workb
 | 3 | Shop front and scenery | Windows, noren, landscape and weather as one set of parallax layers: sky, mountains and hills (slow); ground and trees (with the counter); the window wall with frames, frost, reflections and noren (with the counter); weather behind the glass | Scroll position slider and drag area, date slider for the seasons, speed per layer, wind strength, show or hide each layer |
 | 4 | Display case and shelves | Glass case, shelves with name tags, the pulley roll, gold year posts, lowering onto the base for "all", the curtain past today | Number of shelves, roll position (stop a shelf halfway round the pulley), snap strength, long group names, the "none" group, all or grouped |
 | 5 | Cornice highlight controls | The two rows (kind, then value) with counts; matching mochi float, the rest dim | Many or few values, long labels, the shelves' own kind left out, pick, change and clear |
-| 6 | Plinth ruler | Year ruler, the frame for what is on screen, ‹ › buttons | Number of years, highlighted matches, keyboard use |
+| 6 | Plinth ruler | Year ruler straight on the plinth, no border or box, the frame for what is on screen, ‹ › buttons | Number of years, highlighted matches, keyboard use |
 | 7 | Wall controls | App bar, season line ("Late autumn, 2026", "3 years ago"), group-by | Any date, how the wording changes while scrolling |
 | 8 | Basket | One basket, price tag, mochi on the rim | Number of mochi (0 to many), long group name, physics values, "tumble in again" |
 | 9 | Basket wall | Lacquer shelves of baskets, scrolled vertically | Jiggle while scrolling, tumble-in as a basket comes into view |

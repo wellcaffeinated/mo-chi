@@ -60,9 +60,10 @@ There are two views of the same shop, switched at the top: **journey** and **bas
    one ("sad", "Sam"), each with a count.
 5. **Glass case with shelves.** One shelf per group, four in view, 70 px high, a year 1200 px wide (Jasper, 2026-11-28; the sketch had three, 80 px and 900 px). Gold year posts run
    through the case.
-6. **Plinth (the base), flush with the bottom of the screen.** A gold ruler of all the
-   years, with a frame showing the stretch on screen, and ‹ › buttons to step between
-   highlighted mochi.
+6. **Plinth (the base), flush with the bottom of the screen.** A ruler of all the years,
+   drawn straight on the plinth with no border or box around it (Jasper, 2026-11-28; the
+   sketch boxed it), with a frame showing the stretch on screen, and ‹ › buttons to step
+   between highlighted mochi.
 
 ## Journey interactions
 
