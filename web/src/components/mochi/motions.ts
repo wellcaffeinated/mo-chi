@@ -174,6 +174,15 @@ const HOP_HEIGHT_PER_SIZE = 0.15
 // mochi shivers (pixels).
 const FACE_LIFT = 2
 const SHIVER_PX = 1.3
+// The squish and shiver's timeline, in milliseconds: squash down, shiver while squished,
+// a short hold, then a quick return to the usual shape.
+const SQUISH_SHIVER_MS = {
+  squished: 270,
+  shiverFrom: 270,
+  shiverUntil: 960,
+  releaseFrom: 1080,
+  total: 1280,
+}
 // How far the face dips in a nod, in face units (the face is 40 across).
 const NOD_DIP = 1.8
 // How far a glancing face slides sideways (face units) and how far it tilts.
@@ -432,20 +441,24 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
   // Tapped, a sad mochi squishes down, shivers while squished, then slowly comes back up.
   'squish-shiver': {
     part: 'body',
-    durationMs: 1500,
+    durationMs: SQUISH_SHIVER_MS.total,
     easing: 'linear',
     keyframes: (amount) => {
+      const at = (ms: number) => ms / SQUISH_SHIVER_MS.total
+      const { squished: squishedBy, shiverFrom, shiverUntil, releaseFrom } = SQUISH_SHIVER_MS
       const squished = `${1 + 0.12 * amount} ${1 - 0.14 * amount}`
-      const shiver = [1, -1, 1, -1, 1, -1, 0.6, -0.6].map((side, index, sides) => ({
-        offset: 0.18 + (0.5 * (index + 1)) / (sides.length + 1),
+      const sides = [1, -1, 1, -1, 1, -1, 0.6, -0.6]
+      const step = (shiverUntil - shiverFrom) / sides.length
+      const shiver = sides.map((side, index) => ({
+        offset: at(shiverFrom + step * (index + 1)),
         scale: squished,
         translate: `${side * SHIVER_PX * amount}px 0`,
       }))
       return [
         { offset: 0, scale: '1 1', translate: '0 0', easing: 'ease-out' },
-        { offset: 0.18, scale: squished, translate: '0 0' },
+        { offset: at(squishedBy), scale: squished, translate: '0 0' },
         ...shiver,
-        { offset: 0.72, scale: squished, translate: '0 0', easing: 'ease-in-out' },
+        { offset: at(releaseFrom), scale: squished, translate: '0 0', easing: 'ease-out' },
         { offset: 1, scale: '1 1', translate: '0 0' },
       ]
     },
