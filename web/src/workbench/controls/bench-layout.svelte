@@ -46,10 +46,14 @@
     text-decoration: none;
   }
 
+  /* minmax(0, 1fr) stops wide content (a long strip) from widening the page: it scrolls
+     inside its own panel instead. */
   .stage {
+    min-width: 0;
     padding: var(--space-5);
     background: var(--bench-stage-background);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
     align-content: start;
   }
