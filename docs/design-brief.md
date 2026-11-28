@@ -286,8 +286,15 @@ For whoever builds it:
 The mochi is built: `web/src/components/mochi/` (component, face, body shape, quirks and
 every motion as data in `motions.ts`), with shared logic in `web/src/lib/` (`feeling.ts`,
 `mood-colours.ts`, `idle-scheduler.ts`, `scroll-triggers.ts`, `seeded-random.ts`). Try it at
-`/workbench/mochi`; [component-workbench.md](component-workbench.md) lists what is built and
-what comes next.
+`/workbench/mochi`.
+
+The display case and shelves are built: `web/src/components/display-case/` (the case, a
+shelf, the pulley roll in `shelf-roll.ts`, mochi placement in `shelf-spots.ts`), with
+`web/src/lib/groups.ts`, `time-track.ts` and `glide.ts`, and the hanging sign in
+`web/src/components/hanging-sign.svelte`. Try it at `/workbench/display-case`. Its colours
+are the `--case-*` and `--metal*` tokens in `web/src/styles/tokens.css`.
+
+[component-workbench.md](component-workbench.md) lists what is built and what comes next.
 
 ## Where things are in the sketch
 

@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | (this commit) | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built at `/workbench/display-case`, waiting for Jasper's feedback (99 web tests); next: shop front and scenery |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case` (99 web tests); next: 3 shop front and scenery |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -167,12 +167,15 @@ How to run workers, merge their branches and avoid this machine's process limits
   shelves' name tags (the collision noted in the design brief), the case lowering for "all",
   the pencil case past today, keyboard arrows on the glass, and only the mochi near the
   screen drawn. Waiting for Jasper's feedback.
-- 2026-11-28: Jasper's notes on the case: the case itself (reflections, cornice pattern,
-  new gold shelf brackets) now moves with time as you walk past it, and the shelves no
-  longer tilt: they stay level and go round a pulley to the back of the case. A tapped
-  mochi now glows instead of wearing an outline, and glances on the case look further
-  (2.5 times) and come about every 7 seconds. New defaults from Jasper: four shelves in view, 70 px high, 100 px back
-  round the pulley, a year 1200 px wide. The case is now ivory with steel fittings
-  (lacquer and gold kept as a bench switch). Past today a curtain now hangs across the case
-  instead of the pencil case on silk, inside the glass only (the cornice and plinth run on). Floating (highlighted) mochi no longer do idle
-  motions.
+- 2026-11-28: Jasper's notes on the case, over several rounds: the case itself
+  (reflections, cornice pattern, shelf brackets) moves with time as you walk past it; the
+  shelves stay level and go round a pulley to the back instead of tilting; a tapped mochi
+  glows instead of wearing an outline; glances on the case look 2.5 times further and come
+  about every 7 seconds; floating (highlighted) mochi do no idle motions; defaults of four
+  shelves in view, 70 px high, 100 px back round the pulley, a year 1200 px wide; past
+  today a curtain hangs inside the glass with "still to come" on a sign hung by a thread,
+  and the shelves' name tags hang the same way (`components/hanging-sign.svelte`); the case
+  is ivory with light steel fittings, candy pink cornice trim and a soft pink wave pattern
+  (gold and baby blue trims tried first; the bench keeps lacquer and gold to compare);
+  sign threads are a hay colour; the year ruler sits straight on the plinth with no box.
+  Jasper: "good for now". Next: component 3, shop front and scenery.
