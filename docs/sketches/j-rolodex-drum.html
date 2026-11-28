@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch J: Rolodex, turning drum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.frame { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #1f1f24); background: var(--background, #f4f4f6); padding: 20px 16px 28px; }
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 72ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; width: calc(var(--phone-width) + 16px); }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Sketch H tokens: a compact Rolodex of index cards and kraft dividers. ---- */
+.sketch-j {
+  --washi: #f5e9e7;
+  --card: #fffbf8;
+  --card-edge: #eadbd6;
+  --card-rule: #d6697e;
+  --card-lines: #e8dcef;
+  --divider: #dcc4a4;
+  --divider-edge: #c9ae8a;
+  --divider-ink: #5d4630;
+  --ink: #3f2b3b;
+  --ink-soft: #937e8b;
+  --hanko: #c94d63;
+  --rail: #6e5566;
+  --rail-light: #b096a7;
+
+  --mochi-body: transparent;
+  --mochi-line: var(--hanko);
+  --mochi-ink: var(--hanko);
+  --mochi-blush: color-mix(in oklch, var(--hanko) 35%, transparent);
+
+  --font-hand: "Klee One", cursive;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+
+  /* the Rolodex: cards only rotate about the rod, never slide */
+  --card-w: 268px;
+  --card-h: 136px;
+  --card-top: 150px;           /* where the front card's top edge sits in the band */
+  --rod-r: 7px;                /* cards hinge around the rod's centre, just below their bottom edge */
+  --step-angle: 11deg;         /* how much further back each card behind leans */
+  --stack-shown: 5;            /* cards fanned out behind the front one */
+  --queued-gap: 3px;           /* spacing between the dividers waiting at the back */
+  --step: 80px;                /* scroll distance per card */
+  --perspective: 430px;
+  --eye-height: -210px;        /* you look from above, so the fan behind shows */
+  --fall-duration: 820ms;      /* how long a card back takes to drop and settle */
+
+  /* the base, with the framed window for the open card */
+  --base-top: #7a6072;
+  --base-bottom: #5b4555;
+  --frame-light: #e9d2a6;      /* the brass label-holder frame */
+  --frame-dark: #b8945c;
+  --tab-w: 25%;
+  --phone-width: 340px; --phone-height: 720px;
+}
+.sketch-j .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px; color: var(--ink); font-family: var(--font-body);
+  background: radial-gradient(circle at 30% 0%, rgb(255 255 255 / 55%), transparent 45%), var(--washi);
+  box-shadow: 0 0 0 8px #2b2229, 0 18px 40px rgb(0 0 0 / 18%);
+  display: flex; flex-direction: column;
+}
+.sketch-j .mochi { width: var(--mochi-size, 26px); height: var(--mochi-size, 26px); }
+.sketch-j .stamp {
+  --stamp-size: 38px; width: var(--stamp-size); height: var(--stamp-size); border-radius: 50%; flex: none;
+  border: 1.6px solid var(--hanko); display: grid; place-items: center; rotate: -10deg;
+  & .mochi { --mochi-size: calc(var(--stamp-size) * 0.8); }
+}
+
+.sketch-j .bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 16px 4px; }
+.sketch-j .brand { font-family: var(--font-hand); font-weight: 600; font-size: 20px; }
+.sketch-j .btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--card); font-size: 15px; box-shadow: 0 1px 4px rgb(63 43 59 / 12%); }
+.sketch-j .btn.add { background: var(--hanko); color: var(--card); font-size: 20px; }
+.sketch-j .sort { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 0; }
+.sketch-j .seg { display: flex; background: rgb(255 255 255 / 60%); border-radius: 999px; padding: 3px; gap: 2px;
+  & button { border: none; background: none; font: inherit; font-size: 12.5px; color: var(--ink); padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  & button[aria-pressed="true"] { background: var(--ink); color: var(--card); } }
+.sketch-j .seg.small button { padding: 3px 8px; font-size: 11.5px; }
+
+/* the Rolodex: a short scroller whose scroll position flips the cards */
+.sketch-j .rolodex { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; position: relative; }
+.sketch-j .stage { position: sticky; top: 0; height: var(--stage-h, 560px); perspective: var(--perspective); perspective-origin: 50% var(--eye-height); }
+.sketch-j .track { position: relative; pointer-events: none; }
+.sketch-j .snap { position: absolute; left: 0; right: 0; height: 1px; scroll-snap-align: start; }
+.sketch-j .cards { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.sketch-j .card { pointer-events: auto; }
+
+/* the rod the cards hang on, at the bottom edge of the band, on top of the base */
+.sketch-j .rod { position: absolute; left: 14px; right: 14px; top: calc(var(--card-top) + var(--card-h) - 7px); height: 12px; border-radius: 6px;
+  background: linear-gradient(var(--rail-light), var(--rail)); z-index: 1; }
+.sketch-j .knob { position: absolute; top: calc(var(--card-top) + var(--card-h) - 24px); width: 18px; height: 46px; border-radius: 9px;
+  background: linear-gradient(90deg, var(--rail), var(--rail-light) 45%, var(--rail)); }
+.sketch-j .knob.left { left: 8px; } .sketch-j .knob.right { right: 8px; }
+
+/*
+  Each card is placed from one number, --d: how many cards it is from the front. It only ever
+  rotates about the rod.
+  Ahead (d > 0): leaning back, one step further for each card, which fans the stack out.
+  Front (d = 0): upright, facing you.
+  Leaving (-0.5 < d < 0): tipping forward; at d = -0.5 it is edge-on (90°) and the next card is
+  in front. From there, the card back that drops into the base takes over.
+*/
+.sketch-j .card {
+  --d: calc(var(--i) - var(--pos, 0));
+  --ahead: clamp(0, var(--d), var(--stack-shown));
+  --leaving: clamp(-0.5, var(--d), 0);
+  --queued: 0;
+  position: absolute; left: 50%; top: var(--card-top);
+  width: var(--card-w); height: var(--card-h); margin-left: calc(var(--card-w) / -2);
+  transform-origin: 50% calc(100% + var(--rod-r));
+  transform:
+    rotateX(calc(var(--ahead) * var(--step-angle) + var(--leaving) * 180deg))
+    translateZ(calc(var(--queued) * var(--queued-gap) * -1 - var(--d) * 0.01px));
+  opacity: clamp(0, min(calc((var(--d) + 0.5) * 50), calc(var(--stack-shown) + 0.6 - var(--d))), 1);
+  filter: brightness(calc(1 - var(--ahead) * 0.035));
+  transform-style: preserve-3d; cursor: pointer;
+}
+/* dividers stay visible further back, so the next few tabs always show, nearest lowest */
+.sketch-j .card.divider {
+  --queued: var(--rank, 0);    /* the same lean as the last card, so the stacked dividers stay parallel */
+  opacity: clamp(0, calc((var(--d) + 0.5) * 50), 1);
+}
+.sketch-j .card.far { visibility: hidden; }
+.sketch-j .face { position: absolute; inset: 0; border-radius: 6px; backface-visibility: hidden;
+  border-top: 1px solid var(--card-edge); box-shadow: 0 1px 2px rgb(63 43 59 / 10%), 0 6px 14px rgb(63 43 59 / 8%); }
+/* the punched slot at the bottom where the card clips onto the rod */
+.sketch-j .face::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 60px; height: 10px; translate: -50% 0;
+  background: var(--washi); border-radius: 5px 5px 0 0; }
+.sketch-j .moment .face {
+  background:
+    linear-gradient(var(--card-rule), var(--card-rule)) 0 44px / 100% 1.5px no-repeat,
+    repeating-linear-gradient(transparent 0 21px, var(--card-lines) 21px 22px) 0 46px / 100% calc(100% - 56px) no-repeat,
+    var(--card);
+  padding: 8px 12px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 38px auto; column-gap: 8px;
+}
+.sketch-j .moment .when { font-family: var(--font-hand); font-size: 11.5px; color: var(--ink-soft); }
+.sketch-j .moment h3 { margin: 0; font-family: var(--font-hand); font-weight: 600; font-size: 15px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sketch-j .moment .meta { font-size: 11.5px; line-height: 22px; min-width: 0; }
+.sketch-j .moment .meta div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sketch-j .moment .meta .soft { color: var(--ink-soft); }
+.sketch-j .moment .stamp { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-bottom: 16px; }
+.sketch-j .star { color: var(--hanko); }
+.sketch-j .divider .face { background: var(--divider); border-top-color: var(--divider-edge); }
+/* the back of every card: once a card starts tipping forward, you see its back, which the
+   back dropping into the window then continues */
+.sketch-j .card .face { opacity: clamp(0, calc((var(--d) + 0.001) * 1000), 1); }
+.sketch-j .card .face.reverse {
+  opacity: clamp(0, calc(var(--d) * -1000), 1); backface-visibility: visible;
+  transform: rotateX(180deg); padding: 0; display: block;
+  background: repeating-linear-gradient(transparent 0 21px, var(--card-lines) 21px 22px) 0 12px / 100% calc(100% - 12px) no-repeat, var(--card);
+}
+.sketch-j .divider .face.reverse { background: var(--divider); }
+.sketch-j .divider .tab {
+  position: absolute; bottom: 100%; left: calc(6px + var(--slot) * (100% - 12px - var(--tab-w)) / 3); width: var(--tab-w);
+  padding: 3px 0 4px; border-radius: 8px 8px 0 0; background: var(--divider); text-align: center; box-sizing: border-box;
+  font-family: var(--font-hand); font-weight: 600; font-size: 12.5px; color: var(--divider-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 6px;
+  backface-visibility: hidden;
+}
+.sketch-j .divider .big { position: absolute; left: 16px; top: 22px; font-family: var(--font-hand); font-weight: 600; font-size: 30px; color: var(--divider-ink); }
+.sketch-j .divider .count { position: absolute; left: 18px; top: 66px; font-size: 12px; color: var(--divider-ink); opacity: 0.8; }
+
+/* the base of the Rolodex, with a framed window; card backs drop into it from the rod */
+.sketch-j .base {
+  position: absolute; left: 10px; right: 10px; top: calc(var(--card-top) + var(--card-h) - 6px); bottom: 14px;
+  padding: 4px 10px 12px; box-sizing: border-box;
+  border-radius: 14px 14px 26px 26px;
+  background: linear-gradient(var(--base-top), var(--base-bottom));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 15%), 0 10px 22px rgb(63 43 59 / 25%);
+  display: flex;
+}
+.sketch-j .window {
+  flex: 1; min-height: 0; position: relative; border-radius: 8px; overflow: hidden;
+  border: 3px solid var(--frame-dark);
+  background: radial-gradient(ellipse at 50% 0%, rgb(0 0 0 / 10%), rgb(0 0 0 / 28%)), var(--base-bottom);
+  box-shadow: inset 0 4px 10px rgb(0 0 0 / 35%), 0 1px 0 rgb(255 255 255 / 20%);
+  perspective: var(--perspective); perspective-origin: 50% -60%;
+}
+/* the back of a card: same stock, hanging from the rod, the punched slot now at the top */
+.sketch-j .back-card {
+  position: absolute; left: 50%; top: 0; bottom: 12px; width: var(--card-w); margin-left: calc(var(--card-w) / -2);
+  box-sizing: border-box; overflow-y: auto; scrollbar-width: none;
+  padding: 22px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 9px;
+  border-radius: 0 0 7px 7px; transform-origin: 50% 0; backface-visibility: hidden;
+  background:
+    linear-gradient(var(--card-rule), var(--card-rule)) 0 54px / 100% 1.5px no-repeat,
+    repeating-linear-gradient(transparent 0 25px, var(--card-lines) 25px 26px) 0 56px / 100% 100% no-repeat,
+    var(--card);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 15%), 0 12px 22px rgb(0 0 0 / 22%);
+  animation: fall var(--fall-duration) both;
+}
+.sketch-j .back-card::before { content: ""; position: absolute; top: 0; left: 50%; width: 60px; height: 10px; translate: -50% 0;
+  background: var(--base-top); border-radius: 0 0 5px 5px; }
+/* dropped by gravity: speeds up as it falls, swings past, settles */
+@keyframes fall {
+  0%   { transform: rotateX(90deg); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  52%  { transform: rotateX(-13deg); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+  70%  { transform: rotateX(6deg); animation-timing-function: ease-in-out; }
+  85%  { transform: rotateX(-2.5deg); animation-timing-function: ease-in-out; }
+  100% { transform: rotateX(0deg); }
+}
+@media (prefers-reduced-motion: reduce) { .sketch-j .back-card { animation: none; } }
+.sketch-j .back-card .lead { height: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sketch-j .back-card .lead span { font-family: var(--font-hand); font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sketch-j .back-card .lead span + span { flex: 1; min-width: 0; text-align: right; }
+.sketch-j .back-card .pic { aspect-ratio: 16 / 9; border: 5px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 12%); rotate: -1deg; }
+.sketch-j .back-card .note { margin: 0; font-family: var(--font-hand); font-size: 14.5px; line-height: 26px; text-wrap: pretty; }
+.sketch-j .back-card .felt { margin: 0; font-family: var(--font-hand); color: var(--hanko); font-size: 14px; }
+.sketch-j .back-card .chips { display: flex; flex-wrap: wrap; gap: 6px;
+  & span { font-size: 12px; padding: 2px 9px; border: 1.3px solid var(--ink-soft); border-radius: 6px; background: var(--card); } }
+.sketch-j .back-card h2 { margin: 0; font-family: var(--font-hand); font-weight: 600; font-size: 22px; line-height: 28px; }
+.sketch-j .back-card dl { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; margin: 0; font-size: 13px; line-height: 26px;
+  & dt { color: var(--ink-soft); } & dd { margin: 0; } }
+.sketch-j .back-card .hint { margin: 0; font-size: 12px; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { .sketch-j .rolodex { scroll-behavior: auto; } }
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Five mochi, squished and low (1) to round and beaming (5). Colours come from
+         --mochi-body, --mochi-line, --mochi-blush and --mochi-ink on the element using them. -->
+    <symbol id="mochi-0" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23" rx="15" ry="12.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26 L22.5 26" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-1" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="27" rx="17.5" ry="9" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <path d="M13.5 25.5 l3 -1 M26.5 25.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 30.5 Q20 28 23.5 30.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-2" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="25.5" rx="16.5" ry="10.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15" cy="24" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="24" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 29.3 Q20 27.6 23 29.3" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-3" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23.5" rx="15.5" ry="12" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="22" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="22" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26.5 L22.5 26.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mochi-4" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="22.5" rx="15" ry="13.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12" cy="24.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="24.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="21" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 25 Q20 28.5 23.5 25" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-5" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="21.5" rx="14.5" ry="15" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="11.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 20 Q15.5 18 17.5 20 M22.5 20 Q24.5 18 26.5 20" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 23.5 Q20 29.5 24.5 23.5 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <h1>J · Rolodex, turning drum</h1>
+  <p>The cards only turn about the rod. Scroll and the drum turns: the front card tips forward until it is edge-on and gone, the next swings up to face you, and the back of the fallen card drops into the window below, swinging on the rod until it settles, carrying the details of the card now in front. The drop runs on its own clock, not the scroll. Both phones are live.</p>
+  <div class="phones sketch-j">
+    <figure><div class="phone" data-rolodex data-group="year"></div><figcaption>Grouped by year: year dividers in the stack.</figcaption></figure>
+    <figure><div class="phone" data-rolodex data-group="person"></div><figcaption>Grouped by person: on a divider, their story shows below.</figcaption></figure>
+  </div>
+</div>
+
+<template id="rolodex-shell">
+  <div class="bar"><span class="btn">☰</span><span class="brand">mo-chi</span><span class="btn add">+</span></div>
+  <div class="sort">
+    <div class="seg" data-groups>
+      <button data-by="time">by time</button><button data-by="tag">tag</button><button data-by="person">person</button><button data-by="place">place</button>
+    </div>
+    <div class="seg small" data-time-grain hidden><button data-grain="year">years</button><button data-grain="month">months</button></div>
+  </div>
+  <div class="rolodex">
+    <div class="stage">
+      <div class="base"><div class="window" aria-live="polite"></div></div>
+          <span class="knob left"></span><span class="knob right"></span><span class="rod"></span>
+      <div class="cards"></div>
+    </div>
+    <div class="track"></div>
+  </div>
+</template>
+
+<script>
+const MOMENTS = [{"t": "Rain on Kensington, Sam's umbrella", "d": "2026-11-02", "p": "Kensington Market", "w": ["Sam"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "Your umbrella had one bent spoke and you held it over me anyway.", "ph": true}, {"t": "Sofia's marathon training long run", "d": "2026-10-24", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Owen's gig under the Kensington awning", "d": "2026-10-10", "p": "Kensington Market", "w": ["Owen"], "m": ["happy", "proud"], "g": ["music"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Sam and I, five years", "d": "2026-09-18", "p": null, "w": ["Sam"], "m": ["excited"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Dad's 60th at the Dartmouth ferry", "d": "2026-09-06", "p": "Dartmouth Ferry", "w": ["Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": true, "n": "We rode the ferry out and back three times.", "ph": true}, {"t": "Lake Joseph with the Tuesday crew", "d": "2026-08-08", "p": "Lake Joseph cottage", "w": ["Maya", "Dani", "Owen", "Leah"], "m": ["happy"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "The dock held five people for the first time this summer.", "ph": true}, {"t": "Nadia's leaving drinks", "d": "2026-08", "p": null, "w": ["Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "Nadia's sheet cake had the wrong name spelled on top, and she laughed harder than anyone.", "ph": true}, {"t": "Priya's visit from Calgary", "d": "2026-07-10", "p": null, "w": ["Priya"], "m": ["excited"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "We sat on the Islands ferry in both directions and didn't care.", "ph": true}, {"t": "Mum's birthday, the new garden on video", "d": "2026-06-22", "p": null, "w": ["Ngozi"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": false, "n": "Your mum wanted to see the new garden.", "ph": false}, {"t": "Riverdale block party", "d": "2026-06", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Dev's new job setting routes", "d": "2026-05-14", "p": "Joe Rockheads", "w": ["Dev"], "m": [], "g": ["climbing", "work"], "f": 0, "h": false, "n": "Dev is setting the wall we used to fight on.", "ph": true}, {"t": "Sofia and Dani, 10k in the rain", "d": "2026-05", "p": null, "w": ["Sofia", "Dani"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "We got soaked before the first kilometre and kept going anyway.", "ph": false}, {"t": "Spring 5k with the running club", "d": "2026-04-12", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "Sofia handed me a cold banana at the finish line.", "ph": true}, {"t": "Mum's garden plan on the kitchen table", "d": "2026-04-04", "p": null, "w": ["Ngozi"], "m": ["happy"], "g": ["family", "cooking"], "f": 5, "h": false, "n": "Mum drew the beds on the back of a bill.", "ph": false}, {"t": "Ines's new show poster", "d": "2026-03-21", "p": null, "w": ["Ines"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "First talk at the design meetup", "d": "2026-03", "p": "Lumen Health office", "w": [], "m": ["happy"], "g": ["work"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Snowshoeing at Algonquin with Sam", "d": "2026-02-14", "p": "Algonquin Park", "w": ["Sam"], "m": ["content", "nostalgic"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "You led the whole way and kept saying 'almost there' every twenty minutes.", "ph": false}, {"t": "Bumped into Marcus on Dundas", "d": "2026-02-03", "p": null, "w": ["Marcus"], "m": ["calm"], "g": ["friendship"], "f": 4, "h": false, "n": "Coffee was polite.", "ph": false}, {"t": "Chidi moves to Vancouver", "d": "2026-02", "p": null, "w": ["Chidi"], "m": ["content", "tired"], "g": ["moving", "family"], "f": 3, "h": false, "n": "Mum packed him three tins again, and he said he would eat them in the truck.", "ph": true}, {"t": "Algonquin, the second winter", "d": "2026-01-16", "p": "Algonquin Park", "w": ["Dani"], "m": ["calm"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "Dani and I skied the whole loop and didn't see another person.", "ph": true}, {"t": "Forty books in a year", "d": "2025-12-31", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Leah's visit, Christmas market", "d": "2025-12-13", "p": null, "w": ["Leah"], "m": ["happy"], "g": ["photography", "winter"], "f": 5, "h": false, "n": "We ate roasted chestnuts on the stairs and argued about whether the bratwurst was worth the line.", "ph": true}, {"t": "Halloween in Riverdale, Lucía's street", "d": "2025-10-26", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Lucía's kids dressed as a pizza and a lighthouse.", "ph": true}, {"t": "Half marathon with Sofia", "d": "2025-10-19", "p": null, "w": ["Sofia"], "m": ["excited"], "g": ["running"], "f": 5, "h": false, "n": "Sofia ran the first ten with me, then sprinted off at mile twelve and left me to cheer from the side.", "ph": true}, {"t": "Sam and I, four years", "d": "2025-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Night market in Kensington", "d": "2025-09-06", "p": "Kensington Market", "w": ["Sam"], "m": ["happy"], "g": ["travel"], "f": 5, "h": false, "n": "You bought a jacket you didn't need and wore it all night.", "ph": false}, {"t": "Ahmed's wedding in Ottawa", "d": "2025-08-23", "p": null, "w": ["Ahmed", "Zoë", "Tomás", "Priya"], "m": ["happy", "proud"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "**Ahmed's speech** ran longer than the ceremony.", "ph": true}, {"t": "Dani's birthday on the Islands", "d": "2025-08-15", "p": "Toronto Islands", "w": ["Dani"], "m": [], "g": ["birthdays", "friendship"], "f": 0, "h": false, "n": "Dani wanted a picnic and got one, complete with a gust that flipped the table.", "ph": true}, {"t": "Summer tomatoes on the Riverdale balcony", "d": "2025-08", "p": null, "w": ["Lucía"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Okafor family reunion in Halifax", "d": "2025-07-10", "p": "Nana's house", "w": ["Ngozi", "Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy"], "g": ["family", "travel"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Mum's birthday, first in person since the surgery", "d": "2025-06-22", "p": null, "w": ["Ngozi", "Emeka"], "m": ["content", "nostalgic"], "g": ["birthdays", "family"], "f": 4, "h": false, "n": "Mum wore the blue cardigan, and Dad made the cake from the bottom of the drawer.", "ph": true}, {"t": "Tomás moves back to Montréal", "d": "2025-05-30", "p": null, "w": ["Tomás"], "m": ["calm"], "g": ["moving", "friendship"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Owen's birthday at the bar", "d": "2025-05", "p": null, "w": ["Owen"], "m": [], "g": ["birthdays"], "f": 0, "h": false, "n": "Owen made everyone sing before he had even blown out the candle.", "ph": true}, {"t": "Maya's first podium at the climbing comp", "d": "2025-03-08", "p": "Joe Rockheads", "w": ["Maya", "Dani", "Dev"], "m": ["excited"], "g": ["climbing"], "f": 5, "h": true, "n": "Maya took second.", "ph": true}, {"t": "Lumen restructure, second round", "d": "2025-02-11", "p": "Lumen Health office", "w": ["Nadia"], "m": ["anxious", "nervous"], "g": ["work"], "f": 2, "h": false, "n": "Less drama than the first time, but more quiet packing in the kitchen.", "ph": false}, {"t": "New year's climbing resolution, lead every week", "d": "2025-01-04", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy"], "g": ["climbing"], "f": 5, "h": false, "n": "Lead every week, no excuses.", "ph": true}, {"t": "Found Nana's home videos", "d": "2025", "p": null, "w": ["Ada"], "m": ["content", "tired"], "g": ["grief", "photography"], "f": 3, "h": false, "n": "**Eight tapes**, labelled in pencil.", "ph": true}, {"t": "Lumen holiday party at the King Street office", "d": "2024-11-16", "p": "Lumen Health office", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Hannah's speech was short and kind, which made it the best one we've had.", "ph": false}, {"t": "Ines's show in Montréal, with Zoë", "d": "2024-10-12", "p": null, "w": ["Ines", "Zoë"], "m": ["happy", "proud"], "g": ["photography", "friendship"], "f": 5, "h": false, "n": "Ines hung the new series in a room with one big window.", "ph": false}, {"t": "Concordia reunion weekend", "d": "2024-10-05", "p": "Concordia University", "w": ["Zoë", "Priya", "Tomás", "Ahmed"], "m": [], "g": ["school", "friendship"], "f": 0, "h": false, "n": "Strange seeing the library with new carpet.", "ph": true}, {"t": "Sam and I, three years", "d": "2024-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "Three years.", "ph": false}, {"t": "Sam's birthday picnic in Trinity Bellwoods", "d": "2024-07-19", "p": "Trinity Bellwoods Park", "w": ["Sam"], "m": ["excited"], "g": ["birthdays", "friendship"], "f": 5, "h": false, "n": "Sam's sister brought a cake shaped like a climbing hold.", "ph": true}, {"t": "Toronto Islands with Sam, ferry to the bike rentals", "d": "2024-06-08", "p": "Toronto Islands", "w": ["Sam"], "m": [], "g": ["travel"], "f": 0, "h": false, "n": "We rented bikes with bad brakes and rode the whole loop.", "ph": true}, {"t": "Riverdale Farm with Lucía", "d": "2024-05-11", "p": "Riverdale Farm", "w": ["Lucía"], "m": ["happy"], "g": ["family"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "New design system at Lumen", "d": "2024-05", "p": "Lumen Health office", "w": ["Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Nadia and I spent six weeks arguing about the button radius.", "ph": false}, {"t": "Scarborough Bluffs solo walk", "d": "2024-04-06", "p": "Scarborough Bluffs", "w": [], "m": ["calm"], "g": ["photography"], "f": 4, "h": false, "n": "A quiet morning.", "ph": true}, {"t": "Cooking Ada's stew for Mum in the hospital kitchen", "d": "2024-03-20", "p": null, "w": ["Ngozi", "Ada"], "m": ["content", "tired"], "g": ["cooking", "family", "grief"], "f": 3, "h": false, "n": "Mum said it wasn't right.", "ph": true}, {"t": "Mum's surgery, three weeks in Halifax", "d": "2024-03-04", "p": "Victoria General Hospital", "w": ["Ngozi", "Emeka"], "m": ["tired"], "g": ["family"], "f": 3, "h": false, "n": "Sat by the bed most days.", "ph": true}, {"t": "Lead climbing for the first time", "d": "2024-02-17", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": true, "n": "Dev held the rope and didn't let go even when I shouted.", "ph": false}, {"t": "First snowboard day with Sam", "d": "2024-02", "p": null, "w": ["Sam"], "m": [], "g": ["winter"], "f": 0, "h": false, "n": "You spent most of the morning on your back, and you still went up again after lunch.", "ph": false}, {"t": "First book of the reading club", "d": "2024-01", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Nana's birthday cake recipe, found in a tin", "d": "2024", "p": null, "w": ["Ada"], "m": [], "g": ["cooking", "family"], "f": 0, "h": false, "n": "**Found in a tin**, under the old buttons.", "ph": false}, {"t": "Sofia's coaching plan, written on a napkin", "d": "2024", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "Sofia drew a chart on a napkin: four runs a week, one rest day, and a little star for every week I didn't skip.", "ph": false}, {"t": "Cooking class with Maya and Dani", "d": "2023-09-09", "p": null, "w": ["Maya", "Dani"], "m": [], "g": ["cooking", "friendship"], "f": 0, "h": false, "n": "The dumplings looked like small sad boats.", "ph": true}, {"t": "Photo club walk with Leah", "d": "2023-05", "p": null, "w": ["Leah"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "We walked the whole west end and shot almost nothing in focus.", "ph": true}, {"t": "Dad's blood pressure scare", "d": "2022-11-19", "p": null, "w": ["Emeka"], "m": ["sad", "anxious"], "g": ["family"], "f": 2, "h": false, "n": "Two nights in observation.", "ph": true}, {"t": "Hannah's wedding in Oakville", "d": "2022-07-30", "p": null, "w": ["Hannah", "Nadia"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "**Hannah's vows** made Nadia cry before anyone else.", "ph": true}, {"t": "Just a Thursday", "d": "2022-03-03", "p": null, "w": [], "m": [], "g": [], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Trivia night with Hannah and Nadia", "d": "2021-11", "p": null, "w": ["Hannah", "Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "We came second by one point and blamed the sports round, which Nadia says was rigged.", "ph": true}, {"t": "Moved into Riverdale, Lucía next door", "d": "2021-08", "p": null, "w": ["Lucía"], "m": ["content", "nostalgic"], "g": ["moving"], "f": 4, "h": false, "n": "Lucía left a loaf of bread on the step with a note saying 'you'll need this.' She was right.", "ph": false}, {"t": "Owen's bass in the living room", "d": "2021-03", "p": null, "w": ["Owen"], "m": [], "g": ["music"], "f": 0, "h": false, "n": "He practised the same riff for two hours, then played it for us as if it were new.", "ph": true}, {"t": "Leah's zine launch on Zoom", "d": "2020-11", "p": null, "w": ["Leah"], "m": ["content", "tired"], "g": ["photography"], "f": 3, "h": false, "n": "Leah's laptop camera froze on the best page.", "ph": true}, {"t": "Climbing gym reopened, Dev sets the route", "d": "2020-07-04", "p": "Joe Rockheads", "w": ["Dev", "Maya", "Dani"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": false, "n": "The walls were brand new and so was everyone's nerves.", "ph": false}, {"t": "Stay-home week, sourdough starter named Gerald", "d": "2020-03-20", "p": null, "w": [], "m": ["content", "tired"], "g": ["cooking"], "f": 3, "h": false, "n": "", "ph": false}, {"t": "Dev teaches me to belay", "d": "2019-12", "p": "Joe Rockheads", "w": ["Dev"], "m": ["content", "nostalgic"], "g": ["climbing"], "f": 4, "h": false, "n": "Dev made me practise catches fifty times.", "ph": false}, {"t": "Moved into Parkdale", "d": "2019-09-01", "p": "The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale", "w": [], "m": ["content", "tired"], "g": ["moving"], "f": 3, "h": false, "n": "Neighbourhood co-op bakery downstairs.", "ph": false}, {"t": "Sunday long run with Sofia", "d": "2019-04-07", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Work offsite at Scarborough Bluffs", "d": "2018-08-05", "p": "Scarborough Bluffs", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "The bluffs were beautiful and the flip chart did not survive the wind.", "ph": false}, {"t": "Breakup with Marcus, by phone", "d": "2018-02-14", "p": null, "w": ["Marcus"], "m": ["sad", "anxious"], "g": ["grief"], "f": 2, "h": false, "n": "He said it kindly.", "ph": false}, {"t": "Trinity Bellwoods with a bottle of cheap wine", "d": "2017-08-12", "p": "Trinity Bellwoods Park", "w": ["Zoë"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "The wine was undrinkable and we drank it all anyway.", "ph": true}, {"t": "Packing the Montréal apartment with Zoë", "d": "2017-06-20", "p": null, "w": ["Zoë"], "m": ["anxious", "nervous"], "g": ["moving"], "f": 2, "h": false, "n": "Zoë labelled every box with a drawing.", "ph": false}, {"t": "Winter solstice dinner at Zoë's", "d": "2016-12-21", "p": null, "w": ["Zoë", "Priya", "Tomás"], "m": ["happy", "proud"], "g": ["cooking", "winter"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Photo club show", "d": "2016-05-12", "p": null, "w": ["Leah"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Someone hung my diptych upside down.", "ph": true}, {"t": "Dad's knee surgery", "d": "2015-10-13", "p": null, "w": ["Emeka"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He wouldn't use the walker until I threatened to tell Mum.", "ph": true}, {"t": "Ahmed's thesis draft", "d": "2015", "p": null, "w": ["Ahmed"], "m": [], "g": ["school"], "f": 0, "h": false, "n": "He sent it at 3am with the subject line 'please read.' I read it at 8.", "ph": true}, {"t": "Ines's gallery opening", "d": "2014-07", "p": null, "w": ["Ines"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Crowded, warm, and the good wine ran out by eight.", "ph": false}, {"t": "Pottery class with Ines", "d": "2014-02-22", "p": null, "w": ["Ines"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Ines's bowl was perfect.", "ph": true}, {"t": "Saturday at Jean-Talon Market", "d": "2013-11-09", "p": "Jean-Talon Market", "w": ["Zoë"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "Zoë haggled over a single peach.", "ph": true}, {"t": "Living in Montréal", "d": "2013-08-25", "p": "Concordia University", "w": [], "m": [], "g": ["moving", "school"], "f": 0, "h": false, "n": "Four winters, two apartments and one very loud radiator.", "ph": true}, {"t": "Tour of Dalhousie", "d": "2012-10-14", "p": "Dalhousie University", "w": [], "m": [], "g": ["school"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Chords with Jordan on the back step", "d": "2011-11-04", "p": null, "w": ["Jordan"], "m": [], "g": ["music", "friendship"], "f": 0, "h": false, "n": "We played the same four chords for an hour.", "ph": true}, {"t": "Nana's kitchen clock stopped working", "d": "2010", "p": null, "w": ["Ada"], "m": [], "g": ["family"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Snowball fight on the Common with Bea", "d": "2009-01-17", "p": null, "w": ["Bea"], "m": ["happy", "proud"], "g": ["winter", "friendship"], "f": 5, "h": false, "n": "Bea hit me in the back of the neck with a perfect ball of ice.", "ph": true}, {"t": "Sleepover in the basement with Ify", "d": "2007-02-03", "p": null, "w": ["Ify"], "m": ["content", "nostalgic"], "g": ["friendship"], "f": 4, "h": false, "n": "We stayed up telling ghost stories, then both slept with the light on.", "ph": true}, {"t": "Obinna's wedding", "d": "2005-09-10", "p": null, "w": ["Obinna", "Ngozi", "Emeka"], "m": ["happy", "proud"], "g": ["family"], "f": 5, "h": true, "n": "Long night, longer speeches.", "ph": true}, {"t": "Ferry ride with Dad", "d": "2003-05-18", "p": "Dartmouth Ferry", "w": ["Emeka"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "", "ph": true}, {"t": "Chidi's bike crash on Quinpool", "d": "2000", "p": null, "w": ["Chidi"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He insisted he was fine, then fainted at the dinner table.", "ph": true}]
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const NO_GROUP = { tag: 'no tag', person: 'nobody', place: 'no place' }
+const DIVIDERS_SHOWN = 4   // how many upcoming divider tabs stay visible at the back
+
+const KEYS_FOR = {
+  year: (moment) => [moment.d.slice(0, 4)],
+  month: (moment) => [moment.d.slice(0, 7)],
+  tag: (moment) => (moment.g.length ? moment.g : [NO_GROUP.tag]),
+  person: (moment) => (moment.w.length ? moment.w : [NO_GROUP.person]),
+  place: (moment) => [moment.p ?? NO_GROUP.place],
+}
+const TAB_LABEL = {
+  year: (key) => key,
+  month: (key) => (key.length === 7 ? `${MONTHS[Number(key.slice(5)) - 1].slice(0, 3)} ${key.slice(0, 4)}` : key),
+  tag: (key) => (key === NO_GROUP.tag ? key : `#${key}`),
+  person: (key) => key,
+  place: (key) => key,
+}
+const TIME_GROUPS = new Set(['year', 'month'])
+
+function groupMoments(moments, by) {
+  const groups = new Map()
+  for (const moment of moments) {
+    for (const key of KEYS_FOR[by](moment)) groups.set(key, [...(groups.get(key) ?? []), moment])
+  }
+  const isNone = (key) => Object.values(NO_GROUP).includes(key)
+  const keys = [...groups.keys()]
+  const sorted = TIME_GROUPS.has(by)
+    ? keys.sort().reverse()
+    : keys.sort((a, b) => Number(isNone(a)) - Number(isNone(b)) || a.localeCompare(b))
+  return sorted.map((key) => ({ key, label: TAB_LABEL[by](key), items: [...groups.get(key)].sort((a, b) => b.d.localeCompare(a.d)) }))
+}
+
+function displayDate(partial) {
+  const [year, month, day] = partial.split('-')
+  if (!month) return year
+  const monthName = MONTHS[Number(month) - 1]
+  if (!day) return `${monthName} ${year}`
+  const weekday = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })
+  return `${weekday} ${Number(day)} ${monthName.slice(0, 3)} ${year}`
+}
+function photoBackground(title) {
+  const hash = [...title].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 360, 7)
+  return `radial-gradient(circle at 30% 35%, oklch(0.92 0.06 ${(hash + 40) % 360}) 0 14%, transparent 15%), radial-gradient(circle at 72% 62%, oklch(0.86 0.07 ${(hash + 200) % 360}) 0 11%, transparent 12%), linear-gradient(160deg, oklch(0.88 0.05 ${hash}), oklch(0.76 0.06 ${(hash + 30) % 360}))`
+}
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char])
+const stampFor = (face, size) => (face ? `<span class="stamp" style="--stamp-size:${size}px"><svg class="mochi"><use href="#mochi-${face}"/></svg></span>` : '')
+
+function momentCard(moment) {
+  const meta = [
+    moment.p || moment.w.length ? `<div>${escapeHtml([moment.p, moment.w.length ? `with ${moment.w.join(', ')}` : ''].filter(Boolean).join(', '))}</div>` : '',
+    moment.g.length ? `<div class="soft">${moment.g.map((tag) => `#${escapeHtml(tag)}`).join(' ')}</div>` : '',
+  ].join('')
+  return `<div class="face">
+      <div><div class="when">${displayDate(moment.d)}</div><h3>${escapeHtml(moment.t)}${moment.h ? ' <span class="star">✿</span>' : ''}</h3></div>
+      ${stampFor(moment.f, 38)}
+      <div class="meta">${meta}</div>
+    </div>
+    <div class="face reverse"></div>`
+}
+function dividerCard(group, slot) {
+  return `<div class="face"><span class="tab" style="--slot:${slot}">${escapeHtml(group.label)}</span>
+    <span class="big">${escapeHtml(group.label)}</span><span class="count">${group.items.length} mochi</span></div>
+    <div class="face reverse"></div>`
+}
+
+/** Who or where comes up most in a group: shown when you land on its divider. */
+function topCounts(values, limit) {
+  const counts = new Map()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit)
+}
+function storyPanel(group, by) {
+  const oldest = group.items.at(-1)
+  const newest = group.items[0]
+  const people = topCounts(group.items.flatMap((moment) => moment.w).filter((name) => !(by === 'person' && name === group.key)), 3)
+  const places = topCounts(group.items.flatMap((moment) => (moment.p && !(by === 'place' && moment.p === group.key) ? [moment.p] : [])), 2)
+  const list = (pairs) => pairs.map(([name, count]) => `${escapeHtml(name)} (${count})`).join(', ')
+  return `<h2>${escapeHtml(group.label)}</h2>
+    <dl>
+      <dt>mochi</dt><dd>${group.items.length}, since ${displayDate(oldest.d)}</dd>
+      <dt>latest</dt><dd>${escapeHtml(newest.t)}</dd>
+      ${people.length ? `<dt>often with</dt><dd>${list(people)}</dd>` : ''}
+      ${places.length ? `<dt>mostly at</dt><dd>${list(places)}</dd>` : ''}
+    </dl>
+    <p class="hint">Scroll the Rolodex to flip through ${group.items.length === 1 ? 'it' : `all ${group.items.length}`}.</p>`
+}
+function momentPanel(moment) {
+  const chips = [moment.p, ...moment.w, ...moment.g.map((tag) => `#${tag}`)].filter(Boolean)
+  return `<div class="lead"><span>${displayDate(moment.d)}</span><span>${escapeHtml(moment.t)}</span></div>
+    ${moment.ph ? `<div class="pic" style="background:${photoBackground(moment.t)}"></div>` : ''}
+    ${moment.n ? `<p class="note">${escapeHtml(moment.n)}</p>` : ''}
+    ${moment.m.length ? `<p class="felt">felt ${escapeHtml(moment.m.join(', '))}</p>` : ''}
+    <div class="chips">${chips.map((chip) => `<span>${escapeHtml(chip)}</span>`).join('')}</div>`
+}
+
+function createRolodex(root, initialGroup) {
+  root.append(document.querySelector('#rolodex-shell').content.cloneNode(true))
+  const rolodex = root.querySelector('.rolodex')
+  const cardsEl = root.querySelector('.cards')
+  const track = root.querySelector('.track')
+  const windowEl = root.querySelector('.window')
+  const grainSwitch = root.querySelector('[data-time-grain]')
+  const step = () => parseFloat(getComputedStyle(root).getPropertyValue('--step'))
+
+  let groupBy = initialGroup
+  let entries = []       // one per card: { kind: 'divider', group } or { kind: 'moment', moment, group }
+  let dividerIndexes = []
+  let shownIndex = -1
+
+  function render() {
+    const groups = groupMoments(MOMENTS, groupBy)
+    entries = []
+    dividerIndexes = []
+    groups.forEach((group, groupIndex) => {
+      dividerIndexes.push(entries.length)
+      entries.push({ kind: 'divider', group, slot: groupIndex % 4 })
+      for (const moment of group.items) entries.push({ kind: 'moment', moment, group })
+    })
+    // Later cards come first in the DOM so equal-depth cards stack with the nearer one on top.
+    cardsEl.innerHTML = entries.map((entry, index) => `<article class="card ${entry.kind}" style="--i:${index}" data-index="${index}">${
+      entry.kind === 'divider' ? dividerCard(entry.group, entry.slot) : momentCard(entry.moment)
+    }</article>`).reverse().join('')
+    const height = rolodex.clientHeight
+    root.style.setProperty('--stage-h', `${height}px`)
+    track.style.height = `${(entries.length - 1) * step() + height}px`
+    track.style.marginTop = `${-height}px`
+    track.innerHTML = entries.map((_, index) => `<span class="snap" style="top:${index * step()}px"></span>`).join('')
+    for (const button of root.querySelectorAll('[data-by]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.by === (TIME_GROUPS.has(groupBy) ? 'time' : groupBy)))
+    }
+    for (const button of root.querySelectorAll('[data-grain]')) button.setAttribute('aria-pressed', String(button.dataset.grain === groupBy))
+    grainSwitch.hidden = !TIME_GROUPS.has(groupBy)
+    rolodex.scrollTop = 0
+    shownIndex = -1
+    update()
+  }
+
+  function update() {
+    const pos = rolodex.scrollTop / step()
+    root.style.setProperty('--pos', pos.toFixed(3))
+    const current = Math.min(entries.length - 1, Math.round(pos))
+    // Only the next few dividers keep their tabs showing at the back.
+    const upcoming = dividerIndexes.filter((index) => index > current)
+    const keep = new Set(upcoming.slice(0, DIVIDERS_SHOWN))
+    // Cards out of view are hidden outright, so faded ones never cover the tabs in front.
+    const stackShown = Number(getComputedStyle(root).getPropertyValue('--stack-shown'))
+    for (const card of cardsEl.children) {
+      const index = Number(card.dataset.index)
+      const isKeptDivider = keep.has(index)
+      card.classList.toggle('far', !isKeptDivider && (index < current - 1 || index > current + stackShown + 1))
+    }
+    for (const index of dividerIndexes) {
+      const card = cardsEl.querySelector(`[data-index="${index}"]`)
+      // Dividers queued beyond the visible stack rise one notch each, so their tabs read in order.
+      const queued = upcoming.indexOf(index)
+      const beyond = index - current > stackShown
+      card.style.setProperty('--rank', String(beyond && queued >= 0 ? queued : 0))
+    }
+    if (current !== shownIndex) {
+      shownIndex = current
+      const entry = entries[current]
+      dropBack(entry.kind === 'divider' ? storyPanel(entry.group, groupBy) : momentPanel(entry.moment))
+    }
+  }
+
+  // A new card back drops over the last one; once it has settled, the ones beneath go.
+  function dropBack(html) {
+    const back = document.createElement('section')
+    back.className = 'back-card'
+    back.innerHTML = html
+    windowEl.append(back)
+    back.addEventListener('animationend', () => {
+      for (const older of [...windowEl.children].slice(0, -1)) older.remove()
+    })
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const older of [...windowEl.children].slice(0, -1)) older.remove()
+    }
+  }
+
+  let frame = 0
+  rolodex.addEventListener('scroll', () => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(update)
+  })
+  cardsEl.addEventListener('click', (event) => {
+    const card = event.target.closest('.card')
+    if (card) rolodex.scrollTo({ top: Number(card.dataset.index) * step(), behavior: 'smooth' })
+  })
+  root.querySelector('[data-groups]').addEventListener('click', (event) => {
+    const by = event.target.closest('[data-by]')?.dataset.by
+    if (!by) return
+    groupBy = by === 'time' ? 'year' : by
+    render()
+  })
+  grainSwitch.addEventListener('click', (event) => {
+    const grain = event.target.closest('[data-grain]')?.dataset.grain
+    if (!grain) return
+    groupBy = grain
+    render()
+  })
+  render()
+}
+
+for (const root of document.querySelectorAll('[data-rolodex]')) createRolodex(root, root.dataset.group)
+</script>
+</body>
+</html>
