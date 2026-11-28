@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch F: Card box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.frame { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #1f1f24); background: var(--background, #f4f4f6); padding: 20px 16px 28px; }
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 70ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; width: calc(var(--phone-width) + 16px); }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Sketch F tokens: an index-card box. ---- */
+.sketch-f {
+  --desk: #e9e5ee;              /* dove lilac */
+  --box: #d9c4a6;               /* kraft drawer */
+  --box-shade: #c4ab89;
+  --card: #fffdf9;
+  --card-rule: #d97b8d;         /* the red top line of an index card */
+  --card-lines: #d5e0ef;        /* its pale blue lines */
+  --ink: #34303b;
+  --ink-soft: #8a8394;
+  --divider: #efd3da;           /* person dividers are pink card stock */
+  --divider-2: #d7e6d3;
+
+  --mood-1: #c9cbe4; --mood-2: #dbe2f1; --mood-3: #e6f0de; --mood-4: #fff0d6; --mood-5: #ffdbe4;
+  --mochi-line: var(--ink); --mochi-ink: var(--ink); --mochi-blush: #f2a0b3;
+
+  --font-title: "Kaisei Decol", Georgia, serif;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --strip: 46px;                 /* how much of each card peeks out */
+  --line-gap: 26px;
+  --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --phone-width: 340px; --phone-height: 720px;
+}
+.sketch-f .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px; background: var(--desk); color: var(--ink); font-family: var(--font-body);
+  box-shadow: 0 0 0 8px #2d2933, 0 18px 40px rgb(0 0 0 / 18%);
+}
+.sketch-f .mochi { width: var(--mochi-size, 28px); height: var(--mochi-size, 28px); flex: none; }
+.sketch-f .face-1 { --mochi-body: var(--mood-1); } .sketch-f .face-2 { --mochi-body: var(--mood-2); }
+.sketch-f .face-3 { --mochi-body: var(--mood-3); } .sketch-f .face-4 { --mochi-body: var(--mood-4); }
+.sketch-f .face-5 { --mochi-body: var(--mood-5); }
+
+.sketch-f .bar { display: flex; justify-content: space-between; align-items: center; padding: 20px var(--space-4) 8px; }
+.sketch-f .brand { font-family: var(--font-title); font-weight: 700; font-size: 19px; }
+.sketch-f .btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card); font-size: 16px; box-shadow: 0 1px 4px rgb(52 48 59 / 12%); }
+.sketch-f .btn.add { background: var(--card-rule); color: var(--card); font-size: 20px; }
+
+/* the drawer: cards filed upright, each showing its top strip, the newest one in front */
+.sketch-f .drawer {
+  margin: var(--space-2) 12px 0; padding: 14px 10px 0; border-radius: 14px 14px 0 0;
+  background: linear-gradient(var(--box), var(--box-shade)); box-shadow: inset 0 6px 10px rgb(0 0 0 / 12%);
+  display: flex; flex-direction: column; height: 620px;
+}
+.sketch-f .filed {
+  position: relative; background: var(--card); border-radius: 6px 6px 0 0;
+  height: var(--strip); padding: 9px 12px 0; margin-bottom: -2px;
+  box-shadow: 0 -2px 6px rgb(52 48 59 / 10%);
+  border-top: 2px solid var(--card-rule);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px;
+  & > div { min-width: 0; }
+  & h3 { margin: 0; font-family: var(--font-title); font-weight: 500; font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & small { font-size: 10.5px; color: var(--ink-soft); }
+  & .mochi { --mochi-size: 24px; margin-top: -3px; }
+}
+.sketch-f .divider-card {
+  position: relative; height: 30px; margin: 6px 0 -2px; background: var(--box); border-radius: 4px 4px 0 0;
+  box-shadow: 0 -2px 6px rgb(52 48 59 / 10%);
+  & .tab { position: absolute; right: 18px; top: -16px; padding: 3px 14px 6px; border-radius: 8px 8px 0 0; background: var(--box); font-family: var(--font-title); font-weight: 700; font-size: 14px; }
+}
+.sketch-f .front {
+  flex: 1; background:
+    linear-gradient(var(--card-rule), var(--card-rule)) 0 54px / 100% 1.5px no-repeat,
+    repeating-linear-gradient(transparent 0 calc(var(--line-gap) - 1px), var(--card-lines) calc(var(--line-gap) - 1px) var(--line-gap)) 0 56px / 100% calc(100% - 56px) no-repeat,
+    var(--card);
+  border-radius: 6px 6px 0 0; padding: 12px 14px; box-shadow: 0 -3px 10px rgb(52 48 59 / 14%);
+  display: grid; align-content: start; gap: 0;
+  & .head { display: flex; justify-content: space-between; align-items: start; height: 44px; }
+  & time { font-size: 11px; color: var(--ink-soft); }
+  & h2 { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 17px; line-height: 1.2; }
+  & .pic { margin: 8px 0 6px; aspect-ratio: 16 / 9; border-radius: 3px; }
+  & p { margin: 0; font-size: 13.5px; line-height: var(--line-gap); text-wrap: pretty; }
+}
+.sketch-f .tabs {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 62px; display: flex; justify-content: space-around; align-items: center;
+  background: color-mix(in oklch, var(--card) 90%, transparent); backdrop-filter: blur(8px);
+  font-family: var(--font-title); font-size: 14px; color: var(--ink-soft); & .on { color: var(--ink); font-weight: 700; } }
+
+/* a person's divider, with their cards filed behind it */
+.sketch-f .person-divider {
+  margin: 26px 12px 0; position: relative; background: var(--divider); border-radius: 8px; padding: 18px 16px 16px;
+  box-shadow: 0 3px 10px rgb(52 48 59 / 12%);
+  & .tab { position: absolute; left: 22px; top: -22px; padding: 4px 16px 6px; border-radius: 10px 10px 0 0; background: var(--divider); font-family: var(--font-title); font-weight: 700; font-size: 16px; }
+  & .who { display: flex; gap: 12px; align-items: center; }
+  & .avatar { width: 54px; height: 54px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 26px; flex: none; }
+  & .who p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+  & h2 { margin: 0; font-family: var(--font-title); font-size: 24px; }
+  & dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 14px 0 0; font-size: 13px; }
+  & dt { color: var(--ink-soft); } & dd { margin: 0; }
+}
+.sketch-f .behind { margin: 14px 12px 0; display: flex; flex-direction: column; }
+.sketch-f .behind .filed { margin-bottom: -6px; border-radius: 6px; height: auto; padding-bottom: 12px; box-shadow: 0 2px 6px rgb(52 48 59 / 10%); }
+.sketch-f .behind .filed:nth-child(odd) { rotate: -0.6deg; }
+.sketch-f .behind .filed:nth-child(even) { rotate: 0.5deg; }
+.sketch-f .order { display: flex; justify-content: space-between; margin: 16px 16px 6px; font-size: 12px; color: var(--ink-soft); }
+.sketch-f .order b { color: var(--card-rule); font-weight: 700; }
+
+/* one card, read on its own */
+.sketch-f .single {
+  margin: var(--space-3) var(--space-3) 0; padding: 14px 16px 18px; border-radius: 8px;
+  background:
+    linear-gradient(var(--card-rule), var(--card-rule)) 0 104px / 100% 1.5px no-repeat,
+    repeating-linear-gradient(transparent 0 27px, var(--card-lines) 27px 28px) 0 106px / 100% calc(100% - 106px) no-repeat,
+    var(--card);
+  box-shadow: 0 2px 4px rgb(52 48 59 / 8%), 0 12px 26px rgb(52 48 59 / 12%);
+  & .head { display: flex; justify-content: space-between; gap: 10px; height: 90px; }
+  & time { font-size: 12px; color: var(--ink-soft); }
+  & h1 { margin: 2px 0 0; font-family: var(--font-title); font-size: 21px; line-height: 1.3; text-wrap: balance; }
+  & .pic { margin: 14px 0 10px; aspect-ratio: 4 / 3; border-radius: 3px; }
+  & p { margin: 0; font-size: 14.5px; line-height: 28px; text-wrap: pretty; }
+  & .filed-under { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  & .filed-under span { font-size: 12px; padding: 3px 10px 3px; border-radius: 8px 8px 2px 2px; background: var(--divider); }
+  & .filed-under span.tag { background: var(--divider-2); }
+}
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Five mochi, squished and low (1) to round and beaming (5). Colours come from
+         --mochi-body, --mochi-line, --mochi-blush and --mochi-ink on the element using them. -->
+    <symbol id="mochi-0" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23" rx="15" ry="12.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26 L22.5 26" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-1" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="27" rx="17.5" ry="9" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <path d="M13.5 25.5 l3 -1 M26.5 25.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 30.5 Q20 28 23.5 30.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-2" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="25.5" rx="16.5" ry="10.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15" cy="24" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="24" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 29.3 Q20 27.6 23 29.3" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-3" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23.5" rx="15.5" ry="12" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="22" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="22" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26.5 L22.5 26.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mochi-4" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="22.5" rx="15" ry="13.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12" cy="24.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="24.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="21" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 25 Q20 28.5 23.5 25" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-5" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="21.5" rx="14.5" ry="15" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="11.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 20 Q15.5 18 17.5 20 M22.5 20 Q24.5 18 26.5 20" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 23.5 Q20 29.5 24.5 23.5 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <h1>F · Card box</h1>
+  <p>A drawer of index cards. Each moment is a card filed upright; you see the top strip of every card and the newest one in front, with year dividers sticking up between them. Every person, place and tag has its own divider: open Maya's and her cards are filed behind it, oldest first.</p>
+  <div class="phones sketch-f">
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="btn">☰</span><span class="brand">mo-chi</span><span class="btn add">+</span></div>
+        <div class="drawer">
+          <div class="divider-card"><span class="tab">2024</span></div>
+          <div class="filed"><div><h3>First snow on the Bluffs</h3><small>Dec 2024</small></div><svg class="mochi face-4"><use href="#mochi-4"/></svg></div>
+          <div class="divider-card"><span class="tab">2025</span></div>
+          <div class="filed"><div><h3>Said goodbye to Biscuit</h3><small>January</small></div><svg class="mochi face-2"><use href="#mochi-2"/></svg></div>
+          <div class="filed"><div><h3>Finished the scarf</h3><small>Sun 2 Feb</small></div><svg class="mochi face-4"><use href="#mochi-4"/></svg></div>
+          <div class="filed"><div><h3>Lantern walk on the Toronto Islands</h3><small>Fri 14 Feb</small></div><svg class="mochi face-4"><use href="#mochi-4"/></svg></div>
+          <article class="front">
+            <div class="head"><div><time>Sat 8 March 2025 · Joe Rockheads</time><h2>Maya's first podium</h2></div><svg class="mochi face-5" style="--mochi-size:34px"><use href="#mochi-5"/></svg></div>
+            <div class="pic" style="background: radial-gradient(circle at 20% 30%, #f7a8b8 0 8%, transparent 9%), radial-gradient(circle at 66% 24%, #9fd3c7 0 7%, transparent 8%), radial-gradient(circle at 74% 70%, #ffd27f 0 8%, transparent 9%), linear-gradient(160deg, #e9e4dc, #cfc6bb)"></div>
+            <p>Maya took second. She is insufferable about it, and she earned it.</p>
+          </article>
+        </div>
+        <nav class="tabs"><span class="on">Drawer</span><span>People</span><span>Tags</span></nav>
+      </div>
+      <figcaption>Timeline: flick through the drawer; the newest card is in front.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="btn">←</span><span></span><span class="btn">✎</span></div>
+        <section class="person-divider">
+          <span class="tab">Maya Chen</span>
+          <div class="who"><span class="avatar">🧗</span><div><h2>Maya Chen</h2><p>friend from the climbing gym</p></div></div>
+          <dl>
+            <dt>cards</dt><dd>12, since June 2019</dd>
+            <dt>often with</dt><dd>Dani (6), Dev (4), Sam (3)</dd>
+            <dt>mostly at</dt><dd>Joe Rockheads (7)</dd>
+          </dl>
+        </section>
+        <div class="order"><span>Filed behind, oldest first</span><b>newest first ↕</b></div>
+        <div class="behind">
+          <div class="filed"><div><h3>Met Maya at the climbing gym</h3><small>June 2019 · Joe Rockheads</small></div><svg class="mochi face-4"><use href="#mochi-4"/></svg></div>
+          <div class="filed"><div><h3>Her first lead climb</h3><small>Oct 2019</small></div><svg class="mochi face-5"><use href="#mochi-5"/></svg></div>
+          <div class="filed"><div><h3>Maya's birthday karaoke</h3><small>Apr 2021</small></div><svg class="mochi face-5"><use href="#mochi-5"/></svg></div>
+          <div class="filed"><div><h3>Helped Maya move to Leslieville</h3><small>Sep 2023</small></div><svg class="mochi face-2"><use href="#mochi-2"/></svg></div>
+          <div class="filed"><div><h3>Maya's first podium at the climbing comp</h3><small>Mar 2025 · ★</small></div><svg class="mochi face-5"><use href="#mochi-5"/></svg></div>
+          <div class="filed"><div><h3>Lake Joseph with the Tuesday crew</h3><small>Aug 2026</small></div><svg class="mochi face-5"><use href="#mochi-5"/></svg></div>
+        </div>
+      </div>
+      <figcaption>Story of a person: her divider, and her cards behind it.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="btn">←</span><span></span><span class="btn">✎</span></div>
+        <article class="single">
+          <div class="head"><div><time>Saturday 8 March 2025, a year ago</time><h1>Maya's first podium at the climbing comp</h1></div><svg class="mochi face-5" style="--mochi-size:46px"><use href="#mochi-5"/></svg></div>
+          <div class="pic" style="background: radial-gradient(circle at 20% 30%, #f7a8b8 0 7%, transparent 8%), radial-gradient(circle at 62% 22%, #9fd3c7 0 6%, transparent 7%), radial-gradient(circle at 78% 64%, #ffd27f 0 7%, transparent 8%), radial-gradient(circle at 35% 72%, #b9a7f2 0 6%, transparent 7%), linear-gradient(160deg, #e9e4dc, #cfc6bb)"></div>
+          <p>Maya took second. She is insufferable about it, and she earned it. Dev cried a little at the medals and says he didn't. Felt excited and proud.</p>
+          <div class="filed-under"><span>Joe Rockheads</span><span>Dani</span><span>Dev</span><span>Maya</span><span class="tag">climbing</span></div>
+        </article>
+      </div>
+      <figcaption>A moment: one card, filed under its people, place and tags.</figcaption>
+    </figure>
+
+  </div>
+</div>
+</body>
+</html>

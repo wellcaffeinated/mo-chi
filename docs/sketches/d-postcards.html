@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch D: Postcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Yomogi&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+.frame { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #1f1f24); background: var(--background, #f4f4f6); padding: 20px 16px 28px; }
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 70ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; width: calc(var(--phone-width) + 16px); }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Sketch D tokens: postcards and stamps. ---- */
+.sketch-d {
+  --desk: #efe6e1;
+  --card: #fffbf6;
+  --ink: #2f3550;               /* fountain-pen navy */
+  --ink-soft: #858aa3;
+  --airmail-a: #d98a9b;         /* dusty rose */
+  --airmail-b: #8ea3c6;         /* faded blue */
+  --postmark: rgb(47 53 80 / 55%);
+  --ribbon: #c9758a;
+  --stamp-paper: #fff;
+  --rule: #e6dcd6;
+
+  --mood-1: #c9cde3; --mood-2: #dde3f1; --mood-3: #e7f0de; --mood-4: #fff1d6; --mood-5: #ffdce5;
+  --mochi-line: var(--ink); --mochi-ink: var(--ink); --mochi-blush: #f2a0b4;
+
+  --font-title: "Zen Old Mincho", Georgia, serif;
+  --font-hand: "Yomogi", "Klee One", cursive;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --card-tilt: -1.5deg;
+  --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --phone-width: 340px; --phone-height: 720px;
+}
+.sketch-d .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px; background: var(--desk); color: var(--ink); font-family: var(--font-body);
+  box-shadow: 0 0 0 8px #262a3d, 0 18px 40px rgb(0 0 0 / 18%);
+}
+.sketch-d .mochi { width: var(--mochi-size, 30px); height: var(--mochi-size, 30px); flex: none; }
+.sketch-d .face-1 { --mochi-body: var(--mood-1); } .sketch-d .face-2 { --mochi-body: var(--mood-2); }
+.sketch-d .face-3 { --mochi-body: var(--mood-3); } .sketch-d .face-4 { --mochi-body: var(--mood-4); }
+.sketch-d .face-5 { --mochi-body: var(--mood-5); }
+
+.sketch-d .bar { display: flex; justify-content: space-between; align-items: center; padding: 20px var(--space-4) 4px; }
+.sketch-d .brand { font-family: var(--font-title); font-weight: 700; font-size: 18px; }
+.sketch-d .btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card); font-size: 16px; box-shadow: 0 1px 4px rgb(47 53 80 / 12%); }
+.sketch-d .btn.add { background: var(--ink); color: var(--card); font-size: 20px; }
+
+/* a postage stamp: a dotted rim of "holes" in the colour of what it sits on, then the picture */
+.sketch-d .stamp {
+  --stamp-w: 46px; --stamp-h: 54px; --hole: var(--card);
+  width: var(--stamp-w); height: var(--stamp-h); padding: 4px; box-sizing: border-box; display: grid; flex: none;
+  background: radial-gradient(circle, var(--hole) 0 1.6px, transparent 2px) -2.5px -2.5px / 6px 6px, var(--stamp-paper);
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 14%));
+  & .inner { display: grid; place-items: center; background: var(--stamp-tint, var(--mood-5)); box-shadow: 0 0 0 2px var(--stamp-paper); }
+}
+/* the postmark: a ring with the date, and wavy cancel lines */
+.sketch-d .postmark {
+  width: 58px; height: 58px; border-radius: 50%; border: 1.5px solid var(--postmark); color: var(--postmark);
+  display: grid; place-items: center; text-align: center; font-size: 8.5px; line-height: 1.25; letter-spacing: 0.04em; rotate: -14deg;
+  & b { display: block; font-size: 11px; }
+}
+.sketch-d .waves { width: 70px; height: 22px; background: repeating-radial-gradient(circle at 50% -60%, transparent 0 9px, var(--postmark) 9px 10.5px, transparent 10.5px 14px); opacity: 0.6; }
+
+/* timeline: a loose pile of postcards, newest on top */
+.sketch-d .year-label { margin: var(--space-3) var(--space-4) var(--space-2); font-family: var(--font-title); font-size: 15px; color: var(--ink-soft); }
+.sketch-d .pile { padding: 0 var(--space-4); display: grid; gap: 14px; }
+.sketch-d .postcard {
+  position: relative; background: var(--card); padding: 12px; rotate: var(--card-tilt);
+  box-shadow: 0 1px 2px rgb(47 53 80 / 8%), 0 8px 18px rgb(47 53 80 / 10%);
+  display: grid; grid-template-columns: 1fr 1px 104px; gap: 10px;
+  &:nth-child(even) { rotate: calc(var(--card-tilt) * -0.8); }
+  &::before { /* airmail edge */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border: 4px solid transparent;
+    border-image: repeating-linear-gradient(135deg, var(--airmail-a) 0 8px, var(--card) 8px 12px, var(--airmail-b) 12px 20px, var(--card) 20px 24px) 4;
+    opacity: 0.85;
+  }
+  & .divider { background: var(--rule); }
+  & .msg h3 { margin: 4px 0 4px; font-family: var(--font-title); font-weight: 700; font-size: 16px; line-height: 1.3; text-wrap: balance; }
+  & .msg p { margin: 0; font-family: var(--font-hand); font-size: 13px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  & .addr { display: grid; align-content: start; justify-items: end; gap: 6px; position: relative; }
+  & .lines { width: 100%; display: grid; gap: 11px; margin-top: 6px; font-family: var(--font-hand); font-size: 12px; }
+  & .lines span { border-bottom: 1px solid var(--rule); padding-bottom: 1px; }
+  & .postmark { position: absolute; left: -24px; top: 8px; }
+}
+.sketch-d .photo-card { padding: 10px; grid-template-columns: 1fr; }
+.sketch-d .photo-card .pic { aspect-ratio: 3 / 2; }
+.sketch-d .photo-card .cap { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin-top: 8px; }
+.sketch-d .photo-card h3 { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 16px; line-height: 1.3; }
+.sketch-d .photo-card small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+.sketch-d .tabs {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; justify-content: space-around; align-items: center;
+  background: color-mix(in oklch, var(--card) 88%, transparent); backdrop-filter: blur(10px);
+  font-family: var(--font-title); font-size: 14px; color: var(--ink-soft); & .on { color: var(--ink); font-weight: 700; }
+}
+
+/* story: a bundle of postcards from one person, tied with a ribbon */
+.sketch-d .bundle-head { margin: var(--space-2) var(--space-4) 0; text-align: center; display: grid; justify-items: center; gap: 4px; }
+.sketch-d .bundle-head .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 30px; box-shadow: 0 2px 8px rgb(47 53 80 / 12%); }
+.sketch-d .bundle-head h2 { margin: 6px 0 0; font-family: var(--font-title); font-size: 26px; font-weight: 700; }
+.sketch-d .bundle-head p { margin: 0; font-family: var(--font-hand); font-size: 15px; color: var(--ink-soft); }
+.sketch-d .bundle { position: relative; height: 210px; margin: var(--space-4) auto 0; width: 270px; }
+.sketch-d .bundle .postcard { position: absolute; inset: 0; height: 150px; grid-template-columns: 1fr; }
+.sketch-d .bundle .postcard:nth-child(1) { rotate: -7deg; translate: -6px 18px; }
+.sketch-d .bundle .postcard:nth-child(2) { rotate: 5deg; translate: 8px 10px; }
+.sketch-d .bundle .postcard:nth-child(3) { rotate: -1deg; translate: 0 0; }
+.sketch-d .bundle .ribbon { position: absolute; left: 78%; top: -8px; height: 172px; width: 9px; background: var(--ribbon); rotate: 3deg; z-index: 2; }
+.sketch-d .bundle .ribbon-x { position: absolute; left: -6px; right: -6px; top: 108px; height: 9px; background: var(--ribbon); rotate: -2deg; z-index: 2; }
+.sketch-d .bundle .bow { position: absolute; left: calc(78% - 15px); top: 92px; z-index: 3; font-size: 34px; line-height: 1; color: var(--ribbon); }
+.sketch-d .bundle .postcard .msg { padding-right: 60px; }
+.sketch-d .facts { display: flex; justify-content: center; gap: 22px; margin-top: 8px; text-align: center;
+  & b { display: block; font-family: var(--font-title); font-size: 22px; } & span { font-size: 11.5px; color: var(--ink-soft); } }
+.sketch-d .often { margin: var(--space-4) var(--space-4) 0; display: grid; gap: 8px;
+  & h3 { margin: 0; font-family: var(--font-title); font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+  & .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  & .row span { font-family: var(--font-hand); font-size: 14px; padding: 3px 10px; background: var(--card); border-radius: 4px; box-shadow: 0 1px 3px rgb(47 53 80 / 10%); } }
+
+/* moment: the back of one postcard, full screen */
+.sketch-d .back { margin: var(--space-3) var(--space-4); background: var(--card); padding: 14px; position: relative; box-shadow: 0 1px 2px rgb(47 53 80 / 8%), 0 10px 24px rgb(47 53 80 / 12%); }
+.sketch-d .back .pic { aspect-ratio: 4 / 3; margin-bottom: 12px; }
+.sketch-d .back .top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.sketch-d .back h1 { margin: 0; font-family: var(--font-title); font-size: 23px; line-height: 1.3; text-wrap: balance; }
+.sketch-d .back .note { font-family: var(--font-hand); font-size: 16px; line-height: 30px; margin: 10px 0; background: repeating-linear-gradient(transparent 0 29px, var(--rule) 29px 30px); text-wrap: pretty; }
+.sketch-d .back .sign { font-family: var(--font-hand); font-size: 14px; color: var(--ink-soft); text-align: right; margin: 0; }
+.sketch-d .to { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 12px;
+  & span { border: 1px solid var(--rule); padding: 3px 8px; border-radius: 3px; } }
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Five mochi, squished and low (1) to round and beaming (5). Colours come from
+         --mochi-body, --mochi-line, --mochi-blush and --mochi-ink on the element using them. -->
+    <symbol id="mochi-0" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23" rx="15" ry="12.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26 L22.5 26" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-1" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="27" rx="17.5" ry="9" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <path d="M13.5 25.5 l3 -1 M26.5 25.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 30.5 Q20 28 23.5 30.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-2" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="25.5" rx="16.5" ry="10.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="15" cy="24" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="24" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 29.3 Q20 27.6 23 29.3" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-3" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="23.5" rx="15.5" ry="12" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="25.5" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="22" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="22" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 26.5 L22.5 26.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mochi-4" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="22.5" rx="15" ry="13.5" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="12" cy="24.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="24.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="21" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="21" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 25 Q20 28.5 23.5 25" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="mochi-5" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="21.5" rx="14.5" ry="15" fill="var(--mochi-body)" stroke="var(--mochi-line)" stroke-width="1.4"/>
+      <circle cx="11.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="23.5" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 20 Q15.5 18 17.5 20 M22.5 20 Q24.5 18 26.5 20" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 23.5 Q20 29.5 24.5 23.5 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <h1>D · Postcards</h1>
+  <p>Every moment is a postcard. The mood is a mochi postage stamp, the date and place are the postmark, and the note is written on the back in handwriting. A person's story is the bundle of postcards with them in it, tied with a ribbon.</p>
+  <div class="phones sketch-d">
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="btn">☰</span><span class="brand">mo-chi</span><span class="btn add">+</span></div>
+        <p class="year-label">2025</p>
+        <div class="pile">
+          <article class="postcard photo-card" style="--card-tilt:-1.2deg">
+            <div class="pic" style="background: radial-gradient(circle at 20% 30%, #f7a8b8 0 8%, transparent 9%), radial-gradient(circle at 66% 24%, #9fd3c7 0 7%, transparent 8%), radial-gradient(circle at 74% 70%, #ffd27f 0 8%, transparent 9%), linear-gradient(160deg, #e9e4dc, #cfc6bb)"></div>
+            <div class="cap"><div><h3>Maya's first podium at the climbing comp</h3><small>8 March · Joe Rockheads</small></div>
+              <span class="stamp" style="--stamp-tint: var(--mood-5)"><span class="inner"><svg class="mochi face-5"><use href="#mochi-5"/></svg></span></span></div>
+          </article>
+          <article class="postcard">
+            <div class="msg"><h3>Lantern walk on the Toronto Islands</h3><p>The ferry was nearly empty. We counted lanterns until we lost count.</p></div>
+            <span class="divider"></span>
+            <div class="addr">
+              <span class="stamp" style="--stamp-tint: var(--mood-4)"><span class="inner"><svg class="mochi face-4"><use href="#mochi-4"/></svg></span></span>
+              <span class="postmark"><span>TORONTO<b>14 FEB</b>2025</span></span>
+              <div class="lines"><span>Sam Rivera</span><span>&nbsp;</span></div>
+            </div>
+          </article>
+          <article class="postcard">
+            <div class="msg"><h3>Said goodbye to Biscuit</h3><p>Sixteen years of the loudest purring.</p></div>
+            <span class="divider"></span>
+            <div class="addr">
+              <span class="stamp" style="--stamp-tint: var(--mood-2)"><span class="inner"><svg class="mochi face-2"><use href="#mochi-2"/></svg></span></span>
+              <span class="postmark"><span>HOME<b>JAN</b>2025</span></span>
+            </div>
+          </article>
+        </div>
+        <nav class="tabs"><span class="on">Postcards</span><span>People</span><span>Places</span></nav>
+      </div>
+      <figcaption>Timeline: the pile, newest on top. Photo moments show their front.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="btn">←</span><span></span><span class="btn">✎</span></div>
+        <div class="bundle-head">
+          <span class="avatar">🧗</span>
+          <h2>Maya Chen</h2>
+          <p>friend from the climbing gym</p>
+        </div>
+        <div class="bundle">
+          <article class="postcard"><div class="msg"><h3>Lake Joseph with the Tuesday crew</h3></div></article>
+          <article class="postcard"><div class="msg"><h3>Maya's birthday karaoke</h3></div></article>
+          <article class="postcard"><div class="msg"><h3>Met Maya at the climbing gym</h3><p>June 2019, the first one.</p></div></article>
+          <span class="ribbon"></span><span class="ribbon-x"></span><span class="bow">❦</span>
+        </div>
+        <div class="facts"><div><b>12</b><span>postcards</span></div><div><b>2019</b><span>the first</span></div><div><b>Aug</b><span>the latest</span></div></div>
+        <div class="often"><h3>Often in them too</h3><div class="row"><span>Dani · 6</span><span>Dev · 4</span><span>Sam · 3</span></div>
+          <h3>Mostly sent from</h3><div class="row"><span>Joe Rockheads · 7</span><span>Lake Joseph · 1</span></div></div>
+      </div>
+      <figcaption>Story of a person: the bundle. Tap to untie and read them in order.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="bar"><span class="btn">←</span><span></span><span class="btn">✎</span></div>
+        <article class="back">
+          <div class="pic" style="background: radial-gradient(circle at 20% 30%, #f7a8b8 0 7%, transparent 8%), radial-gradient(circle at 62% 22%, #9fd3c7 0 6%, transparent 7%), radial-gradient(circle at 78% 64%, #ffd27f 0 7%, transparent 8%), radial-gradient(circle at 35% 72%, #b9a7f2 0 6%, transparent 7%), linear-gradient(160deg, #e9e4dc, #cfc6bb)"></div>
+          <div class="top"><h1>Maya's first podium at the climbing comp</h1>
+            <span class="stamp" style="--stamp-tint: var(--mood-5); --stamp-w: 56px; --stamp-h: 66px"><span class="inner"><svg class="mochi face-5" style="--mochi-size:40px"><use href="#mochi-5"/></svg></span></span></div>
+          <p class="note">Maya took second. She is insufferable about it, and she earned it. Dev cried a little at the medals and says he didn't.</p>
+          <p class="sign">excited and proud · Sat 8 March 2025</p>
+          <div class="to"><span>Joe Rockheads</span><span>Dani</span><span>Dev</span><span>Maya</span><span>#climbing</span></div>
+        </article>
+      </div>
+      <figcaption>A moment: the photo, then the back of the card.</figcaption>
+    </figure>
+
+  </div>
+</div>
+</body>
+</html>
