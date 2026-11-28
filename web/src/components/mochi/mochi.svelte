@@ -122,7 +122,13 @@
     return animation
   }
 
+  /** Its idle motion, unless it is floating: a highlighted mochi hovers calmly. */
   export function playIdle() {
+    if (pose === 'floating') return null
+    return playIdleMotion()
+  }
+
+  function playIdleMotion() {
     const choice = behaviour.idles[Math.floor(Math.random() * behaviour.idles.length)] ?? 'blink'
     return play(choice)
   }
@@ -140,7 +146,11 @@
     return play(glanceToward(direction))
   }
 
-  $effect(() => idle?.add(playIdle))
+  // A floating mochi leaves the shared idle clock, so its turn goes to one that is resting.
+  $effect(() => {
+    if (pose === 'floating') return
+    return idle?.add(playIdle)
+  })
 
   // Eyes drawn as open dots blink once now and then, each mochi on its own random clock.
   const hasOpenEyes = $derived(face.eyes.kind === 'dot')
@@ -192,7 +202,7 @@
 
   /** The temperament's tap motions, played together, or its idle motion if it has none. */
   export function playTap() {
-    if (!behaviour.tap) return playIdle()
+    if (!behaviour.tap) return playIdleMotion()
     const animations = behaviour.tap.flatMap((name) => play(name) ?? [])
     if (!behaviour.closesEyesOnTap || animations.length === 0) return
     tapCount += 1
@@ -207,7 +217,7 @@
 
   function select() {
     if (tapPlays === 'idle') {
-      playIdle()
+      playIdleMotion()
     } else {
       playTap()
     }

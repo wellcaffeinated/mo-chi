@@ -58,7 +58,7 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 4. **Cornice (the case's top rail).** Black lacquer with gold. It holds the highlight
    controls in two rows: what to highlight by (moods, people, places, tags), then which
    one ("sad", "Sam"), each with a count.
-5. **Glass case with shelves.** One shelf per group, three in view. Gold year posts run
+5. **Glass case with shelves.** One shelf per group, four in view, 70 px high, a year 1200 px wide (Jasper, 2026-11-28; the sketch had three, 80 px and 900 px). Gold year posts run
    through the case.
 6. **Plinth (the base), flush with the bottom of the screen.** A gold ruler of all the
    years, with a frame showing the stretch on screen, and ‹ › buttons to step between
@@ -82,7 +82,9 @@ There are two views of the same shop, switched at the top: **journey** and **bas
   every shelf it belongs to. **All** lowers the case down onto its base, the shelves
   disappear and every mochi sits on the counter, piled where moments are close in time.
 - **Highlight**: pick a kind, then a value. Matching mochi rise and float gently above
-  their own shelf with a soft shadow below them, and the rest dim. The ruler shows only
+  their own shelf with a soft shadow below them, and the rest dim. Floating mochi hover
+  calmly: no idle motions while they float (Jasper, 2026-11-28); a tap still plays its tap
+  motion, and they still blink and glance. The ruler shows only
   the matches, and ‹ › walk to the next one, rolling its shelf into view. "None" lets
   them settle back down.
 - **Tap a mochi** to open its details in a sheet over the sky.
