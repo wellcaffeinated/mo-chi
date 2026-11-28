@@ -449,12 +449,13 @@
     pointer-events: auto;
   }
 
-  /* The cornice: the case's body with a wave pattern, metal mouldings and a scalloped fringe. */
+  /* The cornice: the case's body with a wave pattern, and trim (mouldings and a scalloped
+     fringe) that can differ from the other metal. */
   .cornice {
     position: relative;
     z-index: 2;
     height: var(--case-cornice-height);
-    border-top: 2px solid var(--metal);
+    border-top: 2px solid var(--case-trim);
     background:
       radial-gradient(
           circle at 50% 100%,
@@ -468,9 +469,9 @@
         calc(-1 * var(--case-offset)) 0 / 22px 11px,
       linear-gradient(var(--case-body-light), var(--case-body));
     box-shadow:
-      inset 0 3px 0 -1px var(--metal-dark),
-      inset 0 -2px 0 var(--metal-dark),
-      0 3px 0 -1px var(--metal);
+      inset 0 3px 0 -1px var(--case-trim-dark),
+      inset 0 -2px 0 var(--case-trim-dark),
+      0 3px 0 -1px var(--case-trim);
   }
 
   .cornice::after {
@@ -481,7 +482,7 @@
     top: 100%;
     height: 7px;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 0, var(--metal) 0 4px, var(--metal-dark) 4.5px 5px, transparent 5.5px)
+    background: radial-gradient(circle at 50% 0, var(--case-trim) 0 4px, var(--case-trim-dark) 4.5px 5px, transparent 5.5px)
       calc(-1 * var(--case-offset)) 0 / 14px 7px;
   }
 

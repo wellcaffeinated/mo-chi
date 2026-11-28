@@ -197,7 +197,7 @@ These came out of many rounds of feedback (sketches L to X in
 - **The case is ornate.** Plain wood looked corny. Lacquer and gold came next; on
   2026-11-28 Jasper asked for something brighter, so the case is now ivory with light
   steel fittings (edges, brackets, year posts, pins) and a soft yellow wave pattern on the
-  cornice, open to fine-tuning. The workbench can still
+  cornice, whose mouldings and fringe are a soft gold, open to fine-tuning. The workbench can still
   switch to lacquer and gold, or mix them. The glass effect is liked: keep it.
 - **The case sits flush with the bottom and holds the ruler in its base,** to save screen
   space; the scenery sits above the case so the case never hides it.

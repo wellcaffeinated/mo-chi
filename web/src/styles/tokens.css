@@ -80,6 +80,9 @@
   /* The wave pattern on the cornice: a soft yellow on the ivory (Jasper, 2026-11-28). */
   --case-pattern: #dcb84a;
   --case-pattern-strength: 40%;
+  /* The cornice's mouldings and fringe: a soft gold beside the steel (Jasper, 2026-11-28). */
+  --case-trim: #d6b866;
+  --case-trim-dark: #a8893f;
   --metal: var(--steel);
   --metal-light: var(--steel-light);
   --metal-dark: var(--steel-dark);

@@ -66,7 +66,13 @@
     '--case-pattern-strength': '20%',
   }
   const STEEL = { '--metal': 'var(--steel)', '--metal-light': 'var(--steel-light)', '--metal-dark': 'var(--steel-dark)' }
-  const GOLD = { '--metal': 'var(--gold)', '--metal-light': 'var(--gold-light)', '--metal-dark': 'var(--gold-dark)' }
+  const GOLD = {
+    '--metal': 'var(--gold)',
+    '--metal-light': 'var(--gold-light)',
+    '--metal-dark': 'var(--gold-dark)',
+    '--case-trim': 'var(--gold)',
+    '--case-trim-dark': 'var(--gold-dark)',
+  }
   const FINISHES = {
     'ivory-steel': { ...IVORY, ...STEEL },
     'ivory-gold': { ...IVORY, ...GOLD },
