@@ -208,9 +208,6 @@
       </div>
       <div class="motions">
         <button type="button" class="primary" onclick={() => mochi?.playIdle()}>its idle motion</button>
-        <button type="button" onclick={() => mochi?.play('glance', { direction: -1 })}>glance left</button>
-        <button type="button" onclick={() => mochi?.play('glance', { direction: 1 })}>glance right</button>
-        <button type="button" onclick={() => mochi?.play('glance-both', { direction: -1 })}>glance left, then right</button>
         {#each MOTION_NAMES as name (name)}
           <button type="button" onclick={() => mochi?.play(name)}>{name}</button>
         {/each}

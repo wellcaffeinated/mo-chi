@@ -14,8 +14,8 @@ export type MotionName =
   | 'sigh-heavy'
   | 'blink'
   | 'blink-once'
-  | 'glance'
-  | 'glance-both'
+  | 'glance-left'
+  | 'glance-right'
   | 'sway'
   | 'hop'
   | 'leap'
@@ -44,10 +44,9 @@ export interface MotionContext {
   size: number
   /** The moment's average valence, for motions that grow with the feeling. */
   valence: number | null
-  /** Which way a motion that has a side goes: -1 left, 1 right. */
-  direction: Direction
 }
 
+/** A side: -1 left, 1 right. */
 export type Direction = -1 | 1
 
 export function oppositeOf(direction: Direction): Direction {
@@ -173,10 +172,37 @@ const NOD_DIP = 1.8
 // How far a glancing face slides sideways (face units) and how far it tilts.
 const GLANCE_SHIFT = 2.4
 const GLANCE_TILT_DEGREES = 6
-/** Share of a glance-both at which the face has turned halfway to the second side. */
-export const GLANCE_BOTH_SWITCH_AT = 0.5
-
 const facingAhead = { translate: '0 0', rotate: '0deg' }
+
+function glanceMotion(direction: Direction): MotionDefinition {
+  return {
+    part: 'face',
+    durationMs: 2600,
+    easing: 'linear',
+    keyframes: (amount) => [
+      { offset: 0, ...facingAhead, easing: 'ease-in-out' },
+      { offset: 0.15, ...lookingToward(direction, amount) },
+      { offset: 0.82, ...lookingToward(direction, amount), easing: 'ease-in-out' },
+      { offset: 1, ...facingAhead },
+    ],
+  }
+}
+
+const GLANCES = { left: 'glance-left', right: 'glance-right' } as const satisfies Record<
+  string,
+  MotionName
+>
+
+export function glanceToward(direction: Direction): MotionName {
+  return direction === -1 ? GLANCES.left : GLANCES.right
+}
+
+/** The side a glance looks to, or null for any other motion. */
+export function sideOfGlance(name: MotionName): Direction | null {
+  if (name === GLANCES.left) return -1
+  if (name === GLANCES.right) return 1
+  return null
+}
 
 function lookingToward(direction: Direction, amount: number) {
   const side = direction * amount
@@ -276,37 +302,9 @@ export const MOTIONS: Record<MotionName, MotionDefinition> = {
     keyframes: () => [{ scale: '1 1' }, { scale: '1 0.1', offset: 0.45 }, { scale: '1 1' }],
   },
   // A happy mochi acknowledging a neighbour: the face slides a little to one side and tilts
-  // toward it, holds, and comes back. Distances are face units (the face is 40 across).
-  // It turns, then holds the look for most of the motion before turning back.
-  glance: {
-    part: 'face',
-    durationMs: 2600,
-    easing: 'linear',
-    keyframes: (amount, mochi) => [
-      { offset: 0, ...facingAhead, easing: 'ease-in-out' },
-      { offset: 0.15, ...lookingToward(mochi.direction, amount) },
-      { offset: 0.82, ...lookingToward(mochi.direction, amount), easing: 'ease-in-out' },
-      { offset: 1, ...facingAhead },
-    ],
-  },
-  // Looks at one neighbour, holds, then at the other, holds, then ahead again.
-  'glance-both': {
-    part: 'face',
-    durationMs: 4400,
-    easing: 'linear',
-    keyframes: (amount, mochi) => {
-      const first = lookingToward(mochi.direction, amount)
-      const second = lookingToward(oppositeOf(mochi.direction), amount)
-      return [
-        { offset: 0, ...facingAhead, easing: 'ease-in-out' },
-        { offset: 0.09, ...first },
-        { offset: GLANCE_BOTH_SWITCH_AT - 0.06, ...first, easing: 'ease-in-out' },
-        { offset: GLANCE_BOTH_SWITCH_AT + 0.06, ...second },
-        { offset: 0.9, ...second, easing: 'ease-in-out' },
-        { offset: 1, ...facingAhead },
-      ]
-    },
-  },
+  // toward it, holds the look for most of the motion, and comes back.
+  'glance-left': glanceMotion(-1),
+  'glance-right': glanceMotion(1),
   sway: {
     part: 'body',
     durationMs: 1500,
@@ -429,7 +427,7 @@ const TEMPERAMENT_BEHAVIOURS = {
   negative: { idles: ['sigh'], tap: 'squish-soft' },
   neutral: { idles: ['blink'], tap: 'squish' },
   plain: { idles: ['blink'], tap: 'squish' },
-  positive: { idles: ['hop', 'glance', 'glance-both'], tap: 'squish-wobble' },
+  positive: { idles: ['hop', 'glance-left', 'glance-right'], tap: 'squish-wobble' },
   'very-positive': { idles: ['leap'], tap: 'squish-bounce' },
 } as const satisfies Record<Temperament, Behaviour>
 
@@ -450,12 +448,12 @@ export function behaviourFor(feeling: {
 /** The keyframes and timing for a motion, with its tuning applied. */
 export function motionFrames(
   name: MotionName,
-  options: { tuning?: MotionTuning; size: number; valence?: number | null; direction?: Direction },
+  options: { tuning?: MotionTuning; size: number; valence?: number | null },
 ) {
-  const { tuning = {}, size, valence = null, direction = 1 } = options
+  const { tuning = {}, size, valence = null } = options
   const motion = MOTIONS[name]
   const tune = tuning[name] ?? { speed: 1, amount: 1 }
-  const mochi = { size, valence, direction }
+  const mochi = { size, valence }
   const duration = (motion.durationMs * (motion.durationScale?.(mochi) ?? 1)) / tune.speed
   return {
     part: motion.part,

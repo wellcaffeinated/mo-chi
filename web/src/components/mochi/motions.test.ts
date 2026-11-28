@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { behaviourFor, MOTIONS, motionFrames } from './motions.ts'
+import { behaviourFor, glanceToward, MOTIONS, motionFrames, sideOfGlance } from './motions.ts'
 
 describe('behaviourFor', () => {
   it('keeps the bounce for the happiest mochi', () => {
@@ -16,8 +16,8 @@ describe('behaviourFor', () => {
   it('gives a mildly happy mochi a hop or a glance', () => {
     expect(behaviourFor({ temperament: 'positive', blend: null }).idles).toEqual([
       'hop',
-      'glance',
-      'glance-both',
+      'glance-left',
+      'glance-right',
     ])
   })
 
@@ -26,26 +26,19 @@ describe('behaviourFor', () => {
   })
 })
 
-describe('glance', () => {
-  it('moves only the face, toward the side it is given', () => {
-    expect(MOTIONS.glance.part).toBe('face')
-    const shiftTo = (direction: -1 | 1) =>
-      Number.parseFloat(
-        String(motionFrames('glance', { size: 56, direction }).keyframes[1]?.translate),
-      )
-    expect(shiftTo(1)).toBeGreaterThan(0)
-    expect(shiftTo(-1)).toBeLessThan(0)
+describe('glances', () => {
+  it('move only the face, each toward its own side', () => {
+    expect(MOTIONS['glance-left'].part).toBe('face')
+    const shiftOf = (name: 'glance-left' | 'glance-right') =>
+      Number.parseFloat(String(motionFrames(name, { size: 56 }).keyframes[1]?.translate))
+    expect(shiftOf('glance-right')).toBeGreaterThan(0)
+    expect(shiftOf('glance-left')).toBeLessThan(0)
   })
-})
 
-describe('glance-both', () => {
-  it('looks to the given side first, then the other', () => {
-    const shifts = motionFrames('glance-both', { size: 56, direction: -1 }).keyframes.map((frame) =>
-      Number.parseFloat(String(frame.translate)),
-    )
-    expect(shifts[1]).toBeLessThan(0)
-    expect(shifts[4]).toBeGreaterThan(0)
-    expect(shifts.at(-1)).toBe(0)
+  it('map to and from their sides', () => {
+    expect(glanceToward(-1)).toBe('glance-left')
+    expect(sideOfGlance('glance-right')).toBe(1)
+    expect(sideOfGlance('hop')).toBeNull()
   })
 })
 
@@ -128,7 +121,7 @@ describe('motionFrames', () => {
 
   it('starts and ends every motion at rest, except the entrances', () => {
     for (const [name, motion] of Object.entries(MOTIONS)) {
-      const frames = motion.keyframes(1, { size: 56, valence: null, direction: 1 })
+      const frames = motion.keyframes(1, { size: 56, valence: null })
       const last = frames.at(-1) ?? {}
       for (const value of [last.scale, last.translate, last.rotate].filter(Boolean)) {
         expect(['1 1', '0 0', '0deg'], name).toContain(value)

@@ -19,12 +19,12 @@
   import {
     behaviourFor,
     type Direction,
-    GLANCE_BOTH_SWITCH_AT,
+    glanceToward,
     type MotionName,
     type MotionPart,
     type MotionTuning,
     motionFrames,
-    oppositeOf,
+    sideOfGlance,
   } from './motions.ts'
 
   interface Props {
@@ -101,13 +101,12 @@
   let eyes: SVGGElement | undefined = $state()
   const running = new Map<MotionPart, Animation>()
 
-  export function play(name: MotionName, options: { direction?: Direction } = {}): Animation | null {
+  export function play(name: MotionName): Animation | null {
     if (reduced) return null
     const { part, keyframes, options: timing } = motionFrames(name, {
       tuning,
       size,
       valence: feeling.average,
-      direction: options.direction,
     })
     const targets = { body: motionElement, face: faceFeatures, eyes }
     const target = targets[part]
@@ -120,40 +119,28 @@
 
   export function playIdle() {
     const choice = behaviour.idles[Math.floor(Math.random() * behaviour.idles.length)] ?? 'blink'
-    const side = Math.random() < 0.5 ? -1 : 1
-    if (choice === 'glance') return glance(side)
-    if (choice === 'glance-both') return glanceBoth(side)
-    return play(choice)
+    const side = sideOfGlance(choice)
+    return side === null ? play(choice) : glance(side)
   }
 
   /** Glance to one side, and tell the parent so a neighbour there can glance back. */
   export function glance(direction: Direction) {
-    const animation = play('glance', { direction })
+    const animation = play(glanceToward(direction))
     if (animation) onglance?.(direction)
-    return animation
-  }
-
-  /** Look at the neighbour on one side, then the other; each can glance back in turn. */
-  export function glanceBoth(firstSide: Direction) {
-    const animation = play('glance-both', { direction: firstSide })
-    if (!animation) return null
-    onglance?.(firstSide)
-    const duration = Number(animation.effect?.getComputedTiming().duration ?? 0)
-    setTimeout(() => onglance?.(oppositeOf(firstSide)), duration * GLANCE_BOTH_SWITCH_AT)
     return animation
   }
 
   /** Glance back at a neighbour, if this mochi is one that glances. It never starts a chain. */
   export function acknowledge(direction: Direction) {
     if (!canGlance) return null
-    return play('glance', { direction })
+    return play(glanceToward(direction))
   }
 
   $effect(() => idle?.add(playIdle))
 
   // Eyes drawn as open dots blink once now and then, each mochi on its own random clock.
   const hasOpenEyes = $derived(face.eyes.kind === 'dot')
-  const canGlance = $derived(hasOpenEyes && behaviour.idles.includes('glance'))
+  const canGlance = $derived(hasOpenEyes && behaviour.idles.some((name) => sideOfGlance(name) !== null))
   $effect(() => {
     if (!hasOpenEyes || reduced || blinkSeconds <= 0) return
     const blinker = createIdleScheduler({
