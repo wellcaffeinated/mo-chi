@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mo-chi sketch W: Shop window</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.frame { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #1f1f24); background: var(--background, #f4f4f6); padding: 20px 16px 28px; }
+.frame h1 { font-size: 20px; margin: 0 0 4px; }
+.frame > p { margin: 0 0 18px; max-width: 72ch; color: var(--muted-foreground, #666); line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 20px; }
+.phones figure { margin: 0; width: calc(var(--phone-width) + 16px); }
+.phones figcaption { margin-top: 8px; font-size: 13px; color: var(--muted-foreground, #666); }
+
+/* ---- Shared mochi tokens: a flavour (colour) per kind of moment, a face per feeling. ---- */
+.mochi-sketch {
+  --sakura: #f6cdd5;
+  --matcha: #c5d9a4;
+  --yuzu: #f4e095;
+  --kinako: #e8cda5;
+  --goma: #c4bfc6;
+  --imo: #d2bfe8;
+  --azuki: #d4a5a2;
+  --ramune: #c0dcee;
+  --shiro: #fbf8f6;
+
+  --mochi-ink: #4a3340;
+  --mochi-blush: rgb(236 116 140 / 42%);
+  --mochi-shine: rgb(255 255 255 / 80%);
+  --mochi-shade: rgb(90 45 60 / 18%);
+  --mochi-dust: rgb(255 255 255 / 55%);
+  --mochi-shadow: rgb(60 30 40 / 24%);
+  --mochi-edge: #5a3040;        /* mixed into the flavour for the underside */
+
+  --font-hand: "Klee One", cursive;
+  --font-body: "Zen Maru Gothic", system-ui, sans-serif;
+  --phone-width: 340px; --phone-height: 720px;
+  --phone-bezel: #2b2229;
+}
+.mochi-sketch .phone {
+  width: var(--phone-width); height: var(--phone-height); overflow: hidden; position: relative;
+  border-radius: 36px; margin: 8px; font-family: var(--font-body);
+  box-shadow: 0 0 0 8px var(--phone-bezel), 0 18px 40px rgb(0 0 0 / 18%);
+}
+
+/* A mochi: a soft dome, flat underneath, dusted with starch. Squatter when the day felt heavier. */
+.mochi-sketch .mochi {
+  --size: 56px; --flavour: var(--shiro); --squat: 1.12;
+  position: relative; display: block; flex: none;
+  width: var(--size); height: calc(var(--size) / var(--squat));
+  border-radius: 50% 50% 47% 47% / 64% 64% 36% 36%;
+  background:
+    radial-gradient(ellipse 30% 20% at 34% 24%, var(--mochi-shine), transparent 75%),
+    radial-gradient(circle at 50% 28%, color-mix(in oklch, var(--flavour), white 35%), var(--flavour) 55%, color-mix(in oklch, var(--flavour), var(--mochi-edge) 16%) 100%);
+  box-shadow:
+    inset 0 calc(var(--size) * -0.05) calc(var(--size) * 0.09) var(--mochi-shade),
+    0 calc(var(--size) * 0.05) calc(var(--size) * 0.07) calc(var(--size) * -0.02) var(--mochi-shadow);
+}
+.mochi-sketch .mochi::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background-image: radial-gradient(var(--mochi-dust) 0.7px, transparent 1px);
+  background-size: 5px 6px;
+  mask-image: radial-gradient(ellipse at 45% 20%, #000, transparent 65%);
+}
+.mochi-sketch .mochi .face { position: absolute; left: 50%; top: 50%; width: 84%; aspect-ratio: 1; translate: -50% -50%; overflow: visible; }
+.mochi-sketch .mochi.squish { animation: squish 0.55s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+@keyframes squish {
+  0% { scale: 1 1; }
+  25% { scale: 1.18 0.8; }
+  55% { scale: 0.94 1.08; }
+  100% { scale: 1 1; }
+}
+
+.mochi-sketch .flavour-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--flavour); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); vertical-align: -1px; margin-right: 6px; }
+
+/* the details block; each sketch styles its own container */
+.mochi-sketch .details .when { font-family: var(--font-hand); font-size: 11.5px; opacity: 0.7; }
+.mochi-sketch .details h2 { margin: 2px 0 0; font-family: var(--font-hand); font-weight: 600; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+.mochi-sketch .details .note { margin: 6px 0 0; font-family: var(--font-hand); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.mochi-sketch .details .flavour { margin: 6px 0 0; font-size: 12px; opacity: 0.85; }
+.mochi-sketch .details .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+  & span { font-size: 11.5px; padding: 2px 8px; border: 1.2px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; } }
+.mochi-sketch .details .pic { float: right; width: 62px; height: 62px; margin: 0 0 4px 10px; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 15%); rotate: 3deg; }
+
+.mochi-sketch .seg { display: flex; width: fit-content; margin: 8px auto 0; background: var(--seg-bg, rgb(255 255 255 / 65%)); border-radius: 999px; padding: 3px; gap: 2px;
+  & button { border: none; background: none; font: inherit; font-size: 12px; color: inherit; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  & button[aria-pressed="true"] { background: var(--seg-on-bg, var(--mochi-ink)); color: var(--seg-on-ink, #fff); } }
+.mochi-sketch :is(button, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring, #c94d63); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mochi-sketch .mochi.squish { animation: none; } }
+
+
+
+
+/* ---- Sketch W tokens: a lacquer-and-gold shop case on the picture scroll, and a wall of baskets. ---- */
+.sketch-w {
+  --shigure: #b4c3de;                 /* a flavour for sad days: autumn-rain blue */
+
+  /* the sky, mountains and hills follow the season in the middle of the screen; JS sets these */
+  --sky-top: #b9c6d6;
+  --sky-bottom: #eef1f4;
+  --far: #a3b0c2;
+  --hill: #c7d0da;
+
+  --silk: #eef0f1;                    /* the unpainted part of the scroll */
+  --trunk: #6e5a4c;
+  --snow: #fbfcfd;
+  --lacquer: #231a20;                 /* black lacquer with a plum depth */
+  --lacquer-light: #3b2c34;
+  --gold: #c9a75e;
+  --gold-light: #efdca4;
+  --gold-dark: #8a6a32;
+  --gold-ink: #e9d49a;
+  --glass: rgb(255 255 255 / 16%);
+  --glass-shelf: rgb(255 255 255 / 55%);
+  --glass-shine: rgb(255 255 255 / 15%);
+  --pencil: rgb(60 64 76 / 38%);      /* the case not built yet */
+  --ink: #2f3440;
+  --ink-soft: #6b7180;
+  --sheet: rgb(255 255 255 / 95%);
+  --chosen: #ffffff;
+  --chosen-glow: rgb(255 255 255 / 90%);
+  --seg-bg: rgb(255 255 255 / 62%);
+  --seg-on-bg: var(--lacquer);
+  --focus-ring: var(--gold-dark);
+
+  --wall: #e3e7e1;                    /* the shop wall behind the baskets: pale washi */
+  --wall-fibre: rgb(255 255 255 / 45%);
+  --bamboo: #d6b77f;
+  --bamboo-dark: #a8854d;
+  --bamboo-rim: #b99358;
+  --tag-paper: #fbfaf6;
+  --tag-string: #b8433f;
+
+  --cornice-height: 64px;
+  --counter-height: 150px;
+  --float-height: 18px;
+  --window-top: 120px;              /* the shop window, seen from inside: the wall frames it */
+  --window-side: 10px;
+  --window-frame: 6px;
+  --window-radius: 12px;
+  --window-shine: rgb(255 255 255 / 8%);
+  --window-shade: rgb(35 26 32 / 22%);
+  --lamp-glow: rgb(255 232 196 / 45%);
+  --frost-white: rgb(255 255 255 / 75%);
+  --noren: #2f4470;
+  --noren-dark: #233457;
+  --noren-mark: #f4f1ea;
+  --float-glow: rgb(255 255 255 / 85%);
+  --shelf-height: 80px;
+  --plinth-height: 82px;
+  --font-hand: "Yomogi", cursive;
+  --font-plaque: "Shippori Mincho", serif;
+}
+.sketch-w .phone { color: var(--ink); background: linear-gradient(var(--sky-top), var(--sky-bottom) 70%); user-select: none; -webkit-user-select: none; }
+.sketch-w .phone[data-view="baskets"] { background: var(--wall); }
+
+/* ---- bar and controls ---- */
+.sketch-w .bar { position: absolute; z-index: 20; inset: 0 0 auto; padding: 18px 16px 0; display: flex; justify-content: space-between; align-items: center; }
+.sketch-w .bar .seg { margin: 0; }
+.sketch-w .bar .seg button { font-size: 12.5px; padding: 5px 12px; }
+.sketch-w .btn { width: 36px; height: 36px; border: none; border-radius: 50%; display: grid; place-items: center; background: var(--sheet); color: var(--ink); font-size: 15px; box-shadow: 0 1px 4px rgb(0 0 0 / 12%); cursor: pointer; }
+.sketch-w .btn.add { background: var(--lacquer); color: var(--gold-light); font-size: 20px; box-shadow: inset 0 0 0 1.5px var(--gold); }
+.sketch-w .readout { position: absolute; z-index: 20; top: 60px; left: 16px; right: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; align-items: center; column-gap: 8px; }
+.sketch-w .readout .season { grid-column: 1 / -1; font-family: var(--font-hand); font-size: 18px; white-space: nowrap; }
+.sketch-w .readout .ago { grid-row: 2; font-size: 11.5px; color: var(--ink-soft); }
+.sketch-w .readout .grouping { grid-row: 2; grid-column: 2; display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--ink-soft); }
+.sketch-w .readout .seg { margin: 0; }
+.sketch-w .readout .seg button { font-size: 11.5px; padding: 3px 7px; }
+
+/* ---- the journey ---- */
+.sketch-w .journey { position: absolute; inset: 0; touch-action: none; }
+.sketch-w .phone[data-view="baskets"] .journey { visibility: hidden; }
+.sketch-w .far, .sketch-w .hills { position: absolute; left: 0; right: 0; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; pointer-events: none; }
+.sketch-w .far { top: 150px; height: 240px; background: var(--far); }
+.sketch-w .hills { top: 206px; height: 170px; background: var(--hill); }
+.sketch-w .time-strip { position: absolute; left: 0; top: 0; will-change: transform; }
+.sketch-w .land { height: 100%; pointer-events: none; }
+.sketch-w .ground { position: absolute; left: 0; top: 322px; height: 420px; }
+.sketch-w .edges, .sketch-w .counter-strip { height: 100%; }
+.sketch-w .tree { position: absolute; overflow: visible; }
+
+.sketch-w .case { position: absolute; z-index: 4; left: 0; right: 0; top: var(--case-top, 334px); bottom: var(--plinth-height); transition: top 0.6s cubic-bezier(.4, 0, .2, 1); }
+.sketch-w .counter { position: absolute; left: 0; right: 0; bottom: 100%; height: var(--counter-height); pointer-events: none; }
+.sketch-w .counter .mochi { pointer-events: auto; }
+
+/* the cornice: lacquer with a gold wave pattern, gold mouldings and a scalloped fringe; the lift plaques live here */
+.sketch-w .cornice {
+  position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: var(--cornice-height); box-sizing: border-box;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 5px, rgb(201 167 94 / 16%) 5.5px 6.5px, transparent 7px 9px, rgb(201 167 94 / 12%) 9.5px 10.5px, transparent 11px) 0 0 / 22px 11px,
+    linear-gradient(var(--lacquer-light), var(--lacquer));
+  border-top: 2px solid var(--gold); box-shadow: inset 0 3px 0 -1px var(--gold-dark), inset 0 -2px 0 var(--gold-dark), 0 3px 0 -1px var(--gold);
+}
+.sketch-w .cornice::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 7px;
+  background: radial-gradient(circle at 50% 0, var(--gold) 0 4px, var(--gold-dark) 4.5px 5px, transparent 5.5px) 0 0 / 14px 7px;
+}
+.sketch-w .cornice .kinds { display: flex; align-items: baseline; gap: 14px; height: 20px; padding: 6px 12px 0; box-sizing: border-box; }
+.sketch-w .cornice .kinds .caption { font-family: var(--font-plaque); font-size: 10.5px; color: var(--gold-ink); opacity: 0.55; }
+.sketch-w .cornice .kinds button { border: none; border-bottom: 1px solid transparent; background: none; padding: 0 0 1px; font-family: var(--font-plaque); font-weight: 500; font-size: 11.5px; color: var(--gold-ink); opacity: 0.7; cursor: pointer; }
+.sketch-w .cornice .kinds button[aria-pressed="true"] { opacity: 1; border-bottom-color: var(--gold); }
+.sketch-w .cornice .values { display: flex; gap: 7px; height: 38px; align-items: center; padding: 0 12px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+.sketch-w .cornice .values button {
+  flex: none; display: flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border: 1px solid var(--gold); border-radius: 4px;
+  background: var(--lacquer); color: var(--gold-ink); font-family: var(--font-plaque); font-weight: 500; font-size: 12px; cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--lacquer), inset 0 0 0 2.6px var(--gold-dark);
+  & small { opacity: 0.65; font-size: 10.5px; }
+  & .flavour-swatch { margin: 0; width: 9px; height: 9px; }
+}
+.sketch-w .cornice .values button[aria-pressed="true"] { background: linear-gradient(var(--gold-light), var(--gold)); color: var(--lacquer); box-shadow: inset 0 0 0 2px var(--gold-light), 0 0 10px rgb(239 220 164 / 55%); }
+
+.sketch-w .window { position: absolute; left: 0; right: 0; top: var(--cornice-height); bottom: 0; overflow: hidden; perspective: 560px; background: var(--glass); }
+.sketch-w .shelf { position: absolute; left: 0; right: 0; top: 0; height: var(--shelf-height); backface-visibility: hidden; }
+.sketch-w .shelf .plate { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--glass-shelf); box-shadow: 0 1px 0 var(--gold), 0 4px 8px rgb(0 0 0 / 10%); }
+.sketch-w .shelf .label {
+  position: absolute; z-index: 3; left: 8px; top: 6px; padding: 1px 8px 2px; border: 1px solid var(--gold); border-radius: 3px;
+  background: var(--lacquer); color: var(--gold-ink); font-family: var(--font-plaque); font-size: 10.5px; pointer-events: none;
+  & small { opacity: 0.65; margin-left: 4px; }
+}
+.sketch-w .shelf .strip { height: 100%; }
+.sketch-w .shelf .mochi { position: absolute; --size: 38px; transform-origin: 50% 100%; cursor: pointer; transition: opacity 0.4s, filter 0.4s; }
+/* highlighting: matching mochi levitate above their shelf, the rest wait quietly */
+.sketch-w .shade { position: absolute; height: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgb(40 30 40 / 38%), transparent); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.sketch-w .mochi.floating + .shade { opacity: 1; animation: shade-breathe 2.6s ease-in-out infinite; }
+@keyframes shade-breathe { 50% { scale: 0.8 1; opacity: 0.7; } }
+.sketch-w .journey[data-highlighting] .mochi:not(.floating) { opacity: 0.45; filter: saturate(0.55); }
+.sketch-w .journey .mochi.floating {
+  z-index: 3; filter: drop-shadow(0 0 5px var(--float-glow));
+  animation: rise 0.5s ease-out both, levitate 2.6s ease-in-out infinite;
+  animation-delay: 0s, calc(0.5s + var(--phase, 0s));
+}
+@keyframes rise { from { translate: 0 0; } to { translate: 0 calc(-1 * var(--float-height)); } }
+@keyframes levitate { 0%, 100% { translate: 0 calc(-1 * var(--float-height)); } 50% { translate: 0 calc(-1 * var(--float-height) - 5px); } }
+.sketch-w .journey .mochi.land { animation: land 0.45s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes land { from { translate: 0 calc(-1 * var(--float-height)); } 70% { translate: 0 0; scale: 1.15 0.85; } to { translate: 0 0; scale: 1 1; } }
+.sketch-w .journey[data-all] { --float-height: 22px; }
+.sketch-w .posts { position: absolute; z-index: 2; inset: 0 auto 0 0; pointer-events: none; }
+.sketch-w .posts .post { position: absolute; top: 0; bottom: 0; width: 3px; translate: -50% 0; background: linear-gradient(90deg, var(--gold-light), var(--gold) 50%, var(--gold-dark)); }
+.sketch-w .posts .post b { position: absolute; top: 4px; left: 6px; font-family: var(--font-plaque); font-weight: 700; font-size: 11px; color: var(--gold-dark); text-shadow: 0 1px 0 rgb(255 255 255 / 60%); }
+.sketch-w .front-glass { position: absolute; z-index: 5; inset: 0; pointer-events: none; background: repeating-linear-gradient(110deg, transparent 0 140px, var(--glass-shine) 140px 172px, transparent 172px 260px, var(--glass-shine) 260px 272px, transparent 272px 430px); }
+
+/* the plinth: flush with the bottom, a gold ruler inlaid in the lacquer */
+.sketch-w .plinth {
+  position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: var(--plinth-height); box-sizing: border-box; padding: 14px 10px 18px;
+  display: flex; gap: 6px; align-items: stretch;
+  background: linear-gradient(var(--lacquer-light), var(--lacquer) 40%);
+  border-top: 2px solid var(--gold); box-shadow: inset 0 3px 0 -1px var(--gold-dark);
+}
+.sketch-w .plinth .step { flex: none; width: 30px; border: 1px solid var(--gold); border-radius: 4px; background: none; color: var(--gold-ink); font-size: 16px; cursor: pointer; }
+.sketch-w .plinth .step[hidden] { display: none; }
+.sketch-w .ruler { position: relative; flex: 1; border: 1px solid var(--gold-dark); border-radius: 4px; touch-action: none; cursor: ew-resize; }
+.sketch-w .ruler .tick { position: absolute; bottom: 8px; width: 1px; height: 6px; background: var(--gold); opacity: 0.55; }
+.sketch-w .ruler .tick.labelled { height: 10px; opacity: 1; }
+.sketch-w .ruler .tick b { position: absolute; bottom: 13px; left: 0; translate: -50% 0; font-family: var(--font-plaque); font-weight: 500; font-size: 9.5px; color: var(--gold-ink); }
+.sketch-w .ruler .window-mark { position: absolute; top: 3px; bottom: 3px; border: 1.5px solid var(--gold-light); border-radius: 3px; box-shadow: 0 0 8px rgb(239 220 164 / 40%); }
+.sketch-w .ruler .dot { position: absolute; bottom: 4px; width: 3px; height: 3px; border-radius: 50%; translate: -50% 0; background: var(--gold-light); opacity: 0.4; }
+.sketch-w .ruler.lifting .dot { opacity: 0.12; }
+.sketch-w .ruler.lifting .dot.match { opacity: 1; width: 5px; height: 5px; bottom: 3px; background: var(--flavour, var(--gold-light)); }
+
+.sketch-w .future { position: absolute; z-index: 7; top: var(--case-top, 334px); bottom: 0; transition: top 0.6s cubic-bezier(.4, 0, .2, 1); pointer-events: none; background: linear-gradient(90deg, transparent, var(--silk) 70px); }
+.sketch-w .future .pencil { position: absolute; left: 90px; width: 160px; top: 0; bottom: 8px; border: 1.5px dashed var(--pencil); border-radius: 0 8px 8px 0; border-left: none; }
+.sketch-w .future .pencil span { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--pencil); transition: opacity 0.4s; }
+.sketch-w .journey[data-all] .future .pencil span { opacity: 0; }
+.sketch-w .outside-edges em { position: absolute; left: 110px; top: calc(var(--case-top, 334px) - 40px); transition: top 0.6s; font-style: normal; font-family: var(--font-hand); font-size: 17px; color: var(--ink-soft); }
+.sketch-w .past-edge { position: absolute; z-index: 7; top: var(--case-top, 334px); bottom: 0; transition: top 0.6s cubic-bezier(.4, 0, .2, 1); pointer-events: none; background: linear-gradient(90deg, var(--silk) 50%, transparent); }
+
+.sketch-w .mochi.chosen { filter: drop-shadow(2px 0 0 var(--chosen)) drop-shadow(-2px 0 0 var(--chosen)) drop-shadow(0 2px 0 var(--chosen)) drop-shadow(0 -2px 0 var(--chosen)) drop-shadow(0 0 8px var(--chosen-glow)); }
+.sketch-w .counter .mochi { position: absolute; transform-origin: 50% 100%; cursor: pointer; }
+.sketch-w .counter .mochi.pop { animation: pop-up 0.6s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes pop-up { from { translate: 0 30px; scale: 0.3 0.2; opacity: 0; } 30% { opacity: 1; } }
+.sketch-w .mochi.hop { animation: hop 0.6s cubic-bezier(.3, .7, .4, 1); }
+@keyframes hop {
+  0% { translate: 0 0; scale: 1.15 0.85; }
+  35% { translate: 0 -14px; scale: 0.92 1.1; }
+  70% { translate: 0 0; scale: 1.18 0.82; }
+  100% { translate: 0 0; scale: 1 1; }
+}
+.sketch-w .mochi.drop { animation: drop-in 0.8s cubic-bezier(.5, 0, .6, 1) both; }
+@keyframes drop-in {
+  0% { translate: 0 -260px; scale: 0.9 1.12; }
+  65% { translate: 0 0; scale: 0.95 1.06; }
+  78% { scale: 1.3 0.72; }
+  90% { scale: 0.94 1.06; }
+  100% { translate: 0 0; scale: 1 1; }
+}
+.sketch-w .outside-edges { position: absolute; z-index: 2; height: 100%; pointer-events: none; }
+.sketch-w .outside-edges .silk { position: absolute; top: 0; height: 100%; }
+.sketch-w .outside-edges .silk.after { background: linear-gradient(90deg, transparent, var(--silk) 70px); }
+.sketch-w .outside-edges .silk.before { background: linear-gradient(90deg, var(--silk) 50%, transparent); }
+/* the weather falls outside, so it stays inside the window */
+.sketch-w .weather { position: absolute; inset: 0; z-index: 3; pointer-events: none; clip-path: inset(var(--window-top) var(--window-side) 0 var(--window-side) round var(--window-radius)); }
+
+/* ---- the shop front, seen from inside: wall, window frame, glass, noren ---- */
+.sketch-w .shopfront { position: absolute; z-index: 3; inset: 0; pointer-events: none; overflow: hidden; }
+.sketch-w .window-frame {
+  position: absolute; top: var(--window-top); left: var(--window-side); right: var(--window-side);
+  bottom: calc(100% - var(--case-top, 334px) - 14px); transition: bottom 0.6s cubic-bezier(.4, 0, .2, 1);
+  border: var(--window-frame) solid var(--lacquer); border-radius: var(--window-radius);
+  box-shadow: 0 0 0 600px var(--wall), inset 0 0 0 1.5px var(--gold), inset 0 8px 16px var(--window-shade);
+}
+.sketch-w .shopfront::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--window-top); background: radial-gradient(ellipse 70% 120% at 50% 0%, var(--lamp-glow), transparent 70%); }
+.sketch-w .window-glass {
+  position: absolute; inset: 0; border-radius: calc(var(--window-radius) - var(--window-frame));
+  background: repeating-linear-gradient(115deg, transparent 0 170px, var(--window-shine) 170px 220px, transparent 220px 260px, var(--window-shine) 260px 268px, transparent 268px 460px);
+}
+.sketch-w .window-glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: var(--frost, 0); transition: opacity 0.6s;
+  background:
+    radial-gradient(ellipse 90px 70px at 0 0, var(--frost-white), transparent 70%),
+    radial-gradient(ellipse 80px 60px at 100% 0, var(--frost-white), transparent 70%),
+    radial-gradient(ellipse 70px 90px at 0 100%, var(--frost-white), transparent 70%),
+    radial-gradient(ellipse 70px 90px at 100% 100%, var(--frost-white), transparent 70%);
+}
+.sketch-w .noren { position: absolute; top: 0; left: 18%; right: 18%; display: flex; gap: 3px; }
+.sketch-w .noren span {
+  flex: 1; height: 40px; border-radius: 0 0 3px 3px; transform-origin: 50% 0; transform: skewX(var(--sway, 0deg)); transition: transform 0.9s cubic-bezier(.3, 1.6, .5, 1);
+  background: linear-gradient(var(--noren-dark) 0 5px, var(--noren) 5px); box-shadow: 0 3px 5px rgb(0 0 0 / 18%);
+}
+.sketch-w .noren span:nth-child(2) { transition-delay: 0.05s; display: grid; place-items: center; }
+.sketch-w .noren span:nth-child(3) { transition-delay: 0.1s; }
+.sketch-w .noren i { width: 18px; height: 13px; margin-top: 6px; border: 1.5px solid var(--noren-mark); border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%; }
+
+/* ---- the baskets ---- */
+.sketch-w .baskets { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain;
+  background: repeating-linear-gradient(83deg, transparent 0 7px, var(--wall-fibre) 7px 8px, transparent 8px 19px), var(--wall); }
+.sketch-w .phone[data-view="journey"] .baskets { visibility: hidden; }
+.sketch-w .baskets .wall { padding: 112px 0 40px; }
+.sketch-w .baskets .row { position: relative; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 8px; margin-bottom: 34px; }
+.sketch-w .baskets .row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; border-top: 2px solid var(--gold);
+  background: linear-gradient(var(--lacquer-light), var(--lacquer)); box-shadow: 0 6px 10px rgb(35 26 32 / 25%);
+}
+.sketch-w .basket { position: relative; width: 150px; }
+.sketch-w .basket .pile { position: relative; z-index: 1; margin: 0 auto; }
+.sketch-w .basket .pile .mochi { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; will-change: transform; cursor: pointer; }
+.sketch-w .basket .weave {
+  position: relative; display: block; height: 34px; margin-top: -3px; pointer-events: none;
+  border-radius: 6px 6px 46% 46% / 6px 6px 70% 70%;
+  background:
+    repeating-linear-gradient(60deg, transparent 0 5px, rgb(120 85 40 / 22%) 5px 6px),
+    repeating-linear-gradient(-60deg, transparent 0 5px, rgb(255 255 255 / 22%) 5px 6px),
+    linear-gradient(var(--bamboo), var(--bamboo-dark));
+  box-shadow: inset 0 -6px 10px rgb(90 60 30 / 25%), 0 3px 4px rgb(60 40 20 / 20%);
+}
+.sketch-w .basket .weave::before { content: ""; position: absolute; left: -3px; right: -3px; top: -4px; height: 8px; border-radius: 6px; background: linear-gradient(var(--bamboo), var(--bamboo-rim)); box-shadow: 0 1px 1px rgb(60 40 20 / 25%); }
+.sketch-w .price-tag {
+  position: absolute; z-index: 3; right: -4px; bottom: 6px; rotate: 8deg; transform-origin: 0 50%;
+  padding: 3px 9px 4px 14px; background: var(--tag-paper); clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  font-family: var(--font-hand); font-size: 12.5px; line-height: 1.15; box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+  & small { display: block; font-family: var(--font-body); font-size: 9.5px; color: var(--ink-soft); }
+  &::before { content: ""; position: absolute; left: 4px; top: 50%; width: 4px; height: 4px; translate: 0 -50%; border-radius: 50%; background: var(--wall); box-shadow: inset 0 0 0 1px var(--tag-string); }
+}
+
+/* ---- details ---- */
+.sketch-w .sheet {
+  position: absolute; z-index: 21; top: 104px; left: 12px; right: 12px; max-height: 206px; overflow-y: auto; box-sizing: border-box;
+  background: var(--sheet); border-radius: 14px; padding: 12px 16px 14px; box-shadow: 0 12px 28px rgb(40 50 70 / 22%), inset 0 0 0 1px var(--gold);
+  transition: opacity 0.25s, translate 0.25s;
+}
+.sketch-w .sheet[hidden] { display: block; opacity: 0; translate: 0 -10px; pointer-events: none; }
+.sketch-w .sheet .close { position: absolute; right: 10px; top: 8px; width: 26px; height: 26px; border: none; border-radius: 50%; background: none; color: var(--ink-soft); font-size: 16px; cursor: pointer; }
+.sketch-w .sheet .details { padding-right: 18px; }
+.sketch-w .sheet .to-journey { margin-top: 10px; border: 1px solid var(--gold-dark); border-radius: 999px; background: none; padding: 4px 12px; font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; }
+.sketch-w .sheet .to-journey[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sketch-w .mochi.hop, .sketch-w .mochi.drop, .sketch-w .mochi.pop, .sketch-w .journey .mochi.floating, .sketch-w .journey .mochi.land { animation: none; }
+  .sketch-w .journey .mochi.floating { translate: 0 calc(-1 * var(--float-height)); }
+}
+</style>
+</head>
+<body style="margin:0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Mochi faces only, centred on (20, 20): squished and low (1) to beaming (5), 0 when no feeling was given.
+         The body is the .mochi element itself. Colours come from --mochi-ink and --mochi-blush. -->
+    <symbol id="face-0" viewBox="0 0 40 40">
+      <circle cx="15.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M18 24 L22 24" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-1" viewBox="0 0 40 40">
+      <path d="M13.5 19.5 l3 -1 M26.5 19.5 l-3 -1" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M16.5 24.5 Q20 22 23.5 24.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-2" viewBox="0 0 40 40">
+      <circle cx="15" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="25" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17 24.8 Q20 23.1 23 24.8" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-3" viewBox="0 0 40 40">
+      <circle cx="12.5" cy="23" r="2.1" fill="var(--mochi-blush)"/><circle cx="27.5" cy="23" r="2.1" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19.5" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M17.5 24 L22.5 24" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="face-4" viewBox="0 0 40 40">
+      <circle cx="12" cy="22.5" r="2.3" fill="var(--mochi-blush)"/><circle cx="28" cy="22.5" r="2.3" fill="var(--mochi-blush)"/>
+      <circle cx="15.5" cy="19" r="1.3" fill="var(--mochi-ink)"/><circle cx="24.5" cy="19" r="1.3" fill="var(--mochi-ink)"/>
+      <path d="M16.5 23 Q20 26.5 23.5 23" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="face-5" viewBox="0 0 40 40">
+      <circle cx="11.5" cy="22" r="2.5" fill="var(--mochi-blush)"/><circle cx="28.5" cy="22" r="2.5" fill="var(--mochi-blush)"/>
+      <path d="M13.5 18.5 Q15.5 16.5 17.5 18.5 M22.5 18.5 Q24.5 16.5 26.5 18.5" stroke="var(--mochi-ink)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M15.5 22 Q20 28 24.5 22 Z" fill="var(--mochi-ink)" stroke="var(--mochi-ink)" stroke-width="1" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="tree-leafy" viewBox="0 0 60 80">
+      <path d="M30 80 L30 44 M30 56 L22 46 M30 52 L38 42" stroke="var(--trunk)" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="21" cy="38" r="14" fill="var(--leaf)"/><circle cx="39" cy="36" r="15" fill="var(--leaf)"/><circle cx="30" cy="22" r="16" fill="var(--leaf)"/>
+      <circle cx="25" cy="18" r="6" fill="rgb(255 255 255 / 22%)"/>
+    </symbol>
+    <symbol id="tree-bare" viewBox="0 0 60 80">
+      <path d="M30 80 L30 30 M30 58 L17 40 L12 30 M17 40 L20 28 M30 48 L43 32 L47 22 M43 32 L50 30 M30 36 L24 18 M30 30 L35 14" stroke="var(--trunk)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <g fill="var(--snow)" opacity="var(--snowy, 0)"><ellipse cx="15" cy="34" rx="5" ry="2"/><ellipse cx="45" cy="27" rx="5" ry="2"/><ellipse cx="25" cy="21" rx="4" ry="1.8"/><ellipse cx="34" cy="17" rx="3.5" ry="1.6"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <h1>W · Shop window</h1>
+  <p>Sketch V seen from inside the shop. The scenery is now a view through the shop window: the paper wall from the baskets view frames it, with a warm lamp glow above, and the window has a lacquer frame with a gold inner edge. A short indigo noren hangs at the top of the window and swings when you scroll, as if a breeze came in. The glass has faint reflections, frosts at the corners in winter, and the snow, petals and leaves stay outside it. The display case stands inside, in front of the window. Everything else works as in V. Live.</p>
+  <div class="phones sketch-w mochi-sketch">
+    <figure><div class="phone" data-shop data-view="journey"></div><figcaption>Swipe sideways for time, up and down on the glass for shelves; tap a plaque such as "sad"; switch to baskets at the top.</figcaption></figure>
+  </div>
+</div>
+
+<template id="shop-shell">
+  <section class="journey">
+    <div class="far"></div><div class="hills"></div>
+    <div class="time-strip land"></div>
+    <div class="time-strip outside-edges"></div>
+    <canvas class="weather"></canvas>
+    <div class="shopfront" aria-hidden="true"><div class="window-frame"><div class="window-glass"></div><div class="noren"><span></span><span><i></i></span><span></span></div></div></div>
+    <div class="case">
+      <div class="counter"><div class="time-strip counter-strip"></div></div>
+      <div class="cornice"><div class="kinds"></div><div class="values" aria-label="Highlight"></div></div>
+      <div class="window"><div class="time-strip posts"></div><div class="shelves"></div><div class="front-glass"></div></div>
+    </div>
+    <div class="plinth"><button class="step" data-step="-1" aria-label="Previous one" hidden>‹</button><div class="ruler" role="slider" aria-label="Year"></div><button class="step" data-step="1" aria-label="Next one" hidden>›</button></div>
+    <div class="time-strip edges"></div>
+  </section>
+  <section class="baskets"><div class="wall"></div></section>
+  <div class="bar"><button class="btn" aria-label="Menu">☰</button><div class="seg" data-views><button data-view="journey" aria-pressed="true">journey</button><button data-view="baskets" aria-pressed="false">baskets</button></div><button class="btn add" aria-label="Add a mochi">+</button></div>
+  <div class="readout"><span class="season" aria-live="polite"></span><span class="ago"></span><div class="grouping"><span class="grouping-label">group by</span><div class="seg" data-grouping></div></div></div>
+  <section class="sheet" hidden aria-live="polite"><button class="close" aria-label="Close">×</button><div class="body"></div><button class="to-journey" hidden>See it on the journey</button></section>
+</template>
+
+<script>
+const MOMENTS = [{"t": "Rain on Kensington, Sam's umbrella", "d": "2026-11-02", "p": "Kensington Market", "w": ["Sam"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "Your umbrella had one bent spoke and you held it over me anyway.", "ph": true}, {"t": "Sofia's marathon training long run", "d": "2026-10-24", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Owen's gig under the Kensington awning", "d": "2026-10-10", "p": "Kensington Market", "w": ["Owen"], "m": ["happy", "proud"], "g": ["music"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Sam and I, five years", "d": "2026-09-18", "p": null, "w": ["Sam"], "m": ["excited"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Dad's 60th at the Dartmouth ferry", "d": "2026-09-06", "p": "Dartmouth Ferry", "w": ["Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": true, "n": "We rode the ferry out and back three times.", "ph": true}, {"t": "Lake Joseph with the Tuesday crew", "d": "2026-08-08", "p": "Lake Joseph cottage", "w": ["Maya", "Dani", "Owen", "Leah"], "m": ["happy"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "The dock held five people for the first time this summer.", "ph": true}, {"t": "Nadia's leaving drinks", "d": "2026-08", "p": null, "w": ["Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "Nadia's sheet cake had the wrong name spelled on top, and she laughed harder than anyone.", "ph": true}, {"t": "Priya's visit from Calgary", "d": "2026-07-10", "p": null, "w": ["Priya"], "m": ["excited"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "We sat on the Islands ferry in both directions and didn't care.", "ph": true}, {"t": "Mum's birthday, the new garden on video", "d": "2026-06-22", "p": null, "w": ["Ngozi"], "m": ["happy", "proud"], "g": ["birthdays", "family"], "f": 5, "h": false, "n": "Your mum wanted to see the new garden.", "ph": false}, {"t": "Riverdale block party", "d": "2026-06", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Dev's new job setting routes", "d": "2026-05-14", "p": "Joe Rockheads", "w": ["Dev"], "m": [], "g": ["climbing", "work"], "f": 0, "h": false, "n": "Dev is setting the wall we used to fight on.", "ph": true}, {"t": "Sofia and Dani, 10k in the rain", "d": "2026-05", "p": null, "w": ["Sofia", "Dani"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "We got soaked before the first kilometre and kept going anyway.", "ph": false}, {"t": "Spring 5k with the running club", "d": "2026-04-12", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "Sofia handed me a cold banana at the finish line.", "ph": true}, {"t": "Mum's garden plan on the kitchen table", "d": "2026-04-04", "p": null, "w": ["Ngozi"], "m": ["happy"], "g": ["family", "cooking"], "f": 5, "h": false, "n": "Mum drew the beds on the back of a bill.", "ph": false}, {"t": "Ines's new show poster", "d": "2026-03-21", "p": null, "w": ["Ines"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "First talk at the design meetup", "d": "2026-03", "p": "Lumen Health office", "w": [], "m": ["happy"], "g": ["work"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Snowshoeing at Algonquin with Sam", "d": "2026-02-14", "p": "Algonquin Park", "w": ["Sam"], "m": ["content", "nostalgic"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "You led the whole way and kept saying 'almost there' every twenty minutes.", "ph": false}, {"t": "Bumped into Marcus on Dundas", "d": "2026-02-03", "p": null, "w": ["Marcus"], "m": ["calm"], "g": ["friendship"], "f": 4, "h": false, "n": "Coffee was polite.", "ph": false}, {"t": "Chidi moves to Vancouver", "d": "2026-02", "p": null, "w": ["Chidi"], "m": ["content", "tired"], "g": ["moving", "family"], "f": 3, "h": false, "n": "Mum packed him three tins again, and he said he would eat them in the truck.", "ph": true}, {"t": "Algonquin, the second winter", "d": "2026-01-16", "p": "Algonquin Park", "w": ["Dani"], "m": ["calm"], "g": ["winter", "travel"], "f": 4, "h": false, "n": "Dani and I skied the whole loop and didn't see another person.", "ph": true}, {"t": "Forty books in a year", "d": "2025-12-31", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Leah's visit, Christmas market", "d": "2025-12-13", "p": null, "w": ["Leah"], "m": ["happy"], "g": ["photography", "winter"], "f": 5, "h": false, "n": "We ate roasted chestnuts on the stairs and argued about whether the bratwurst was worth the line.", "ph": true}, {"t": "Halloween in Riverdale, Lucía's street", "d": "2025-10-26", "p": null, "w": ["Lucía"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Lucía's kids dressed as a pizza and a lighthouse.", "ph": true}, {"t": "Half marathon with Sofia", "d": "2025-10-19", "p": null, "w": ["Sofia"], "m": ["excited"], "g": ["running"], "f": 5, "h": false, "n": "Sofia ran the first ten with me, then sprinted off at mile twelve and left me to cheer from the side.", "ph": true}, {"t": "Sam and I, four years", "d": "2025-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Night market in Kensington", "d": "2025-09-06", "p": "Kensington Market", "w": ["Sam"], "m": ["happy"], "g": ["travel"], "f": 5, "h": false, "n": "You bought a jacket you didn't need and wore it all night.", "ph": false}, {"t": "Ahmed's wedding in Ottawa", "d": "2025-08-23", "p": null, "w": ["Ahmed", "Zoë", "Tomás", "Priya"], "m": ["happy", "proud"], "g": ["friendship", "travel"], "f": 5, "h": false, "n": "**Ahmed's speech** ran longer than the ceremony.", "ph": true}, {"t": "Dani's birthday on the Islands", "d": "2025-08-15", "p": "Toronto Islands", "w": ["Dani"], "m": [], "g": ["birthdays", "friendship"], "f": 0, "h": false, "n": "Dani wanted a picnic and got one, complete with a gust that flipped the table.", "ph": true}, {"t": "Summer tomatoes on the Riverdale balcony", "d": "2025-08", "p": null, "w": ["Lucía"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Okafor family reunion in Halifax", "d": "2025-07-10", "p": "Nana's house", "w": ["Ngozi", "Emeka", "Chidi", "Obinna", "Ify"], "m": ["happy"], "g": ["family", "travel"], "f": 5, "h": false, "n": "", "ph": false}, {"t": "Mum's birthday, first in person since the surgery", "d": "2025-06-22", "p": null, "w": ["Ngozi", "Emeka"], "m": ["content", "nostalgic"], "g": ["birthdays", "family"], "f": 4, "h": false, "n": "Mum wore the blue cardigan, and Dad made the cake from the bottom of the drawer.", "ph": true}, {"t": "Tomás moves back to Montréal", "d": "2025-05-30", "p": null, "w": ["Tomás"], "m": ["calm"], "g": ["moving", "friendship"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Owen's birthday at the bar", "d": "2025-05", "p": null, "w": ["Owen"], "m": [], "g": ["birthdays"], "f": 0, "h": false, "n": "Owen made everyone sing before he had even blown out the candle.", "ph": true}, {"t": "Maya's first podium at the climbing comp", "d": "2025-03-08", "p": "Joe Rockheads", "w": ["Maya", "Dani", "Dev"], "m": ["excited"], "g": ["climbing"], "f": 5, "h": true, "n": "Maya took second.", "ph": true}, {"t": "Lumen restructure, second round", "d": "2025-02-11", "p": "Lumen Health office", "w": ["Nadia"], "m": ["anxious", "nervous"], "g": ["work"], "f": 2, "h": false, "n": "Less drama than the first time, but more quiet packing in the kitchen.", "ph": false}, {"t": "New year's climbing resolution, lead every week", "d": "2025-01-04", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy"], "g": ["climbing"], "f": 5, "h": false, "n": "Lead every week, no excuses.", "ph": true}, {"t": "Found Nana's home videos", "d": "2025", "p": null, "w": ["Ada"], "m": ["content", "tired"], "g": ["grief", "photography"], "f": 3, "h": false, "n": "**Eight tapes**, labelled in pencil.", "ph": true}, {"t": "Lumen holiday party at the King Street office", "d": "2024-11-16", "p": "Lumen Health office", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Hannah's speech was short and kind, which made it the best one we've had.", "ph": false}, {"t": "Ines's show in Montréal, with Zoë", "d": "2024-10-12", "p": null, "w": ["Ines", "Zoë"], "m": ["happy", "proud"], "g": ["photography", "friendship"], "f": 5, "h": false, "n": "Ines hung the new series in a room with one big window.", "ph": false}, {"t": "Concordia reunion weekend", "d": "2024-10-05", "p": "Concordia University", "w": ["Zoë", "Priya", "Tomás", "Ahmed"], "m": [], "g": ["school", "friendship"], "f": 0, "h": false, "n": "Strange seeing the library with new carpet.", "ph": true}, {"t": "Sam and I, three years", "d": "2024-09-18", "p": null, "w": ["Sam"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "Three years.", "ph": false}, {"t": "Sam's birthday picnic in Trinity Bellwoods", "d": "2024-07-19", "p": "Trinity Bellwoods Park", "w": ["Sam"], "m": ["excited"], "g": ["birthdays", "friendship"], "f": 5, "h": false, "n": "Sam's sister brought a cake shaped like a climbing hold.", "ph": true}, {"t": "Toronto Islands with Sam, ferry to the bike rentals", "d": "2024-06-08", "p": "Toronto Islands", "w": ["Sam"], "m": [], "g": ["travel"], "f": 0, "h": false, "n": "We rented bikes with bad brakes and rode the whole loop.", "ph": true}, {"t": "Riverdale Farm with Lucía", "d": "2024-05-11", "p": "Riverdale Farm", "w": ["Lucía"], "m": ["happy"], "g": ["family"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "New design system at Lumen", "d": "2024-05", "p": "Lumen Health office", "w": ["Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "Nadia and I spent six weeks arguing about the button radius.", "ph": false}, {"t": "Scarborough Bluffs solo walk", "d": "2024-04-06", "p": "Scarborough Bluffs", "w": [], "m": ["calm"], "g": ["photography"], "f": 4, "h": false, "n": "A quiet morning.", "ph": true}, {"t": "Cooking Ada's stew for Mum in the hospital kitchen", "d": "2024-03-20", "p": null, "w": ["Ngozi", "Ada"], "m": ["content", "tired"], "g": ["cooking", "family", "grief"], "f": 3, "h": false, "n": "Mum said it wasn't right.", "ph": true}, {"t": "Mum's surgery, three weeks in Halifax", "d": "2024-03-04", "p": "Victoria General Hospital", "w": ["Ngozi", "Emeka"], "m": ["tired"], "g": ["family"], "f": 3, "h": false, "n": "Sat by the bed most days.", "ph": true}, {"t": "Lead climbing for the first time", "d": "2024-02-17", "p": "Joe Rockheads", "w": ["Dev"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": true, "n": "Dev held the rope and didn't let go even when I shouted.", "ph": false}, {"t": "First snowboard day with Sam", "d": "2024-02", "p": null, "w": ["Sam"], "m": [], "g": ["winter"], "f": 0, "h": false, "n": "You spent most of the morning on your back, and you still went up again after lunch.", "ph": false}, {"t": "First book of the reading club", "d": "2024-01", "p": null, "w": [], "m": [], "g": ["reading"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Nana's birthday cake recipe, found in a tin", "d": "2024", "p": null, "w": ["Ada"], "m": [], "g": ["cooking", "family"], "f": 0, "h": false, "n": "**Found in a tin**, under the old buttons.", "ph": false}, {"t": "Sofia's coaching plan, written on a napkin", "d": "2024", "p": null, "w": ["Sofia"], "m": [], "g": ["running"], "f": 0, "h": false, "n": "Sofia drew a chart on a napkin: four runs a week, one rest day, and a little star for every week I didn't skip.", "ph": false}, {"t": "Cooking class with Maya and Dani", "d": "2023-09-09", "p": null, "w": ["Maya", "Dani"], "m": [], "g": ["cooking", "friendship"], "f": 0, "h": false, "n": "The dumplings looked like small sad boats.", "ph": true}, {"t": "Photo club walk with Leah", "d": "2023-05", "p": null, "w": ["Leah"], "m": [], "g": ["photography"], "f": 0, "h": false, "n": "We walked the whole west end and shot almost nothing in focus.", "ph": true}, {"t": "Dad's blood pressure scare", "d": "2022-11-19", "p": null, "w": ["Emeka"], "m": ["sad", "anxious"], "g": ["family"], "f": 2, "h": false, "n": "Two nights in observation.", "ph": true}, {"t": "Hannah's wedding in Oakville", "d": "2022-07-30", "p": null, "w": ["Hannah", "Nadia"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "**Hannah's vows** made Nadia cry before anyone else.", "ph": true}, {"t": "Just a Thursday", "d": "2022-03-03", "p": null, "w": [], "m": [], "g": [], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Trivia night with Hannah and Nadia", "d": "2021-11", "p": null, "w": ["Hannah", "Nadia"], "m": [], "g": ["work", "friendship"], "f": 0, "h": false, "n": "We came second by one point and blamed the sports round, which Nadia says was rigged.", "ph": true}, {"t": "Moved into Riverdale, Lucía next door", "d": "2021-08", "p": null, "w": ["Lucía"], "m": ["content", "nostalgic"], "g": ["moving"], "f": 4, "h": false, "n": "Lucía left a loaf of bread on the step with a note saying 'you'll need this.' She was right.", "ph": false}, {"t": "Owen's bass in the living room", "d": "2021-03", "p": null, "w": ["Owen"], "m": [], "g": ["music"], "f": 0, "h": false, "n": "He practised the same riff for two hours, then played it for us as if it were new.", "ph": true}, {"t": "Leah's zine launch on Zoom", "d": "2020-11", "p": null, "w": ["Leah"], "m": ["content", "tired"], "g": ["photography"], "f": 3, "h": false, "n": "Leah's laptop camera froze on the best page.", "ph": true}, {"t": "Climbing gym reopened, Dev sets the route", "d": "2020-07-04", "p": "Joe Rockheads", "w": ["Dev", "Maya", "Dani"], "m": ["happy", "proud"], "g": ["climbing"], "f": 5, "h": false, "n": "The walls were brand new and so was everyone's nerves.", "ph": false}, {"t": "Stay-home week, sourdough starter named Gerald", "d": "2020-03-20", "p": null, "w": [], "m": ["content", "tired"], "g": ["cooking"], "f": 3, "h": false, "n": "", "ph": false}, {"t": "Dev teaches me to belay", "d": "2019-12", "p": "Joe Rockheads", "w": ["Dev"], "m": ["content", "nostalgic"], "g": ["climbing"], "f": 4, "h": false, "n": "Dev made me practise catches fifty times.", "ph": false}, {"t": "Moved into Parkdale", "d": "2019-09-01", "p": "The Old Mill Bakery & Community Kitchen Co-op of Lower Parkdale", "w": [], "m": ["content", "tired"], "g": ["moving"], "f": 3, "h": false, "n": "Neighbourhood co-op bakery downstairs.", "ph": false}, {"t": "Sunday long run with Sofia", "d": "2019-04-07", "p": null, "w": ["Sofia"], "m": ["content", "nostalgic"], "g": ["running"], "f": 4, "h": false, "n": "", "ph": false}, {"t": "Work offsite at Scarborough Bluffs", "d": "2018-08-05", "p": "Scarborough Bluffs", "w": ["Hannah", "Nadia"], "m": [], "g": ["work"], "f": 0, "h": false, "n": "The bluffs were beautiful and the flip chart did not survive the wind.", "ph": false}, {"t": "Breakup with Marcus, by phone", "d": "2018-02-14", "p": null, "w": ["Marcus"], "m": ["sad", "anxious"], "g": ["grief"], "f": 2, "h": false, "n": "He said it kindly.", "ph": false}, {"t": "Trinity Bellwoods with a bottle of cheap wine", "d": "2017-08-12", "p": "Trinity Bellwoods Park", "w": ["Zoë"], "m": ["happy", "proud"], "g": ["friendship"], "f": 5, "h": false, "n": "The wine was undrinkable and we drank it all anyway.", "ph": true}, {"t": "Packing the Montréal apartment with Zoë", "d": "2017-06-20", "p": null, "w": ["Zoë"], "m": ["anxious", "nervous"], "g": ["moving"], "f": 2, "h": false, "n": "Zoë labelled every box with a drawing.", "ph": false}, {"t": "Winter solstice dinner at Zoë's", "d": "2016-12-21", "p": null, "w": ["Zoë", "Priya", "Tomás"], "m": ["happy", "proud"], "g": ["cooking", "winter"], "f": 5, "h": false, "n": "", "ph": true}, {"t": "Photo club show", "d": "2016-05-12", "p": null, "w": ["Leah"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Someone hung my diptych upside down.", "ph": true}, {"t": "Dad's knee surgery", "d": "2015-10-13", "p": null, "w": ["Emeka"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He wouldn't use the walker until I threatened to tell Mum.", "ph": true}, {"t": "Ahmed's thesis draft", "d": "2015", "p": null, "w": ["Ahmed"], "m": [], "g": ["school"], "f": 0, "h": false, "n": "He sent it at 3am with the subject line 'please read.' I read it at 8.", "ph": true}, {"t": "Ines's gallery opening", "d": "2014-07", "p": null, "w": ["Ines"], "m": ["content", "nostalgic"], "g": ["photography"], "f": 4, "h": false, "n": "Crowded, warm, and the good wine ran out by eight.", "ph": false}, {"t": "Pottery class with Ines", "d": "2014-02-22", "p": null, "w": ["Ines"], "m": [], "g": ["friendship"], "f": 0, "h": false, "n": "Ines's bowl was perfect.", "ph": true}, {"t": "Saturday at Jean-Talon Market", "d": "2013-11-09", "p": "Jean-Talon Market", "w": ["Zoë"], "m": [], "g": ["cooking"], "f": 0, "h": false, "n": "Zoë haggled over a single peach.", "ph": true}, {"t": "Living in Montréal", "d": "2013-08-25", "p": "Concordia University", "w": [], "m": [], "g": ["moving", "school"], "f": 0, "h": false, "n": "Four winters, two apartments and one very loud radiator.", "ph": true}, {"t": "Tour of Dalhousie", "d": "2012-10-14", "p": "Dalhousie University", "w": [], "m": [], "g": ["school"], "f": 0, "h": false, "n": "", "ph": true}, {"t": "Chords with Jordan on the back step", "d": "2011-11-04", "p": null, "w": ["Jordan"], "m": [], "g": ["music", "friendship"], "f": 0, "h": false, "n": "We played the same four chords for an hour.", "ph": true}, {"t": "Nana's kitchen clock stopped working", "d": "2010", "p": null, "w": ["Ada"], "m": [], "g": ["family"], "f": 0, "h": false, "n": "", "ph": false}, {"t": "Snowball fight on the Common with Bea", "d": "2009-01-17", "p": null, "w": ["Bea"], "m": ["happy", "proud"], "g": ["winter", "friendship"], "f": 5, "h": false, "n": "Bea hit me in the back of the neck with a perfect ball of ice.", "ph": true}, {"t": "Sleepover in the basement with Ify", "d": "2007-02-03", "p": null, "w": ["Ify"], "m": ["content", "nostalgic"], "g": ["friendship"], "f": 4, "h": false, "n": "We stayed up telling ghost stories, then both slept with the light on.", "ph": true}, {"t": "Obinna's wedding", "d": "2005-09-10", "p": null, "w": ["Obinna", "Ngozi", "Emeka"], "m": ["happy", "proud"], "g": ["family"], "f": 5, "h": true, "n": "Long night, longer speeches.", "ph": true}, {"t": "Ferry ride with Dad", "d": "2003-05-18", "p": "Dartmouth Ferry", "w": ["Emeka"], "m": ["content", "nostalgic"], "g": [], "f": 4, "h": false, "n": "", "ph": true}, {"t": "Chidi's bike crash on Quinpool", "d": "2000", "p": null, "w": ["Chidi"], "m": ["anxious", "nervous"], "g": ["family"], "f": 2, "h": false, "n": "He insisted he was fine, then fainted at the dinner table.", "ph": true}]
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char])
+const hashOf = (text) => [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 100003, 7)
+
+function displayDate(partial) {
+  const [year, month, day] = partial.split('-')
+  if (!month) return year
+  const monthName = MONTHS[Number(month) - 1]
+  if (!day) return `${monthName} ${year}`
+  const weekday = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })
+  return `${weekday} ${Number(day)} ${monthName.slice(0, 3)} ${year}`
+}
+function photoBackground(title) {
+  const hue = hashOf(title) % 360
+  return `radial-gradient(circle at 30% 35%, oklch(0.92 0.06 ${(hue + 40) % 360}) 0 14%, transparent 15%), radial-gradient(circle at 72% 62%, oklch(0.86 0.07 ${(hue + 200) % 360}) 0 11%, transparent 12%), linear-gradient(160deg, oklch(0.88 0.05 ${hue}), oklch(0.76 0.06 ${(hue + 30) % 360}))`
+}
+
+// A mochi's flavour (its colour) is its feeling: the first mood decides; no mood is plain shiro.
+// OPEN: in the app each mood could get a flavour Sarah picks, next to its valence.
+const FLAVOUR_FOR_MOOD = {
+  happy: 'yuzu', excited: 'sakura', proud: 'kinako', content: 'matcha', calm: 'ramune',
+  nostalgic: 'imo', tired: 'goma', anxious: 'azuki', nervous: 'azuki', sad: 'shigure',
+}
+const flavourOf = (moment) => FLAVOUR_FOR_MOOD[moment.m[0]] ?? 'shiro'
+
+// Width over height: a heavier day sits low and flat, a bright one stands up round.
+const SQUAT_FOR_FEELING = { 0: 1.12, 1: 1.45, 2: 1.28, 3: 1.16, 4: 1.07, 5: 0.99 }
+
+function mochiHtml(moment, { size, index } = {}) {
+  const sizeStyle = size ? `--size:${size}px; ` : ''
+  const indexAttribute = index === undefined ? '' : ` data-index="${index}"`
+  return `<span class="mochi"${indexAttribute} style="${sizeStyle}--flavour:var(--${flavourOf(moment)}); --squat:${SQUAT_FOR_FEELING[moment.f]}"><svg class="face" viewBox="0 0 40 40"><use href="#face-${moment.f}"/></svg></span>`
+}
+
+function flavourLine(moment) {
+  const flavour = flavourOf(moment)
+  const felt = moment.m.length ? `felt ${escapeHtml(moment.m.join(' and '))}` : 'no feeling noted'
+  return `<span class="flavour-swatch" style="--flavour:var(--${flavour})"></span>${felt}`
+}
+
+function detailsHtml(moment) {
+  const chips = [moment.p, ...moment.w, ...moment.g.map((tag) => `#${tag}`)].filter(Boolean)
+  return `<div class="details">
+    ${moment.ph ? `<span class="pic" style="background:${photoBackground(moment.t)}"></span>` : ''}
+    <span class="when">${displayDate(moment.d)}</span>
+    <h2>${escapeHtml(moment.t)}${moment.h ? ' ✿' : ''}</h2>
+    ${moment.n ? `<p class="note">${escapeHtml(moment.n.replace(/\*\*/g, ''))}</p>` : ''}
+    <p class="flavour">${flavourLine(moment)}</p>
+    <div class="chips">${chips.map((chip) => `<span>${escapeHtml(chip)}</span>`).join('')}</div>
+  </div>`
+}
+
+// What each grouping files a moment under; a moment can sit in several groups.
+const NO_GROUP = { tag: 'no tag', person: 'nobody', place: 'no place' }
+const KEYS_FOR = {
+  year: (moment) => [moment.d.slice(0, 4)],
+  tag: (moment) => (moment.g.length ? moment.g : [NO_GROUP.tag]),
+  person: (moment) => (moment.w.length ? moment.w : [NO_GROUP.person]),
+  place: (moment) => [moment.p ?? NO_GROUP.place],
+}
+const LABEL_FOR = {
+  year: (key) => key,
+  tag: (key) => (key === NO_GROUP.tag ? key : `#${key}`),
+  person: (key) => key,
+  place: (key) => key,
+}
+
+function groupMoments(by) {
+  const groups = new Map()
+  MOMENTS.forEach((moment, index) => {
+    for (const key of KEYS_FOR[by](moment)) groups.set(key, [...(groups.get(key) ?? []), index])
+  })
+  const isNone = (key) => Object.values(NO_GROUP).includes(key)
+  const keys = [...groups.keys()]
+  const sorted = by === 'year'
+    ? keys.sort().reverse()
+    : keys.sort((a, b) => Number(isNone(a)) - Number(isNone(b)) || a.localeCompare(b))
+  // inside a group, newest first (MOMENTS is already newest first)
+  return sorted.map((key) => ({ key, label: LABEL_FOR[by](key), indexes: groups.get(key) }))
+}
+
+const GROUP_BUTTONS = '<button data-by="year">by time</button><button data-by="tag">tag</button><button data-by="person">person</button><button data-by="place">place</button>'
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Restart the squish animation on a mochi, so a second tap squishes again. */
+function squish(element) {
+  element.classList.remove('squish')
+  void element.offsetWidth
+  element.classList.add('squish')
+}
+
+
+const TODAY = '2026-11-28'
+const MS_PER_DAY = 1000 * 60 * 60 * 24
+const MID_MONTH = 15
+const MID_YEAR = 0.5
+const WEATHER_COUNT = 26
+
+const SEASON_KEYS = [
+  { at: 0.04, name: 'winter', sky: ['#b9c6d6', '#eef1f4'], far: '#a3b0c2', hill: '#c7d0da', ground: '#eef1f4' },
+  { at: 0.30, name: 'spring', sky: ['#bcd5ec', '#f8e4ea'], far: '#b4b0cc', hill: '#bfd3a6', ground: '#d3e2ae' },
+  { at: 0.55, name: 'summer', sky: ['#8ec3e2', '#e2f1e8'], far: '#8eb0bf', hill: '#93bd86', ground: '#b3d395' },
+  { at: 0.80, name: 'autumn', sky: ['#c4b6d4', '#f5d9bd'], far: '#ae979d', hill: '#cf9f6e', ground: '#d8b984' },
+]
+// A tree's look by month, January first.
+const TREE_FOR_MONTH = [
+  { shape: 'bare', snowy: 1 }, { shape: 'bare', snowy: 1 }, { shape: 'bare', snowy: 0 },
+  { shape: 'leafy', leaf: '#f3c1cf' }, { shape: 'leafy', leaf: '#b8d88f' }, { shape: 'leafy', leaf: '#93c27c' },
+  { shape: 'leafy', leaf: '#84b876' }, { shape: 'leafy', leaf: '#8cb86e' }, { shape: 'leafy', leaf: '#b8b763' },
+  { shape: 'leafy', leaf: '#e0874f' }, { shape: 'leafy', leaf: '#c9794e' }, { shape: 'bare', snowy: 1 },
+]
+const SEASON_OF_MONTH = ['Midwinter', 'Late winter', 'Early spring', 'Spring', 'Late spring', 'Early summer', 'Midsummer', 'Late summer', 'Early autumn', 'Autumn', 'Late autumn', 'Early winter']
+
+function isLeapYear(year) {
+  return new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1
+}
+function decimalYear(partial) {
+  const [year, month, day] = partial.split('-').map(Number)
+  if (!month) return year + MID_YEAR
+  const dayOfYear = (Date.UTC(year, month - 1, day || MID_MONTH) - Date.UTC(year, 0, 1)) / MS_PER_DAY
+  return year + dayOfYear / (isLeapYear(year) ? 366 : 365)
+}
+const TODAY_T = decimalYear(TODAY)
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
+const fractionOfYear = (t) => t - Math.floor(t)
+
+/** A small seeded random source, so the trees grow in the same places every time. */
+function seededRandom(seed) {
+  let state = seed
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state)
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function hexToRgb(hex) {
+  const value = Number.parseInt(hex.slice(1), 16)
+  return [value >> 16, (value >> 8) & 255, value & 255]
+}
+function mixHex(one, two, amount) {
+  const [a, b] = [hexToRgb(one), hexToRgb(two)]
+  return `rgb(${a.map((channel, index) => Math.round(channel + (b[index] - channel) * amount)).join(' ')})`
+}
+
+/** The two season keys either side of a point in the year, and how far it is from the first to the second. */
+function seasonsAround(fraction) {
+  const after = SEASON_KEYS.findIndex((key) => key.at > fraction)
+  const next = after === -1 ? 0 : after
+  const previous = (next + SEASON_KEYS.length - 1) % SEASON_KEYS.length
+  const from = SEASON_KEYS[previous]
+  const to = SEASON_KEYS[next]
+  const span = (to.at - from.at + 1) % 1
+  const into = (fraction - from.at + 1) % 1
+  return { from, to, amount: into / span }
+}
+
+function sceneColoursAt(fraction) {
+  const { from, to, amount } = seasonsAround(fraction)
+  return {
+    '--sky-top': mixHex(from.sky[0], to.sky[0], amount),
+    '--sky-bottom': mixHex(from.sky[1], to.sky[1], amount),
+    '--far': mixHex(from.far, to.far, amount),
+    '--hill': mixHex(from.hill, to.hill, amount),
+  }
+}
+const seasonNameAt = (fraction) => {
+  const { from, to, amount } = seasonsAround(fraction)
+  return amount < 0.5 ? from.name : to.name
+}
+
+function seasonLine(t) {
+  const month = Math.min(11, Math.floor(fractionOfYear(t) * 12))
+  return `${SEASON_OF_MONTH[month]}, ${Math.floor(t)}`
+}
+function agoLine(t) {
+  const years = TODAY_T - t
+  if (years < 0.03) return 'today'
+  const months = Math.round(years * 12)
+  if (months <= 1) return 'a month ago'
+  if (years < 1) return `${months} months ago`
+  const whole = Math.round(years)
+  return whole === 1 ? 'a year ago' : `${whole} years ago`
+}
+
+function maskUrl(tile) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tile.width}" height="${tile.height}"><path d="${tile.path}"/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+function applyMask(element, tile) {
+  for (const prefix of ['mask', 'webkitMask']) {
+    element.style[`${prefix}Image`] = maskUrl(tile)
+    element.style[`${prefix}Size`] = `${tile.width}px ${tile.height}px`
+  }
+}
+function slideMask(element, offset) {
+  element.style.maskPosition = `${offset}px 0`
+  element.style.webkitMaskPosition = `${offset}px 0`
+}
+
+// ---- weather: what falls through the air in each season ----
+
+const WEATHER_KINDS = {
+  winter: { fall: [0.35, 0.8], drift: 0.25, size: [1.4, 3], draw: drawSnow },
+  spring: { fall: [0.4, 0.9], drift: 0.6, size: [2.5, 4.5], draw: drawPetal },
+  summer: { fall: [-0.25, -0.1], drift: 0.35, size: [1.2, 2.2], draw: drawSeed },
+  autumn: { fall: [0.6, 1.2], drift: 0.7, size: [3.5, 6], draw: drawLeaf },
+}
+const between = ([low, high], random) => low + (high - low) * random()
+
+function drawSnow(context, flake) {
+  context.fillStyle = 'rgb(255 255 255 / 90%)'
+  context.beginPath()
+  context.arc(0, 0, flake.size, 0, Math.PI * 2)
+  context.fill()
+}
+function drawPetal(context, petal) {
+  context.fillStyle = 'rgb(246 190 206 / 90%)'
+  context.beginPath()
+  context.ellipse(0, 0, petal.size, petal.size * 0.55, 0, 0, Math.PI * 2)
+  context.fill()
+}
+function drawSeed(context, seed) {
+  context.fillStyle = 'rgb(255 255 255 / 75%)'
+  context.beginPath()
+  context.arc(0, 0, seed.size, 0, Math.PI * 2)
+  context.fill()
+  context.strokeStyle = 'rgb(255 255 255 / 55%)'
+  context.lineWidth = 0.6
+  context.beginPath()
+  for (const spoke of [0, 1, 2, 3, 4]) {
+    const angle = (spoke / 5) * Math.PI * 2
+    context.moveTo(0, 0)
+    context.lineTo(Math.cos(angle) * seed.size * 2.6, Math.sin(angle) * seed.size * 2.6)
+  }
+  context.stroke()
+}
+function drawLeaf(context, leaf) {
+  context.fillStyle = leaf.tint
+  context.beginPath()
+  context.ellipse(0, 0, leaf.size, leaf.size * 0.45, 0, 0, Math.PI * 2)
+  context.fill()
+}
+const LEAF_TINTS = ['rgb(224 135 79 / 92%)', 'rgb(201 121 78 / 92%)', 'rgb(214 168 82 / 92%)']
+
+function createWeather(canvas, { width, height, seasonNow }) {
+  const ratio = window.devicePixelRatio || 1
+  canvas.width = width * ratio
+  canvas.height = height * ratio
+  const context = canvas.getContext('2d')
+  context.scale(ratio, ratio)
+  const random = Math.random
+  let wind = 0
+
+  function spawn({ anywhere }) {
+    const season = seasonNow()
+    const kind = WEATHER_KINDS[season]
+    const rising = kind.fall[0] < 0
+    const y = anywhere ? random() * height : rising ? height + 10 : -10
+    return { season, x: random() * width, y, fall: between(kind.fall, random), size: between(kind.size, random),
+      sway: random() * Math.PI * 2, spin: (random() - 0.5) * 0.06, angle: random() * Math.PI, tint: LEAF_TINTS[Math.floor(random() * LEAF_TINTS.length)] }
+  }
+  let flakes = Array.from({ length: WEATHER_COUNT }, () => spawn({ anywhere: true }))
+
+  const isGone = (flake) => flake.y > height + 12 || flake.y < -14 || flake.x < -40 || flake.x > width + 40
+
+  // hot path: every flake, every frame
+  function step() {
+    context.clearRect(0, 0, width, height)
+    flakes = flakes.map((flake) => (isGone(flake) ? spawn({ anywhere: false }) : flake))
+    for (const flake of flakes) {
+      const kind = WEATHER_KINDS[flake.season]
+      flake.sway += 0.02
+      flake.angle += flake.spin
+      flake.x += Math.sin(flake.sway) * kind.drift - wind
+      flake.y += flake.fall
+      if (flake.x < -40) flake.x += width + 70
+      if (flake.x > width + 40) flake.x -= width + 70
+      context.save()
+      context.translate(flake.x, flake.y)
+      context.rotate(flake.angle)
+      kind.draw(context, flake)
+      context.restore()
+    }
+    wind *= 0.9
+    requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+  return { blow: (amount) => { wind = clamp(wind + amount, -18, 18) } }
+}
+
+
+
+// Soft mochi piled under gravity: verlet points with a squash-and-wobble spring for the look.
+// A pile only simulates while something in it is moving, so a page can hold many.
+
+const PILE_PHYSICS = {
+  gravity: 0.32,          // px per frame²
+  drag: 0.985,
+  softness: 0.9,          // how close two mochi may press, as a share of their radii
+  stiffness: 0.16,        // squash spring
+  damping: 0.22,
+  leanStiffness: 0.07,    // jelly lean spring (degrees)
+  leanDamping: 0.1,
+  maxLean: 14,
+}
+const PILE_PASSES = 5
+const MAX_SPEED_PX = 14        // per frame, so overlapping newcomers can't fling each other out
+const TOPPLE_BELOW = 0.35      // a stack this upright (sideways share of the contact) topples
+const TOPPLE_SLIP_PX = 0.35
+const CORNER_SOFTEN = 0.6
+const FLOOR_GRIP = 0.25        // share of sideways speed the floor takes away each frame
+const SETTLE_MS = 2600         // how long a pile keeps simulating after the last nudge
+const BODY_OF = new WeakMap()  // mochi element -> { pile, body }
+
+const limitSpeed = (speed) => Math.max(-MAX_SPEED_PX, Math.min(MAX_SPEED_PX, speed))
+const bodyOf = (element) => BODY_OF.get(element)
+
+function createPile({ element, width, height, corner = 0, topple = true, physics = PILE_PHYSICS }) {
+  let bodies = []
+  let restlessUntil = 0
+  const pile = {}
+
+  function wake() {
+    restlessUntil = performance.now() + SETTLE_MS
+  }
+
+  function add(moment, { radius, x = width / 2 + (Math.random() - 0.5) * Math.min(50, width / 3), y = radius }) {
+    const holder = document.createElement('div')
+    holder.innerHTML = mochiHtml(moment, { size: Math.round(radius * 2.15) })
+    const mochi = holder.firstElementChild
+    element.append(mochi)
+    const body = {
+      moment, element: mochi, radius, x, y, px: x - (Math.random() - 0.5) * 2, py: y - 2,
+      pressure: 0, wobble: 0, wobbleSpeed: 0, lean: 0, leanSpeed: 0,
+      width: mochi.offsetWidth, height: mochi.offsetHeight,
+    }
+    BODY_OF.set(mochi, { pile, body })
+    bodies = [...bodies, body]
+    wake()
+    draw()
+    return body
+  }
+
+  function clear() {
+    for (const body of bodies) body.element.remove()
+    bodies = []
+  }
+
+  // hot path: one physics step over every mochi, in place
+  function step() {
+    for (const body of bodies) {
+      const vx = limitSpeed((body.x - body.px) * physics.drag)
+      const vy = limitSpeed((body.y - body.py) * physics.drag + physics.gravity)
+      body.px = body.x
+      body.py = body.y
+      body.x += vx
+      body.y += vy
+      body.pressure = 0
+    }
+    for (let pass = 0; pass < PILE_PASSES; pass += 1) {
+      for (let a = 0; a < bodies.length; a += 1) {
+        for (let b = a + 1; b < bodies.length; b += 1) separate(bodies[a], bodies[b])
+      }
+      for (const body of bodies) keepInside(body)
+    }
+  }
+
+  function separate(one, two) {
+    const dx = two.x - one.x
+    const dy = two.y - one.y
+    const distance = Math.hypot(dx, dy) || 0.01
+    const overlap = (one.radius + two.radius) * physics.softness - distance
+    if (overlap <= 0) return
+    const nx = dx / distance
+    const ny = dy / distance
+    one.x -= nx * overlap / 2
+    one.y -= ny * overlap / 2
+    two.x += nx * overlap / 2
+    two.y += ny * overlap / 2
+    const [upper, lower] = ny > 0 ? [one, two] : [two, one]
+    lower.pressure += overlap * Math.abs(ny) + upper.pressure * 0.5
+    if (topple) slideOff(upper, lower, Math.abs(nx))
+  }
+
+  // a soft mochi can't balance on top of another: it slides off the side it leans to
+  function slideOff(upper, lower, sideways) {
+    if (sideways > TOPPLE_BELOW) return
+    const lean = Math.sign(upper.x - lower.x) || (Math.random() < 0.5 ? -1 : 1)
+    upper.x += lean * TOPPLE_SLIP_PX
+  }
+
+  function keepInside(body) {
+    const r = body.radius * physics.softness
+    body.x = Math.max(Math.min(r, width / 2), Math.min(Math.max(width - r, width / 2), body.x))
+    if (body.y < r) body.y = r
+    if (body.y > height - r) {
+      const fallSpeed = body.y - body.py
+      if (fallSpeed > 2) body.wobbleSpeed += fallSpeed * 0.025
+      body.y = height - r
+      body.px += (body.x - body.px) * FLOOR_GRIP
+      body.pressure += 1
+    }
+    keepOffCorners(body, r)
+  }
+
+  function keepOffCorners(body, r) {
+    if (!corner) return
+    const cornerY = height - corner
+    if (body.y <= cornerY) return
+    const cornerX = body.x < corner ? corner : body.x > width - corner ? width - corner : null
+    if (cornerX === null) return
+    const dx = body.x - cornerX
+    const dy = body.y - cornerY
+    const distance = Math.hypot(dx, dy)
+    const limit = corner - r * CORNER_SOFTEN
+    if (distance <= limit) return
+    body.x = cornerX + dx / distance * limit
+    body.y = cornerY + dy / distance * limit
+  }
+
+  // squash from the weight above, a spring wobble kicked by landings and taps, a jelly lean
+  function draw() {
+    for (const body of bodies) {
+      const weight = Math.min(0.24, 0.04 + body.pressure * 0.012)
+      body.wobbleSpeed += -physics.stiffness * body.wobble - physics.damping * body.wobbleSpeed
+      body.wobble += body.wobbleSpeed
+      body.leanSpeed += -physics.leanStiffness * body.lean - physics.leanDamping * body.leanSpeed
+      body.lean = Math.max(-physics.maxLean, Math.min(physics.maxLean, body.lean + body.leanSpeed))
+      const flatten = Math.max(-0.25, Math.min(0.35, weight + body.wobble))
+      const left = body.x - body.width / 2
+      const top = body.y + body.radius * physics.softness - body.height
+      body.element.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) skewX(${body.lean.toFixed(2)}deg) scale(${(1 + flatten).toFixed(3)}, ${(1 - flatten * 0.8).toFixed(3)})`
+    }
+  }
+
+  /** A tap: a little hop and a squish. */
+  function kick(body) {
+    body.py = body.y + 7
+    body.wobbleSpeed -= 0.12
+    wake()
+  }
+
+  /** Sideways jolt (e.g. from a swipe); mochi higher in the pile sway more. */
+  function shear(amount) {
+    for (const body of bodies) body.leanSpeed += amount * (0.4 + (1 - body.y / height))
+    wake()
+  }
+
+  /** Up-and-down jolt (e.g. from a scroll that stops short); every mochi bounces. */
+  function jiggle(amount) {
+    for (const body of bodies) body.wobbleSpeed += amount
+    wake()
+  }
+
+  Object.assign(pile, {
+    add, clear, kick, shear, jiggle, wake,
+    isAwake: () => performance.now() < restlessUntil,
+    tick: () => { step(); draw() },
+    count: () => bodies.length,
+  })
+  return pile
+}
+
+/** One animation loop for many piles; sleeping piles cost nothing. */
+function createPileLoop() {
+  let piles = []
+  function frame() {
+    for (const pile of piles) {
+      if (pile.isAwake()) pile.tick()
+    }
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+  return {
+    add: (pile) => { piles = [...piles, pile] },
+    reset: () => { piles = [] },
+  }
+}
+
+/** Drop moments into a pile one after another, oldest first so it ends at the bottom. */
+function pourInto(pile, moments, { radius, interval = 70, from } = {}) {
+  const queue = [...moments].reverse()
+  const timer = setInterval(() => {
+    const moment = queue.shift()
+    if (!moment) {
+      clearInterval(timer)
+      return
+    }
+    pile.add(moment, { radius, ...from })
+  }, reduceMotion ? 0 : interval)
+  return () => clearInterval(timer)
+}
+
+
+const ROW_HEIGHT_SHARE = 1.5   // a row of soft mochi stands about this many radii tall once squashed
+const SCROLL_JIGGLE = 0.004    // bounce per px/frame of change in scroll speed
+
+
+const YEAR_WIDTH = 900                // px of scroll per year
+const LEAD_IN = 170                   // blank silk before the first year
+const STILL_TO_COME = 360             // blank silk after today
+const TODAY_FROM_LEFT = 280           // where today sits on screen at the start
+const GROUND_Y = 334
+const TREE_STEP = 52
+const TREE_SKIP_CHANCE = 0.3
+const FAR_PARALLAX = 0.15
+const HILL_PARALLAX = 0.4
+const WEATHER_PARALLAX = 1.3
+const RULER_LABEL_EVERY = 5
+const FAR_TILE = { width: 520, height: 240, path: 'M0 240 L0 150 Q60 90 110 118 Q170 36 240 108 Q300 70 350 128 Q420 58 470 118 Q500 140 520 150 L520 240 Z' }
+const HILL_TILE = { width: 380, height: 170, path: 'M0 170 L0 92 Q95 38 190 78 Q285 122 380 92 L380 170 Z' }
+
+const CASE = { cornice: 64, shelfHeight: 80, visibleShelves: 3, plinth: 82 }
+const NOREN_SWAY_PER_PX = 0.35
+const NOREN_MOST_DEGREES = 9
+const WINTER_PEAK = 0.04               // the point in the year when the window frosts most
+/** How frosted the window is at a point in the year: full in midwinter, none from spring to autumn. */
+const frostAt = (fraction) => clamp(Math.cos(2 * Math.PI * (fraction - WINTER_PEAK)), 0, 1) ** 2
+const COUNTER_HEIGHT = 150             // room above the case for mochi on the counter (matches --counter-height)
+const SHELF_MOCHI_PX = 38
+const COUNTER_MOCHI_PX = 42
+const NUDGE_WITHIN_PX = 26
+const NUDGE_PX = 24
+const STACK_WITHIN_PX = 26
+const STACK_MOST = 3
+const STACK_OVERLAP = 0.72
+const POP_STAGGER_MS_PER_PX = 0.8
+const POP_STAGGER_MOST_MS = 420
+const DEGREES = 180 / Math.PI
+const AXIS_LOCK_PX = 7                // a drag picks time or shelves after this much movement
+const TIME_DECAY_PER_FRAME = 0.94
+const SHELF_SNAP_MS = 260
+
+const BASKET = { width: 136, mochiRadius: 15, perRow: 5, rowShare: 1.45, headroom: 24, smallest: 54, corner: 10 }
+
+// ---- groups: shelves on the journey, baskets on the wall ----
+
+const NONE_LABEL = { tag: 'no tag', person: 'just me', place: 'no place', mood: 'no mood noted' }
+const KEYS_OF = {
+  tag: (moment) => (moment.g.length ? moment.g : [NONE_LABEL.tag]),
+  person: (moment) => (moment.w.length ? moment.w : [NONE_LABEL.person]),
+  place: (moment) => [moment.p ?? NONE_LABEL.place],
+  mood: (moment) => (moment.m.length ? moment.m : [NONE_LABEL.mood]),
+}
+const LABEL_OF = {
+  tag: (key) => (key === NONE_LABEL.tag ? key : `#${key}`),
+  person: (key) => key,
+  place: (key) => key,
+  mood: (key) => key,
+}
+const PLURAL = { all: 'all', tag: 'tags', person: 'people', place: 'places', mood: 'moods' }
+const SHELF_CHOICES = ['all', 'tag', 'person', 'place']    // moods are colours, so they don't need shelves
+const BASKET_CHOICES = ['mood', 'tag', 'person', 'place']
+const HIGHLIGHT_KINDS = ['mood', 'person', 'place', 'tag']
+
+/** Groups of moment indexes, biggest first, the "none" group last. A moment sits in every group it belongs to. */
+function groupsBy(kind, moments) {
+  const groups = new Map()
+  moments.forEach((moment, index) => {
+    for (const key of KEYS_OF[kind](moment)) groups.set(key, [...(groups.get(key) ?? []), index])
+  })
+  const isNone = (key) => key === NONE_LABEL[kind]
+  return [...groups.entries()]
+    .sort(([a, one], [b, two]) => Number(isNone(a)) - Number(isNone(b)) || two.length - one.length || a.localeCompare(b))
+    .map(([key, indexes]) => ({ key, label: LABEL_OF[kind](key), indexes }))
+}
+
+// ---- highlighting: any kind but the one the shelves already sort by ----
+
+const MATCHES = {
+  mood: (moment, key) => moment.m.includes(key),
+  person: (moment, key) => moment.w.includes(key),
+  tag: (moment, key) => moment.g.includes(key),
+  place: (moment, key) => moment.p === key,
+}
+const highlightKinds = (shelvesBy) => HIGHLIGHT_KINDS.filter((kind) => kind !== shelvesBy)
+function highlightValues(kind, moments) {
+  return groupsBy(kind, moments)
+    .filter((group) => group.key !== NONE_LABEL[kind])
+    .map((group) => ({ key: group.key, label: group.label, count: group.indexes.length }))
+}
+
+const NEW_MOCHI = { t: 'A new mochi', d: TODAY, p: null, w: ['Sam'], m: ['happy'], g: ['friendship'], f: 5, h: false, n: 'Added just now.', ph: false }
+
+function createShop(root) {
+  root.append(document.getElementById('shop-shell').content.cloneNode(true))
+  const $ = (selector) => root.querySelector(selector)
+  const viewWidth = root.clientWidth
+  const viewHeight = root.clientHeight
+  const state = { view: 'journey', shelvesBy: 'tag', basketsBy: 'mood', moments: MOMENTS }
+  const sheet = $('.sheet')
+  const sheetBody = sheet.querySelector('.body')
+  const toJourney = sheet.querySelector('.to-journey')
+  let chosen = null
+  let chosenIndex = null
+
+  function choose(element, index, { fromBaskets = false } = {}) {
+    chosen?.classList.remove('chosen')
+    chosen = element
+    chosenIndex = index
+    element.classList.add('chosen')
+    sheetBody.innerHTML = detailsHtml(state.moments[index])
+    toJourney.hidden = !fromBaskets
+    sheet.hidden = false
+  }
+  function closeSheet() {
+    sheet.hidden = true
+    chosen?.classList.remove('chosen')
+    chosen = null
+  }
+  sheet.querySelector('.close').addEventListener('click', closeSheet)
+
+  const journey = createJourney({ root, $, viewWidth, viewHeight, state, choose })
+  const baskets = createBaskets({ root, $, state, choose })
+
+  const groupingBar = $('[data-grouping]')
+  function drawGrouping() {
+    const choices = state.view === 'journey' ? SHELF_CHOICES : BASKET_CHOICES
+    const current = state.view === 'journey' ? state.shelvesBy : state.basketsBy
+    groupingBar.innerHTML = choices.map((kind) => `<button data-kind="${kind}" aria-pressed="${kind === current}">${PLURAL[kind]}</button>`).join('')
+  }
+  groupingBar.addEventListener('click', (event) => {
+    const kind = event.target.closest('[data-kind]')?.dataset.kind
+    if (!kind) return
+    closeSheet()
+    if (state.view === 'journey') {
+      state.shelvesBy = kind
+      journey.regroup()
+    } else {
+      state.basketsBy = kind
+      baskets.regroup()
+    }
+    drawGrouping()
+  })
+
+  function showView(view) {
+    state.view = view
+    root.dataset.view = view
+    for (const button of $('[data-views]').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.view === view))
+    closeSheet()
+    drawGrouping()
+    if (view === 'baskets') baskets.show()
+    else journey.show()
+  }
+  $('[data-views]').addEventListener('click', (event) => {
+    const view = event.target.closest('[data-view]')?.dataset.view
+    if (view && view !== state.view) showView(view)
+  })
+  toJourney.addEventListener('click', () => {
+    const index = chosenIndex
+    showView('journey')
+    journey.goTo(index)
+  })
+  $('.btn.add').addEventListener('click', () => {
+    closeSheet()
+    state.moments = [...state.moments, NEW_MOCHI]
+    const index = state.moments.length - 1
+    if (state.view === 'journey') journey.added(index)
+    else baskets.added(index)
+  })
+
+  drawGrouping()
+  journey.show()
+}
+
+// ---- the journey: landscape, case, rotisserie shelves, highlights ----
+
+function createJourney({ root, $, viewWidth, viewHeight, state, choose }) {
+  const stage = $('.journey')
+  const far = $('.far')
+  const hills = $('.hills')
+  const land = $('.land')
+  const windowPane = $('.window')
+  const posts = $('.posts')
+  const shelvesBox = $('.shelves')
+  const kindsBar = $('.cornice .kinds')
+  const valuesBar = $('.cornice .values')
+  const counterStrip = $('.counter-strip')
+  const edges = $('.edges')
+  const outsideEdges = $('.outside-edges')
+  const noren = $('.noren')
+  const ruler = $('.ruler')
+  const steps = [...root.querySelectorAll('.plinth .step')]
+  const season = $('.season')
+  const ago = $('.ago')
+
+  const firstYear = Math.floor(Math.min(...state.moments.map((moment) => decimalYear(moment.d))))
+  const xOf = (t) => LEAD_IN + (t - firstYear) * YEAR_WIDTH
+  const tAt = (x) => firstYear + (x - LEAD_IN) / YEAR_WIDTH
+  const todayX = xOf(TODAY_T)
+  const trackWidth = todayX + STILL_TO_COME
+  const maxLeft = trackWidth - viewWidth
+  const shelvedTop = viewHeight - CASE.plinth - CASE.visibleShelves * CASE.shelfHeight - CASE.cornice
+  const collapsedTop = viewHeight - CASE.plinth - CASE.cornice
+  const centreT = () => clamp(tAt(left + viewWidth / 2), firstYear, TODAY_T)
+  const strips = () => root.querySelectorAll('.journey .time-strip')
+  applyMask(far, FAR_TILE)
+  applyMask(hills, HILL_TILE)
+
+  let left = todayX - TODAY_FROM_LEFT
+  let timeVelocity = 0
+  let shelfScroll = 0
+  let shelves = []
+  let counterItems = []
+  let highlight = { kind: 'mood', key: null }
+
+  // ---- the landscape and the case frame, drawn once ----
+
+  function groundHtml() {
+    const stops = []
+    for (let year = firstYear - 1; year <= Math.floor(TODAY_T) + 1; year += 1) {
+      for (const key of SEASON_KEYS) stops.push(`${key.ground} ${Math.round(xOf(year + key.at))}px`)
+    }
+    return `<div class="ground" style="width:${trackWidth}px; background:linear-gradient(90deg, ${stops.join(', ')})"></div>`
+  }
+  function treesHtml() {
+    const random = seededRandom(7)
+    const trees = []
+    for (let x = LEAD_IN - 60; x < todayX + 30; x += TREE_STEP) {
+      if (random() < TREE_SKIP_CHANCE) continue
+      const treeX = x + (random() - 0.5) * 30
+      const look = TREE_FOR_MONTH[Math.min(11, Math.floor(fractionOfYear(tAt(treeX)) * 12))]
+      const width = 60 + random() * 34
+      const height = (width * 80) / 60
+      const style = `left:${(treeX - width / 2).toFixed(0)}px; top:${(GROUND_Y - height + random() * 8).toFixed(0)}px; width:${width.toFixed(0)}px; height:${height.toFixed(0)}px; ${look.leaf ? `--leaf:${look.leaf};` : ''} --snowy:${look.snowy ?? 0}`
+      trees.push(`<svg class="tree" style="${style}" viewBox="0 0 60 80"><use href="#tree-${look.shape}"/></svg>`)
+    }
+    return trees.join('')
+  }
+  land.style.width = `${trackWidth}px`
+  land.innerHTML = `${groundHtml()}${treesHtml()}`
+
+  const yearPosts = []
+  for (let year = firstYear; year <= Math.floor(TODAY_T); year += 1) yearPosts.push(`<span class="post" style="left:${xOf(year)}px"><b>${year}</b></span>`)
+  posts.style.width = `${trackWidth}px`
+  posts.innerHTML = yearPosts.join('')
+  counterStrip.style.width = `${trackWidth}px`
+
+  const pencilShelves = Array.from({ length: CASE.visibleShelves - 1 }, (_, shelf) => `<span style="top:${CASE.cornice + CASE.shelfHeight * (shelf + 1)}px"></span>`).join('')
+  edges.style.width = `${trackWidth}px`
+  edges.innerHTML = `<div class="past-edge" style="left:0; width:${LEAD_IN - 20}px"></div>
+    <div class="future" style="left:${todayX + 16}px; width:${STILL_TO_COME}px">
+      <div class="pencil">${pencilShelves}</div>
+    </div>`
+  outsideEdges.style.width = `${trackWidth}px`
+  outsideEdges.innerHTML = `<div class="silk before" style="left:0; width:${LEAD_IN - 20}px"></div>
+    <div class="silk after" style="left:${todayX + 16}px; width:${STILL_TO_COME}px"><em>still to come</em></div>`
+
+  function setCaseTop({ isAll }) {
+    stage.style.setProperty('--case-top', `${isAll ? collapsedTop : shelvedTop}px`)
+    stage.toggleAttribute('data-all', isAll)
+  }
+
+  // ---- mochi on shelves and on the counter: each with a shadow that shows when it floats ----
+
+  function mochiWithShade(moment, index, { left: x, size, floor }) {
+    const holder = document.createElement('div')
+    holder.innerHTML = mochiHtml(moment, { index })
+    const mochi = holder.firstElementChild
+    const height = size / SQUAT_FOR_FEELING[moment.f]
+    mochi.style.setProperty('--size', `${size}px`)
+    mochi.style.setProperty('--phase', `${-((index * 37) % 26) / 10}s`)
+    mochi.style.left = `${x - size / 2}px`
+    mochi.style.top = `${floor - height}px`
+    const shade = document.createElement('span')
+    shade.className = 'shade'
+    shade.style.left = `${x - size * 0.35}px`
+    shade.style.width = `${size * 0.7}px`
+    shade.style.top = `${floor - 4}px`
+    return [mochi, shade]
+  }
+
+  function byDate(indexes) {
+    return [...indexes].sort((a, b) => decimalYear(state.moments[a].d) - decimalYear(state.moments[b].d))
+  }
+
+  function buildShelves() {
+    shelvesBox.innerHTML = ''
+    shelves = []
+    if (state.shelvesBy === 'all') return
+    shelves = groupsBy(state.shelvesBy, state.moments).map((group) => {
+      const element = document.createElement('div')
+      element.className = 'shelf'
+      element.innerHTML = `<span class="plate"></span><span class="label">${escapeHtml(group.label)}<small>${group.indexes.length}</small></span><div class="time-strip strip" style="width:${trackWidth}px"></div>`
+      const strip = element.querySelector('.strip')
+      let lastX = -Infinity
+      for (const index of byDate(group.indexes)) {
+        const dateX = xOf(decimalYear(state.moments[index].d))
+        const x = dateX - lastX < NUDGE_WITHIN_PX ? lastX + NUDGE_PX : dateX
+        strip.append(...mochiWithShade(state.moments[index], index, { left: x, size: SHELF_MOCHI_PX, floor: CASE.shelfHeight - 4 }))
+        lastX = x
+      }
+      shelvesBox.append(element)
+      return { group, element, strip }
+    })
+  }
+
+  // With no shelves, every mochi sits on the counter; mochi from the same few days pile up.
+  function buildCounter({ animate }) {
+    counterStrip.innerHTML = ''
+    counterItems = []
+    if (state.shelvesBy !== 'all') return
+    let before = null
+    const middle = left + viewWidth / 2
+    for (const index of byDate(state.moments.map((_, position) => position))) {
+      const moment = state.moments[index]
+      const x = xOf(decimalYear(moment.d))
+      const height = COUNTER_MOCHI_PX / SQUAT_FOR_FEELING[moment.f]
+      const close = before && x - before.x < STACK_WITHIN_PX
+      const stacks = close && before.stack < STACK_MOST
+      const place = stacks
+        ? { x: before.x + (before.stack % 2 ? 5 : -5), bottom: before.bottom - before.height * STACK_OVERLAP, stack: before.stack + 1, height }
+        : { x: close ? before.x + NUDGE_PX : x, bottom: COUNTER_HEIGHT, stack: 1, height }
+      const [mochi, shade] = mochiWithShade(moment, index, { left: place.x, size: COUNTER_MOCHI_PX, floor: place.bottom })
+      mochi.style.zIndex = String(place.stack)
+      if (animate && !reduceMotion) {
+        mochi.classList.add('pop')
+        mochi.style.animationDelay = `${Math.min(POP_STAGGER_MOST_MS, Math.abs(x - middle) * POP_STAGGER_MS_PER_PX)}ms`
+        mochi.addEventListener('animationend', () => {
+          mochi.classList.remove('pop')
+          mochi.style.animationDelay = ''
+        }, { once: true })
+      }
+      counterStrip.append(mochi, ...(place.stack === 1 ? [shade] : []))
+      counterItems = [...counterItems, { element: mochi, x: place.x, index }]
+      before = place
+    }
+  }
+
+  const maxShelfScroll = () => Math.max(0, shelves.length - CASE.visibleShelves)
+
+  // Shelves slide up the glass, and the top one folds back under the cornice while the next one
+  // unfolds up from the plinth. A folding shelf's tilt is chosen so it takes exactly the height
+  // the others leave it (cos of the tilt = its share of a shelf), so the glass is always full.
+  function shelfPose(position) {
+    const lastFlat = CASE.visibleShelves - 1
+    if (position < 0) {
+      return { y: 0, origin: '50% 0%', angle: -Math.acos(clamp(1 + position, 0, 1)) * DEGREES }
+    }
+    if (position > lastFlat) {
+      return { y: lastFlat * CASE.shelfHeight, origin: '50% 100%', angle: Math.acos(clamp(CASE.visibleShelves - position, 0, 1)) * DEGREES }
+    }
+    return { y: position * CASE.shelfHeight, origin: '50% 50%', angle: 0 }
+  }
+
+  function drawShelves() {
+    shelves.forEach((shelf, index) => {
+      const position = index - shelfScroll
+      const visible = position > -1 && position < CASE.visibleShelves
+      shelf.element.style.display = visible ? '' : 'none'
+      if (!visible) return
+      const pose = shelfPose(position)
+      shelf.element.style.transformOrigin = pose.origin
+      shelf.element.style.transform = `translateY(${pose.y.toFixed(1)}px) rotateX(${pose.angle.toFixed(1)}deg)`
+    })
+  }
+
+  // ---- highlighting: matching mochi float above their shelf ----
+
+  function drawHighlightControls() {
+    const kinds = highlightKinds(state.shelvesBy)
+    if (!kinds.includes(highlight.kind)) highlight = { kind: kinds[0], key: null }
+    kindsBar.innerHTML = `<span class="caption">highlight</span>${kinds.map((kind) => `<button data-kind="${kind}" aria-pressed="${kind === highlight.kind}">${PLURAL[kind]}</button>`).join('')}`
+    const values = highlightValues(highlight.kind, state.moments)
+    const swatch = (key) => (highlight.kind === 'mood' ? `<span class="flavour-swatch" style="--flavour:var(--${FLAVOUR_FOR_MOOD[key] ?? 'shiro'})"></span>` : '')
+    valuesBar.innerHTML = `<button data-key="" aria-pressed="${highlight.key === null}">none</button>${values.map((value) =>
+      `<button data-key="${escapeHtml(value.key)}" aria-pressed="${value.key === highlight.key}">${swatch(value.key)}${escapeHtml(value.label)}<small>${value.count}</small></button>`).join('')}`
+  }
+
+  const isHighlighted = (index) => highlight.key !== null && MATCHES[highlight.kind](state.moments[index], highlight.key)
+
+  function applyHighlight() {
+    const active = highlight.key !== null
+    stage.toggleAttribute('data-highlighting', active)
+    for (const mochi of stage.querySelectorAll('.shelves .mochi, .counter-strip .mochi')) {
+      const floats = isHighlighted(Number(mochi.dataset.index))
+      const wasFloating = mochi.classList.contains('floating')
+      mochi.classList.toggle('floating', floats)
+      if (wasFloating && !floats && !reduceMotion) settle(mochi)
+    }
+    for (const step of steps) step.hidden = !active
+    drawRulerDots()
+  }
+
+  function settle(mochi) {
+    mochi.classList.remove('land')
+    void mochi.offsetWidth
+    mochi.classList.add('land')
+    mochi.addEventListener('animationend', () => mochi.classList.remove('land'), { once: true })
+  }
+
+  kindsBar.addEventListener('click', (event) => {
+    const kind = event.target.closest('[data-kind]')?.dataset.kind
+    if (!kind || kind === highlight.kind) return
+    highlight = { kind, key: null }
+    drawHighlightControls()
+    applyHighlight()
+  })
+  valuesBar.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-key]')
+    if (!button) return
+    highlight = { ...highlight, key: button.dataset.key || null }
+    drawHighlightControls()
+    applyHighlight()
+  })
+
+  // ---- the ruler in the plinth ----
+
+  const rulerPad = 10
+  const rulerX = (t) => rulerPad + ((t - firstYear) / (TODAY_T - firstYear)) * (ruler.clientWidth - rulerPad * 2)
+  const rulerT = (x) => firstYear + ((x - rulerPad) / (ruler.clientWidth - rulerPad * 2)) * (TODAY_T - firstYear)
+  function drawRuler() {
+    const ticks = []
+    for (let year = firstYear; year <= Math.floor(TODAY_T); year += 1) {
+      const labelled = year % RULER_LABEL_EVERY === 0
+      ticks.push(`<span class="tick${labelled ? ' labelled' : ''}" style="left:${rulerX(year).toFixed(1)}px">${labelled ? `<b>${year}</b>` : ''}</span>`)
+    }
+    ruler.innerHTML = `${ticks.join('')}<span class="dots"></span><span class="window-mark"></span>`
+  }
+  function drawRulerDots() {
+    ruler.classList.toggle('lifting', highlight.key !== null)
+    ruler.querySelector('.dots').innerHTML = state.moments.map((moment, index) => {
+      const match = isHighlighted(index)
+      const colour = match ? ` --flavour:var(--${flavourOf(moment)});` : ''
+      return `<span class="dot${match ? ' match' : ''}" style="left:${rulerX(decimalYear(moment.d)).toFixed(1)}px;${colour}"></span>`
+    }).join('')
+  }
+  function scrubTo(event) {
+    const box = ruler.getBoundingClientRect()
+    timeVelocity = 0
+    setLeft(xOf(rulerT(event.clientX - box.left)) - viewWidth / 2)
+  }
+  ruler.addEventListener('pointerdown', (event) => {
+    event.stopPropagation()
+    ruler.setPointerCapture(event.pointerId)
+    scrubTo(event)
+  })
+  ruler.addEventListener('pointermove', (event) => {
+    if (ruler.hasPointerCapture(event.pointerId)) scrubTo(event)
+  })
+
+  /** Walk to the next (or previous) highlighted mochi, rolling its shelf into view if needed. */
+  function stepTo(direction) {
+    const middle = left + viewWidth / 2
+    const matches = state.moments
+      .map((moment, index) => ({ index, x: xOf(decimalYear(moment.d)) }))
+      .filter(({ index }) => isHighlighted(index))
+      .sort((a, b) => a.x - b.x)
+    const next = direction > 0 ? matches.find((item) => item.x > middle + 4) : matches.findLast((item) => item.x < middle - 4)
+    if (!next) return
+    glideTo(next.x - viewWidth / 2)
+    const shelf = shelfIndexFor(next.index)
+    const inView = shelf >= Math.round(shelfScroll) && shelf < Math.round(shelfScroll) + CASE.visibleShelves
+    if (shelf >= 0 && !inView) snapShelves(shelf - 1)
+  }
+  for (const step of steps) step.addEventListener('click', () => stepTo(Number(step.dataset.step)))
+
+  // ---- time: one horizontal offset drives every strip ----
+
+  function setLeft(next) {
+    const before = left
+    left = clamp(next, 0, maxLeft)
+    drawTime()
+    passBy(before, left)
+    return left !== before
+  }
+
+  function drawTime() {
+    for (const strip of strips()) strip.style.transform = `translateX(${-left}px)`
+    const t = centreT()
+    for (const [name, value] of Object.entries(sceneColoursAt(fractionOfYear(t)))) root.style.setProperty(name, value)
+    slideMask(far, -left * FAR_PARALLAX)
+    slideMask(hills, -left * HILL_PARALLAX)
+    root.style.setProperty('--frost', frostAt(fractionOfYear(t)).toFixed(2))
+    if (state.view === 'journey') {
+      season.textContent = seasonLine(t)
+      ago.textContent = agoLine(t)
+    }
+    const mark = ruler.querySelector('.window-mark')
+    const start = rulerX(tAt(left))
+    mark.style.left = `${start}px`
+    mark.style.width = `${Math.max(4, rulerX(tAt(left + viewWidth)) - start)}px`
+    ruler.setAttribute('aria-valuetext', seasonLine(t))
+  }
+
+  function passBy(before, after) {
+    weather?.blow((after - before) * WEATHER_PARALLAX * 0.1)
+    swayNoren(after - before)
+    const [low, high] = [before, after].sort((a, b) => a - b).map((value) => value + viewWidth / 2)
+    if (high - low > viewWidth || reduceMotion) return
+    for (const item of counterItems) {
+      if (item.x >= low && item.x < high && !item.element.classList.contains('floating')) hop(item.element)
+    }
+  }
+
+  // Scrolling is a breeze through the open door: the noren swings, then springs back.
+  let norenRest = 0
+  function swayNoren(moved) {
+    if (reduceMotion || Math.abs(moved) < 2) return
+    noren.style.setProperty('--sway', `${clamp(-moved * NOREN_SWAY_PER_PX, -NOREN_MOST_DEGREES, NOREN_MOST_DEGREES)}deg`)
+    clearTimeout(norenRest)
+    norenRest = setTimeout(() => noren.style.setProperty('--sway', '0deg'), 140)
+  }
+
+  function hop(element) {
+    element.classList.remove('hop')
+    void element.offsetWidth
+    element.classList.add('hop')
+  }
+
+  // ---- motion: inertia for time, snapping for shelves, glides for jumps ----
+
+  let motion = null
+  function animate(step) {
+    motion = step
+    const run = (time) => {
+      if (motion !== step) return
+      if (step(time)) requestAnimationFrame(run)
+      else motion = null
+    }
+    requestAnimationFrame(run)
+  }
+  function coast() {
+    let last = performance.now()
+    animate((time) => {
+      const elapsed = Math.min(48, time - last)
+      last = time
+      const moved = setLeft(left - timeVelocity * elapsed)
+      timeVelocity *= TIME_DECAY_PER_FRAME ** (elapsed / 16)
+      return moved && Math.abs(timeVelocity) > 0.01
+    })
+  }
+  // Time glides and shelf rolls can run side by side, so each tween has its own clock.
+  function tween(from, to, duration, apply) {
+    const start = performance.now()
+    const ease = (x) => 1 - (1 - x) ** 3
+    const run = (time) => {
+      const progress = reduceMotion ? 1 : clamp((time - start) / duration, 0, 1)
+      apply(from + (to - from) * ease(progress))
+      if (progress < 1) requestAnimationFrame(run)
+    }
+    requestAnimationFrame(run)
+  }
+  function glideTo(target) {
+    timeVelocity = 0
+    motion = null
+    tween(left, clamp(target, 0, maxLeft), 900, setLeft)
+  }
+  function snapShelves(target = Math.round(shelfScroll)) {
+    tween(shelfScroll, clamp(target, 0, maxShelfScroll()), SHELF_SNAP_MS, (value) => {
+      shelfScroll = value
+      drawShelves()
+    })
+  }
+
+  // ---- gestures: sideways for time anywhere, up and down on the glass for shelves ----
+
+  const isControl = (target) => target.closest('.cornice, .plinth')
+  const overGlass = (clientY) => {
+    const box = windowPane.getBoundingClientRect()
+    return shelves.length > 0 && clientY >= box.top && clientY <= box.bottom
+  }
+  let drag = null
+  stage.addEventListener('pointerdown', (event) => {
+    if (isControl(event.target)) return
+    motion = null
+    timeVelocity = 0
+    drag = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, time: performance.now(), axis: null, onGlass: overGlass(event.clientY) }
+    stage.setPointerCapture(event.pointerId)
+  })
+  stage.addEventListener('pointermove', (event) => {
+    if (!drag) return
+    const dx = event.clientX - drag.lastX
+    const dy = event.clientY - drag.lastY
+    if (!drag.axis) {
+      const totalX = Math.abs(event.clientX - drag.x)
+      const totalY = Math.abs(event.clientY - drag.y)
+      if (Math.max(totalX, totalY) < AXIS_LOCK_PX) return
+      drag.axis = totalY > totalX && drag.onGlass ? 'shelves' : 'time'
+    }
+    const now = performance.now()
+    if (drag.axis === 'time') {
+      setLeft(left - dx)
+      timeVelocity = dx / Math.max(8, now - drag.time)
+    } else {
+      shelfScroll = clamp(shelfScroll - dy / CASE.shelfHeight, -0.35, maxShelfScroll() + 0.35)
+      drag.shelfSpeed = dy / Math.max(8, now - drag.time)
+      drawShelves()
+    }
+    drag.lastX = event.clientX
+    drag.lastY = event.clientY
+    drag.time = now
+  })
+  stage.addEventListener('pointerup', (event) => {
+    if (!drag) return
+    const { axis, shelfSpeed = 0 } = drag
+    const stale = performance.now() - drag.time > 90
+    drag = null
+    if (axis === 'time' && !stale) coast()
+    if (axis === 'shelves') snapShelves(Math.round(shelfScroll - (stale ? 0 : shelfSpeed * 4)))
+    if (axis) return
+    const element = document.elementFromPoint(event.clientX, event.clientY)?.closest('.mochi')
+    if (!element) return
+    if (!element.classList.contains('floating')) hop(element)
+    choose(element, Number(element.dataset.index))
+  })
+  stage.addEventListener('pointercancel', () => { drag = null })
+
+  let wheelSnap = 0
+  stage.addEventListener('wheel', (event) => {
+    if (isControl(event.target)) return
+    event.preventDefault()
+    motion = null
+    const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX)
+    if (vertical && overGlass(event.clientY)) {
+      shelfScroll = clamp(shelfScroll + event.deltaY / CASE.shelfHeight / 2, -0.35, maxShelfScroll() + 0.35)
+      drawShelves()
+      clearTimeout(wheelSnap)
+      wheelSnap = setTimeout(() => snapShelves(), 140)
+      return
+    }
+    setLeft(left + (vertical ? event.deltaY : event.deltaX))
+  }, { passive: false })
+
+  // ---- entry points ----
+
+  function rebuild({ animate }) {
+    setCaseTop({ isAll: state.shelvesBy === 'all' })
+    buildShelves()
+    buildCounter({ animate })
+    shelfScroll = clamp(shelfScroll, 0, maxShelfScroll())
+    drawShelves()
+    drawHighlightControls()
+    applyHighlight()
+    drawTime()
+  }
+
+  function regroup() {
+    shelfScroll = 0
+    rebuild({ animate: true })
+  }
+
+  function shelfIndexFor(index) {
+    return shelves.findIndex((shelf) => shelf.group.indexes.includes(index))
+  }
+
+  function elementFor(index) {
+    const shelf = shelves[shelfIndexFor(index)]
+    const container = shelf ? shelf.strip : counterStrip
+    return container.querySelector(`.mochi[data-index="${index}"]`)
+  }
+
+  /** Glide to a moment and roll its shelf into view. */
+  function goTo(index) {
+    const shelf = shelfIndexFor(index)
+    if (shelf >= 0) {
+      shelfScroll = clamp(shelf - 1, 0, maxShelfScroll())
+      drawShelves()
+    }
+    setLeft(xOf(decimalYear(state.moments[index].d)) - viewWidth / 2)
+    const element = elementFor(index)
+    if (!element) return
+    hop(element)
+    choose(element, index)
+  }
+
+  function added(index) {
+    rebuild({ animate: false })
+    const shelf = shelfIndexFor(index)
+    if (shelf >= 0) {
+      shelfScroll = clamp(shelf - 1, 0, maxShelfScroll())
+      drawShelves()
+    }
+    glideTo(todayX - TODAY_FROM_LEFT)
+    const element = elementFor(index)
+    element.classList.add('drop')
+    element.addEventListener('animationend', () => {
+      element.classList.remove('drop')
+      choose(element, index)
+    }, { once: true })
+  }
+
+  function show() {
+    drawTime()
+  }
+
+  const weather = reduceMotion ? null : createWeather($('.weather'), { width: viewWidth, height: viewHeight, seasonNow: () => seasonNameAt(fractionOfYear(centreT())) })
+  drawRuler()
+  rebuild({ animate: false })
+  return { regroup, goTo, added, show }
+}
+
+// ---- the baskets: one per group, on lacquer shelves along the wall ----
+
+function createBaskets({ root, $, state, choose }) {
+  const scroller = $('.baskets')
+  const wall = scroller.querySelector('.wall')
+  const loop = createPileLoop()
+  let baskets = []
+  let watcher = null
+
+  function basketHeight(count) {
+    const rows = Math.ceil(count / BASKET.perRow)
+    return Math.max(BASKET.smallest, rows * BASKET.mochiRadius * BASKET.rowShare * 2 + BASKET.headroom)
+  }
+
+  function basketHtml(group, index) {
+    const height = basketHeight(group.indexes.length)
+    return `<div class="basket" data-basket="${index}">
+      <div class="pile" style="width:${BASKET.width}px; height:${height}px"></div>
+      <span class="weave"></span>
+      <span class="price-tag">${escapeHtml(group.label)}<small>${group.indexes.length} mochi</small></span>
+    </div>`
+  }
+
+  function build() {
+    watcher?.disconnect()
+    loop.reset()
+    const groups = groupsBy(state.basketsBy, state.moments)
+    const rows = []
+    for (let start = 0; start < groups.length; start += 2) {
+      rows.push(`<div class="row">${groups.slice(start, start + 2).map((group, offset) => basketHtml(group, start + offset)).join('')}</div>`)
+    }
+    wall.innerHTML = rows.join('')
+    baskets = groups.map((group, index) => {
+      const element = wall.querySelector(`[data-basket="${index}"]`)
+      const pileElement = element.querySelector('.pile')
+      const pile = createPile({ element: pileElement, width: BASKET.width, height: pileElement.offsetHeight, corner: BASKET.corner })
+      loop.add(pile)
+      return { group, element, pile, filled: false }
+    })
+    watcher = new IntersectionObserver(fillVisible, { root: scroller, threshold: 0.2 })
+    for (const basket of baskets) watcher.observe(basket.element)
+    scroller.scrollTop = 0
+  }
+
+  // Newest first, so the newest mochi land on top of the heap.
+  function fillVisible(entries) {
+    for (const entry of entries.filter((item) => item.isIntersecting)) {
+      const basket = baskets.find((candidate) => candidate.element === entry.target)
+      if (!basket || basket.filled) continue
+      basket.filled = true
+      watcher.unobserve(basket.element)
+      const ordered = [...basket.group.indexes].sort((a, b) => decimalYear(state.moments[b].d) - decimalYear(state.moments[a].d))
+      pourInto(basket.pile, ordered.map((index) => ({ ...state.moments[index], index })), { radius: BASKET.mochiRadius, interval: 55 })
+    }
+  }
+
+  let lastScroll = 0
+  scroller.addEventListener('scroll', () => {
+    const change = scroller.scrollTop - lastScroll
+    lastScroll = scroller.scrollTop
+    if (reduceMotion || Math.abs(change) < 6) return
+    for (const basket of baskets.filter((item) => item.filled)) basket.pile.jiggle(change * 0.002)
+  })
+  wall.addEventListener('click', (event) => {
+    const element = event.target.closest('.mochi')
+    const found = element && bodyOf(element)
+    if (!found) return
+    found.pile.kick(found.body)
+    choose(element, found.body.moment.index, { fromBaskets: true })
+  })
+
+  function show() {
+    $('.season').textContent = 'The shop wall'
+    $('.ago').textContent = `${state.moments.length} mochi in all`
+    if (!baskets.length) build()
+  }
+
+  function regroup() {
+    build()
+  }
+
+  function added(index) {
+    const moment = { ...state.moments[index], index }
+    const target = baskets.find((basket) => KEYS_OF[state.basketsBy](moment).includes(basket.group.key))
+    if (!target) {
+      build()
+      return
+    }
+    target.group = { ...target.group, indexes: [...target.group.indexes, index] }
+    target.element.querySelector('.price-tag small').textContent = `${target.group.indexes.length} mochi`
+    const box = target.element.getBoundingClientRect()
+    const view = scroller.getBoundingClientRect()
+    const centred = scroller.scrollTop + box.top - view.top - (view.height - box.height) / 2
+    scroller.scrollTo({ top: centred, behavior: reduceMotion ? 'auto' : 'smooth' })
+    setTimeout(() => {
+      const body = target.pile.add(moment, { radius: BASKET.mochiRadius, y: -30 })
+      choose(body.element, index, { fromBaskets: true })
+    }, 450)
+    $('.ago').textContent = `${state.moments.length} mochi in all`
+  }
+
+  return { show, regroup, added }
+}
+
+for (const root of document.querySelectorAll('[data-shop]')) createShop(root)
+</script>
+</body>
+</html>
