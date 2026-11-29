@@ -117,9 +117,11 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 
 The shop wall with lacquer shelves. One woven basket per group, grouped by moods, tags,
 people or places, two to a shelf, scrolled vertically. Each basket has a paper price tag
-with the group's name and count ("sad, 2 mochi"). The mochi pile up on top of the
-basket's rim (never inside it, where they would be hidden) and tumble in with soft
-physics when a basket first scrolls into view. Tapping one opens its details with "See it
+with the group's name and count ("sad, 2 mochi"), hung on the front of the basket. The
+mochi are heaped on top of the basket's rim (never inside it, where they would be hidden),
+oldest at the bottom, rounding off to a mound. They start in place, with no falling in, and
+wiggle a little when the wall scrolls: a squash and a sway as the scrolling starts, stops
+or bumps, more higher up the heap (Jasper, 2026-11-28; the sketch's tumble-in is gone). Tapping one opens its details with "See it
 on the journey", which switches view, glides to its date and rolls its shelf into view.
 
 ## The mochi
@@ -191,7 +193,7 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   mochi passes the middle of the screen, and also at random moments now and then. The
   third trigger, a few near the middle when scrolling comes to rest, is off by default.
 - **Other motions:** drop and squash when added, pop up when the case lowers, float when
-  highlighted, land with a squash when let go, jiggle in the baskets when you scroll.
+  highlighted, land with a squash when let go, wiggle in the baskets when you scroll.
   Jasper loves the bounce and squash; keep it soft, never frantic.
 
 ## Decisions and their reasons

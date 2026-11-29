@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); next: tune the shop front with Jasper, then the weather |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); 8 Basket built at `/workbench/basket`; next: Jasper's notes on the basket, then the basket wall |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -208,3 +208,8 @@ How to run workers, merge their branches and avoid this machine's process limits
 - 2026-11-28: understated weather outside the windows (Jasper): light snow, a fine sunshower,
   soft summer sunbeams, a few leaves fluttering down; it follows the season, passes with the
   land when scrolling, and flakes of a past season fade out so none linger.
+- 2026-11-28: component 8, the basket, at `/workbench/basket` (Jasper: the mochi don't fall
+  in; they start in the basket and wiggle a little when scrolling). Mochi heaped on the rim
+  in rows that taper to a mound, oldest at the bottom; a spring per mochi squashes and sways
+  it when the scroll speed changes, capped so a fast flick still only wiggles a little. The
+  price tag hangs on the basket's front so it stays on the shelf.

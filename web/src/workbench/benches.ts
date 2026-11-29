@@ -23,4 +23,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       'The wall with its row of windows, and the seasons outside moving at their own speeds.',
   },
+  {
+    path: '/workbench/basket',
+    name: 'Basket',
+    summary:
+      'A woven basket with its price tag, mochi heaped on the rim, wiggling as the wall scrolls.',
+  },
 ]
