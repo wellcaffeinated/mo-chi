@@ -65,6 +65,12 @@
     /** The track x at the left edge of the screen. */
     offset: number
     windows: WindowRow
+    /**
+     * How far down the windows can be seen, in pixels from the top: the top of whatever stands
+     * in front of them, such as the display case. The weather falls only down to here, so none
+     * of it is spent out of sight. The windows' bottom when left out.
+     */
+    seenTo?: number
     panes?: 1 | 2
     transom?: Transom
     /** Where the ground meets the sky, in pixels from the top. */
@@ -85,6 +91,7 @@
     track,
     offset = $bindable(),
     windows,
+    seenTo,
     panes = 2,
     transom = 'bar',
     horizon,
@@ -162,6 +169,7 @@
     seasonStepAt(fractionOfYear(sceneYear), { changeYears: seasons.changeDays / DAYS_PER_YEAR }),
   )
   const colours = $derived(sceneColours(sceneStep))
+  const weatherHeight = $derived(Math.max(0, Math.min(windows.bottom, seenTo ?? windows.bottom) - windows.top))
   const frost = $derived(shows('frost') ? winterShare(sceneStep) : 0)
   const landShift = $derived(layerShift({ offset, viewWidth, speed: parallax.land }))
   const trees = $derived(
@@ -326,7 +334,7 @@
     <div class="sunbeams" data-reduced={reduceMotion || undefined} style:opacity={sunbeamShare(sceneStep)}>
       <div class="beams"></div>
     </div>
-    <div class="weather-band" style:top={`${windows.top}px`} style:height={`${windows.bottom - windows.top}px`}>
+    <div class="weather-band" style:top={`${windows.top}px`} style:height={`${weatherHeight}px`}>
       <WeatherLayer
         step={sceneStep}
         {offset}
@@ -450,7 +458,7 @@
       color-mix(in oklab, var(--snow) calc(var(--frost) * 90%), var(--path));
   }
 
-  /* The weather falls only where the windows are, so all of it can be seen. */
+  /* The weather falls only where the windows can be seen, so all of it shows. */
   .weather-band {
     position: absolute;
     left: 0;

@@ -394,6 +394,7 @@
         {track}
         bind:offset
         {windows}
+        seenTo={showCase ? (lowered ? loweredCaseTop : shelvedCaseTop) : undefined}
         panes={PANE_COUNT[panes]}
         {transom}
         {horizon}
