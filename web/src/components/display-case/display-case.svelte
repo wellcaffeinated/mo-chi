@@ -634,12 +634,13 @@
     box-shadow: inset 0 3px 0 -1px var(--metal-dark);
   }
 
-  /* The past fades in from blank silk on the left. */
+  /* The past fades in from blank silk on the left. It stops at the plinth: the ruler there
+     shows every year and stays put, so nothing should cover it. */
   .edges {
     position: absolute;
     z-index: 7;
     top: 0;
-    bottom: 0;
+    bottom: var(--case-plinth-height);
     left: 0;
     translate: calc(-1 * var(--case-offset)) 0;
     pointer-events: none;
