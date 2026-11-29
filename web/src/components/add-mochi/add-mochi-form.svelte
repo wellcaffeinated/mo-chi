@@ -394,10 +394,10 @@
 
       {#if asking}
         <div class="ask" role="alertdialog" aria-labelledby="add-ask">
-          <p id="add-ask">Put this slip away? What you wrote will not be kept.</p>
+          <p id="add-ask">Throw away what you wrote?</p>
           <div class="actions">
             <button type="button" class="plain" bind:this={keepWriting} onclick={() => (asking = false)}>Keep writing</button>
-            <button type="button" class="plain" onclick={() => oncancel()}>Put it away</button>
+            <button type="button" class="plain" onclick={() => oncancel()}>Throw it away</button>
           </div>
         </div>
       {:else}
