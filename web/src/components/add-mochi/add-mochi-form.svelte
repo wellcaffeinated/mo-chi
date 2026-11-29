@@ -191,9 +191,12 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <div class="sheet" data-leaving={leaving || undefined} data-reduced={reduceMotion || undefined}>
-  <button type="button" class="scrim" tabindex="-1" aria-label="Put the slip away" onclick={cancel}></button>
+  <!-- Tapping beside the slip does nothing, so what was written is never lost by accident:
+       it is put away with "Never mind", the × or Escape, which ask first when it has changes. -->
+  <div class="scrim" aria-hidden="true"></div>
 
   <div class="slip" role="dialog" aria-modal="true" aria-labelledby="add-slip-heading">
+    <button type="button" class="close" aria-label="Put the slip away" onclick={cancel}>×</button>
     <form class="paper" onsubmit={submit} novalidate>
       <span class="pin" aria-hidden="true"></span>
       <h2 id="add-slip-heading">A new mochi</h2>
@@ -339,10 +342,7 @@
   .scrim {
     position: absolute;
     inset: 0;
-    border: none;
-    padding: 0;
     background: var(--add-scrim);
-    cursor: default;
     animation: scrim-in 0.3s ease-out both;
   }
 
@@ -393,6 +393,23 @@
     border: 1px solid var(--add-slip-edge-dark);
     border-radius: calc(var(--add-slip-radius) - 5px);
     background: var(--add-slip-paper);
+  }
+
+  /* On the slip's mat, not its paper, so it stays put while the paper scrolls. */
+  .close {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+    width: var(--add-close-size);
+    height: var(--add-close-size);
+    border: none;
+    border-radius: 50%;
+    background: var(--add-slip-paper);
+    color: var(--add-slip-label);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
   }
 
   /* A steel pin through the top of the slip, as the case's signs hang from. */
@@ -624,6 +641,7 @@
   }
 
   .chip:focus-visible,
+  .close:focus-visible,
   .plain:focus-visible,
   .submit:focus-visible,
   .photo-slot:focus-visible {
@@ -652,6 +670,10 @@
 
     .pin {
       top: calc(var(--add-slip-top) / 2 - 5px);
+    }
+
+    .close {
+      top: calc(var(--add-slip-top) / 2 - var(--add-close-size) / 2);
     }
   }
 

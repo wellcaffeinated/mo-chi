@@ -284,6 +284,7 @@
   --add-slip-width: 372px;
   --add-slip-inset: 12px;
   --add-slip-top: 60px;
+  --add-close-size: 32px;
   --add-slip-come: 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
   --add-slip-go: 0.26s ease-in;
   --add-chip-bg: var(--ivory-light);
