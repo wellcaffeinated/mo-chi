@@ -29,4 +29,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       'A woven basket with its price tag, mochi heaped on the rim, wiggling as the wall scrolls.',
   },
+  {
+    path: '/workbench/plinth-ruler',
+    name: 'Plinth ruler',
+    summary:
+      "The year ruler in the case's base: drag to jump through the years, ‹ › between highlighted mochi.",
+  },
 ]
