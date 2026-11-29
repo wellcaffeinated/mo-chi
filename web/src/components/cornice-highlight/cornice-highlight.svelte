@@ -110,7 +110,7 @@
     --highlight-row-inset: 12px;
     /* How far right of the plaques' left border the kinds start, words and underlines
        together, set by eye (Jasper, 2026-11-29). */
-    --highlight-kind-nudge: 3px;
+    --highlight-kind-nudge: 1px;
     --highlight-plaque-height: 20px;
     --highlight-plaque-padding: 9px;
     --highlight-plaque-border: 1px;
