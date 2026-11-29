@@ -303,7 +303,7 @@
     overscroll-behavior: contain;
     border-radius: 28px;
     background:
-      repeating-linear-gradient(83deg, transparent 0 7px, var(--basket-wall-fibre) 7px 8px, transparent 8px 19px),
+      var(--wallpaper-fibres) 0 0 / var(--wallpaper-tile),
       var(--basket-wall);
     box-shadow: 0 0 0 8px var(--color-ink), var(--shadow-soft);
   }

@@ -117,7 +117,7 @@
     latticeGap: 22,
     transomHeight: 38,
     wood: '#5b4437',
-    wall: '#f1ebe0',
+    wall: '#e3e7e1',
     groundShowing: 40,
     mountainsSpeed: DEFAULT_PARALLAX.mountains,
     hillsSpeed: DEFAULT_PARALLAX.hills,

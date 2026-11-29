@@ -349,11 +349,22 @@
   <div class="strip wall-strip" style:width={`${track.width}px`} style:translate={`${-offset}px 0`}>
     {#if shows('wall')}
       <div class="plain-wall" style:left="0" style:width={`${stretch.start}px`}></div>
-      <div class="plain-wall" style:left={`${stretch.end}px`} style:width={`${track.width - stretch.end}px`}></div>
+      <div
+        class="plain-wall"
+        style:left={`${stretch.end}px`}
+        style:width={`${track.width - stretch.end}px`}
+        style:--wall-at-x={`${stretch.end}px`}
+      ></div>
     {/if}
     {#each slots as slot (slot.x)}
       <div class="slot" style:left={`${slot.x}px`} style:width={`${slotWidth + 1}px`}>
-        <div class="slot-window" style:left={`${(slotWidth - windows.width) / 2}px`} style:top={`${windows.top}px`}>
+        <div
+          class="slot-window"
+          style:left={`${(slotWidth - windows.width) / 2}px`}
+          style:top={`${windows.top}px`}
+          style:--wall-at-x={`${slot.x + (slotWidth - windows.width) / 2}px`}
+          style:--wall-at-y={`${windows.top}px`}
+        >
           <ShopWindow
             width={windows.width}
             height={windows.bottom - windows.top}
@@ -496,11 +507,14 @@
     }
   }
 
+  /* The wallpaper's tile is placed from the wall's top left corner, so the pieces line up. */
   .plain-wall {
     position: absolute;
     top: 0;
     bottom: 0;
-    background: var(--shop-wall);
+    background:
+      var(--wallpaper-fibres) calc(-1 * var(--wall-at-x, 0px)) 0 / var(--wallpaper-tile),
+      var(--shop-wall);
   }
 
   /* A slot is a piece of wall with one window in it; its window's wall shadow stops at its edges. */

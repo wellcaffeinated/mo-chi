@@ -527,6 +527,7 @@
     background:
       linear-gradient(var(--glass) 0 0),
       linear-gradient(var(--case-back-shade), transparent 35%),
+      var(--wallpaper-fibres) calc(-1 * var(--case-offset)) 0 / var(--wallpaper-tile),
       var(--case-back);
     transition: height var(--case-move);
     outline: none;

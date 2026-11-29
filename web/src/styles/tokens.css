@@ -90,8 +90,9 @@
   --metal-light: var(--steel-light);
   --metal-dark: var(--steel-dark);
   --glass: rgb(255 255 255 / 16%);
-  /* The case's back panel, behind the shelves: soft paper, a little shaded at the top. */
-  --case-back: #ece4d6;
+  /* The case's back panel, behind the shelves: the wallpaper, a little shaded at the top
+     (trying the basket wall's wallpaper here, 2026-11-29; it was soft paper, #ece4d6). */
+  --case-back: var(--wallpaper);
   /* The tiny month names along the counter's front edge. */
   --case-month-label: color-mix(in srgb, var(--case-ink) 75%, transparent);
   --case-month-label-halo: rgb(255 252 244 / 85%);
@@ -112,7 +113,8 @@
   /* The shop front (components/shop-front): the wall, its windows and the noren. The windows
      are mostly glass in a thin, dark wooden frame with a Japanese feel: two sliding panes
      and a transom at the top (Jasper, 2026-11-28). The wall's colour is still open. Drafts. */
-  --shop-wall: #f1ebe0;
+  /* Trying the basket wall's wallpaper here (2026-11-29); the wall was #f1ebe0. */
+  --shop-wall: var(--wallpaper);
   --shop-ceiling-shade: rgb(70 50 45 / 9%);
   --window-wood: #5b4437;
   --window-wood-light: #8b6c58;
@@ -192,8 +194,21 @@
   --basket-shadow: rgb(60 40 20 / 20%);
   --price-tag-paper: #fbfaf6;
   --price-tag-string: #b8433f;
-  --basket-wall: #e3e7e1;
-  --basket-wall-fibre: rgb(255 255 255 / 45%);
+  --basket-wall: var(--wallpaper);
+
+  /* The wallpaper: soft grey-green paper with faint fibres, first on the basket wall. The
+     fibres are one small tile that repeats without seams (each fibre runs from a tile's top
+     left corner to its bottom right one), so a wall drawn in pieces lines up when every piece
+     places the tile from the same origin. */
+  --wallpaper: #e3e7e1;
+  --wallpaper-fibre: rgb(255 255 255 / 45%);
+  --wallpaper-fibres: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    var(--wallpaper-fibre) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  --wallpaper-tile: 19px 155px;
 
   /* The details sheet (components/details-sheet): paper with a steel edge, like the case and
      the price tags, over the sky. Drafts. */

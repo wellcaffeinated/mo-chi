@@ -47,7 +47,8 @@
   })
 </script>
 
-<div class="window" data-wall={look.wall || undefined} style:width={`${width}px`} style:height={`${height}px`}>
+<div class="window" style:width={`${width}px`} style:height={`${height}px`}>
+  {#if look.wall}<div class="wall"></div>{/if}
   <div class="glass" data-reflections={look.reflections || undefined}></div>
   {#if look.frame}
     <div class="inside">
@@ -81,9 +82,24 @@
     transition: height var(--case-move);
   }
 
-  /* The wall around the window: a shadow as big as the slot, clipped by the slot. */
-  .window[data-wall] {
-    box-shadow: 0 0 0 100vmax var(--shop-wall);
+  /* The wall around the window: wallpaper reaching well past the slot, which clips it, with
+     the window cut out of it (a pixel inside the window's edge, under the frame, so the
+     rounded corners leave no gaps). The parent says where the window is on the whole wall
+     (--wall-at-x, --wall-at-y), so the wallpaper lines up with the rest of the wall. */
+  .wall {
+    --reach: 100vmax;
+    --cut: calc(var(--reach) + 1px);
+    position: absolute;
+    inset: calc(-1 * var(--reach));
+    background:
+      var(--wallpaper-fibres) calc(var(--reach) - var(--wall-at-x, 0px)) calc(var(--reach) - var(--wall-at-y, 0px)) /
+        var(--wallpaper-tile),
+      var(--shop-wall);
+    mask:
+      linear-gradient(#000 0 0) exclude,
+      linear-gradient(#000 0 0) var(--cut) var(--cut) / calc(100% - 2 * var(--cut)) calc(100% - 2 * var(--cut))
+        no-repeat;
+    pointer-events: none;
   }
 
   .glass {
