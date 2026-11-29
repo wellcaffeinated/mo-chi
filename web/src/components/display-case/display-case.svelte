@@ -429,7 +429,7 @@
 <style>
   .display-case {
     --case-cornice-height: 64px;
-    --case-plinth-height: 82px;
+    --case-plinth-height: 52px;
     --case-counter-height: 150px;
     --case-month-label-size: 9px;
     --case-month-label-lift: 3px;
@@ -620,7 +620,7 @@
     position: relative;
     z-index: 6;
     height: var(--case-plinth-height);
-    padding: 14px 10px 18px;
+    padding: 8px 10px;
     display: flex;
     gap: 6px;
     align-items: stretch;

@@ -90,7 +90,7 @@
 
   // The scene and the case as the display case bench has them (Jasper's tuning, 2026-11-28).
   const SCENE_HEIGHT = 720
-  const CASE = { cornice: 64, plinth: 82, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
+  const CASE = { cornice: 64, plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
   const LEAD_IN = 170
   const STILL_TO_COME = 360
   const TODAY_FROM_LEFT = 160

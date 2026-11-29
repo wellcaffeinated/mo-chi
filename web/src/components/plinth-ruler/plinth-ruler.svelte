@@ -15,7 +15,7 @@
 
   export const DEFAULT_RULER_LOOK: RulerLook = {
     minLabelGap: 34,
-    padding: 12,
+    padding: 8,
     minFrameWidth: 6,
     showDots: true,
     colourDots: true,
@@ -184,7 +184,7 @@
     --ruler-frame-glow: color-mix(in srgb, var(--metal-light) 60%, transparent);
     --ruler-dot: var(--metal-dark);
     --ruler-dot-size: 4px;
-    --ruler-line-top: 16px;
+    --ruler-line-top: 10px;
     --ruler-match-size: 6px;
     position: relative;
     flex: 1;
