@@ -64,4 +64,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       'The + button, the order slip that comes down from it, then the glide to the date and the drop into the case.',
   },
+  {
+    path: '/workbench/wall-controls',
+    name: 'Wall controls',
+    summary:
+      'The app bar, the season line with how long ago it is, and group by, at the top of the shop wall.',
+  },
 ]
