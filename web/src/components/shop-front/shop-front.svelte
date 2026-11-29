@@ -9,21 +9,24 @@
     width: number
   }
 
-  export const DEFAULT_PARALLAX = { mountains: 0.15, hills: 0.4 }
+  /** How fast each layer of the land moves, as a share of the counter's speed. */
+  export const DEFAULT_PARALLAX = { mountains: 0.15, hills: 0.4, land: 0.65 }
+  export const DEFAULT_BREEZE = { everySeconds: 9, degrees: 7 }
 </script>
 
 <script lang="ts">
   // The shop front and the scenery behind it (design brief, "The world" and "Windows and the
   // landscape"): you walk along inside the shop, so the wall and its windows pass by with the
   // counter, while the land outside moves more slowly the further away it is. Back to front:
-  // the sky, far mountains, hills, then the ground and trees (with the counter), then the
-  // wall with its windows. The sky, mountains, hills and frost follow the season in the middle
+  // the sky, far mountains, hills, the ground and trees, then the wall with its windows.
+  // Now and then a breeze swings the noren. The sky, mountains, hills and frost follow the season in the middle
   // of the screen; the ground and trees are coloured by their own date.
-  import { untrack } from 'svelte'
   import { coast } from '../../lib/glide.ts'
+  import { createIdleScheduler } from '../../lib/idle-scheduler.ts'
   import { fractionOfYear, frostAt, sceneColoursAt } from '../../lib/seasons.ts'
   import type { TimeTrack } from '../../lib/time-track.ts'
-  import { groundGradient, plantTrees } from './scenery.ts'
+  import { type Breeze, nextBreeze } from './breeze.ts'
+  import { groundGradient, layerShift, plantTrees } from './scenery.ts'
   import ShopWindow, { type Transom } from './shop-window.svelte'
   import { slotsBetween, slotWidthOf, windowedStretch } from './shop-windows.ts'
 
@@ -37,10 +40,10 @@
     /** Where the ground meets the sky, in pixels from the top. */
     horizon: number
     /** How fast each distant layer moves, as a share of the counter's speed. */
-    parallax?: { mountains: number; hills: number }
+    parallax?: { mountains: number; hills: number; land: number }
     treeScale?: number
-    /** How hard moving through time blows the noren (1 is normal). */
-    wind?: number
+    /** How often a breeze blows in, on average, and how far it swings the noren. */
+    breeze?: { everySeconds: number; degrees: number }
     layers?: Partial<Record<ShopLayer, boolean>>
     reduceMotion?: boolean
   }
@@ -54,7 +57,7 @@
     horizon,
     parallax = DEFAULT_PARALLAX,
     treeScale = 0.8,
-    wind = 1,
+    breeze = DEFAULT_BREEZE,
     layers = {},
     reduceMotion = false,
   }: Props = $props()
@@ -63,8 +66,7 @@
   const TREE = { step: 52, skipChance: 0.3, seed: 7 }
   const TIME_DECAY_PER_FRAME = 0.94
   const FLICK_STALE_MS = 90
-  // Moving through time is wind on the noren: it leans against the movement, then settles.
-  const NOREN_SWAY = { degreesPerPx: 0.35, mostDegrees: 9, settlePerFrame: 0.86, stillBelow: 0.05 }
+  const MILLISECONDS_PER_SECOND = 1000
   // The far mountains' and hills' outlines, as tiles repeated along the horizon.
   const MOUNTAINS_TILE = {
     width: 520,
@@ -81,10 +83,13 @@
   )
   const colours = $derived(sceneColoursAt(fractionOfYear(middleYear)))
   const frost = $derived(shows('frost') ? frostAt(fractionOfYear(middleYear)) : 0)
-  const ground = $derived(groundGradient(track))
-  const trees = $derived(plantTrees({ track, ...TREE, scale: treeScale }))
+  // The land layer reaches a screen's width past either end, as it slides less than the track.
+  const landPad = $derived(viewWidth)
+  const landShift = $derived(layerShift({ offset, viewWidth, speed: parallax.land }))
+  const ground = $derived(groundGradient(track, { speed: parallax.land, pad: landPad }))
+  const trees = $derived(plantTrees({ track, ...TREE, scale: treeScale, speed: parallax.land }))
   const visibleTrees = $derived(
-    trees.filter((tree) => tree.x > offset - DRAW_MARGIN_PX && tree.x < offset + viewWidth + DRAW_MARGIN_PX),
+    trees.filter((tree) => tree.x > -landShift - DRAW_MARGIN_PX && tree.x < -landShift + viewWidth + DRAW_MARGIN_PX),
   )
   const slotWidth = $derived(slotWidthOf(track, windows.perYear))
   const stretch = $derived(windowedStretch(track))
@@ -99,37 +104,25 @@
     reflections: shows('reflections'),
   })
 
-  // ---- wind on the noren ----
+  // ---- a breeze now and then, as if a door opened ----
 
-  let sway = $state(0)
-  let swayFrame = 0
-  let lastOffset: number | null = null
+  let currentBreeze: Breeze = $state({ count: 0, degrees: 0 })
+
+  /** Lets a breeze in now. */
+  export function letBreezeIn() {
+    if (reduceMotion) return
+    currentBreeze = nextBreeze(currentBreeze, { degrees: breeze.degrees, random: Math.random })
+  }
 
   $effect(() => {
-    const now = offset
-    untrack(() => {
-      if (lastOffset !== null) blowNoren(now - lastOffset)
-      lastOffset = now
+    if (reduceMotion || breeze.everySeconds <= 0) return
+    const scheduler = createIdleScheduler({
+      meanIntervalMs: breeze.everySeconds * MILLISECONDS_PER_SECOND,
+      random: Math.random,
     })
+    scheduler.add(letBreezeIn)
+    return scheduler.stop
   })
-  $effect(() => () => cancelAnimationFrame(swayFrame))
-
-  function blowNoren(moved: number) {
-    if (reduceMotion || moved === 0) return
-    const { degreesPerPx, mostDegrees } = NOREN_SWAY
-    sway = Math.max(-mostDegrees, Math.min(mostDegrees, sway - moved * degreesPerPx * wind))
-    if (!swayFrame) swayFrame = requestAnimationFrame(settleNoren)
-  }
-
-  function settleNoren() {
-    sway *= NOREN_SWAY.settlePerFrame
-    if (Math.abs(sway) < NOREN_SWAY.stillBelow) {
-      sway = 0
-      swayFrame = 0
-      return
-    }
-    swayFrame = requestAnimationFrame(settleNoren)
-  }
 
   // ---- dragging through time on the scenery ----
 
@@ -210,8 +203,8 @@
   {/if}
 
   {#if shows('land')}
-    <div class="strip" style:width={`${track.width}px`} style:translate={`${-offset}px 0`}>
-      <div class="ground" style:background={ground}></div>
+    <div class="strip" style:translate={`${landShift}px 0`}>
+      <div class="ground" style:left={`${-landPad}px`} style:width={`${parallax.land * track.width + 2 * landPad}px`} style:background={ground}></div>
       {#each visibleTrees as tree (tree.x)}
         <svg
           class="tree"
@@ -260,7 +253,7 @@
             height={windows.bottom - windows.top}
             look={windowLook}
             norenYear={slot.isFirstOfYear && shows('noren') ? slot.year : null}
-            {sway}
+            breeze={currentBreeze}
           />
         </div>
       </div>
@@ -319,8 +312,6 @@
 
   .ground {
     position: absolute;
-    left: 0;
-    right: 0;
     top: var(--horizon);
     bottom: 0;
   }

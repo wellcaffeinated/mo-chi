@@ -184,4 +184,8 @@ How to run workers, merge their branches and avoid this machine's process limits
   a year (Jasper), mostly square with a 2 px radius, a thin dark wooden frame with two
   sliding panes and a transom bar (a sparse lattice is one switch away), the landscape
   behind at its own speeds, the year's noren swinging in the wind, frost in winter, and the
-  case in front. Next: tune it with Jasper, then the falling weather.
+  case in front. Jasper's first notes: the windows are wide with only 10 px of wall
+  between them; the ground and trees are a slower parallax layer (0.65 of the counter's
+  speed), not with the windows; the noren no longer react to scrolling but swing in a
+  gentle breeze every 9 seconds or so, as if a door opened. Next: more tuning with Jasper,
+  then the falling weather.

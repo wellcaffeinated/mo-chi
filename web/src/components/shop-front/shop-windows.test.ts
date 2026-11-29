@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createTimeTrack } from '../../lib/time-track.ts'
-import { slotsBetween, slotWidthOf, windowedStretch, windowWidth } from './shop-windows.ts'
+import { slotsBetween, slotWidthOf, windowedStretch } from './shop-windows.ts'
 
 // 2020 to the middle of 2022, 1200 px a year, starting 100 px along the track.
 const TRACK = createTimeTrack({
@@ -41,15 +41,5 @@ describe('slotsBetween', () => {
 describe('windowedStretch', () => {
   it('runs from the first year to the end of this one', () => {
     expect(windowedStretch(TRACK)).toEqual({ start: 100, end: 3700 })
-  })
-})
-
-describe('windowWidth', () => {
-  it('follows the height and shape', () => {
-    expect(windowWidth({ height: 200, shape: 1.1, slotWidth: 300, leastWall: 20 })).toBeCloseTo(220)
-  })
-
-  it('always leaves some wall between windows', () => {
-    expect(windowWidth({ height: 300, shape: 1.2, slotWidth: 300, leastWall: 20 })).toBe(280)
   })
 })

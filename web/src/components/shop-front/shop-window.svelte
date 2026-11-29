@@ -18,17 +18,33 @@
   // a thin wooden frame in a Japanese style, with the scenery showing through. It is mostly
   // glass, so the frame stays thin and any lattice is only in the transom at the top. Its
   // look comes from the `--window-*` tokens.
+  import { untrack } from 'svelte'
+  import { BREEZE_DURATION_MS, BREEZE_PANEL_DELAY_MS, type Breeze, breezeKeyframes } from './breeze.ts'
+
   interface Props {
     width: number
     height: number
     look: WindowLook
     /** The year on this window's noren, if it is the first window of its year. */
     norenYear?: number | null
-    /** How much the noren leans in the wind, in degrees. */
-    sway?: number
+    /** The latest breeze through the shop; the noren swings when a new one comes. */
+    breeze?: Breeze | null
   }
 
-  let { width, height, look, norenYear = null, sway = 0 }: Props = $props()
+  let { width, height, look, norenYear = null, breeze = null }: Props = $props()
+
+  let norenElement: HTMLElement | undefined = $state()
+  // A window that scrolls into view after a breeze doesn't replay it.
+  let lastBreeze = untrack(() => breeze?.count ?? 0)
+
+  $effect(() => {
+    if (!breeze || !norenElement || breeze.count === lastBreeze) return
+    lastBreeze = breeze.count
+    const keyframes = breezeKeyframes(breeze.degrees)
+    for (const [index, panel] of [...norenElement.children].entries()) {
+      panel.animate(keyframes, { duration: BREEZE_DURATION_MS, delay: index * BREEZE_PANEL_DELAY_MS, easing: 'ease-in-out' })
+    }
+  })
 </script>
 
 <div class="window" data-wall={look.wall || undefined} style:width={`${width}px`} style:height={`${height}px`}>
@@ -45,7 +61,7 @@
     <div class="frame"></div>
   {/if}
   {#if norenYear !== null}
-    <div class="noren" style:--noren-sway={`${sway.toFixed(2)}deg`} aria-hidden="true">
+    <div class="noren" bind:this={norenElement} aria-hidden="true">
       <span></span>
       <span class="year">{norenYear}</span>
       <span></span>
@@ -171,7 +187,6 @@
     height: var(--noren-height);
     border-radius: 0 0 2px 2px;
     transform-origin: 50% 0;
-    transform: skewX(var(--noren-sway));
     background: linear-gradient(var(--noren-dark) 0 4px, var(--noren) 4px);
     box-shadow: 0 3px 5px var(--window-frame-shadow);
   }

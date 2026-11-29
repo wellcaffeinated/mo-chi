@@ -48,17 +48,3 @@ export function windowedStretch(track: TimeTrack): { start: number; end: number 
   const lastYear = Math.floor(track.yearAt(track.todayX))
   return { start: track.xOf(track.firstYear), end: track.xOf(lastYear + 1) }
 }
-
-/**
- * A window's width: its height times its shape (width over height, so 1 is square), but
- * always leaving at least `leastWall` of wall between neighbours.
- */
-export function windowWidth(options: {
-  height: number
-  shape: number
-  slotWidth: number
-  leastWall: number
-}): number {
-  const { height, shape, slotWidth, leastWall } = options
-  return Math.max(0, Math.min(height * shape, slotWidth - leastWall))
-}

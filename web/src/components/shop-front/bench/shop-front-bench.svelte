@@ -19,9 +19,9 @@
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
   import DisplayCase from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
-  import ShopFront, { DEFAULT_PARALLAX, type ShopLayer } from '../shop-front.svelte'
+  import ShopFront, { DEFAULT_BREEZE, DEFAULT_PARALLAX, type ShopLayer } from '../shop-front.svelte'
   import type { Transom } from '../shop-window.svelte'
-  import { slotWidthOf, windowWidth } from '../shop-windows.ts'
+  import { slotWidthOf } from '../shop-windows.ts'
 
   // Screens are given the api and the route's params; the workbench needs neither.
   let _screen: Partial<ScreenProps> = $props()
@@ -75,8 +75,9 @@
 
   const DEFAULTS = {
     windowsPerYear: 4,
-    shape: 1.1,
-    leastWall: 24,
+    // Wide windows with only a little wall between them, for as much scenery as possible
+    // (Jasper, 2026-11-28).
+    wallBetween: 10,
     windowTop: 112,
     belowCounter: 14,
     panes: 'two' as Panes,
@@ -92,13 +93,14 @@
     groundShowing: 72,
     mountainsSpeed: DEFAULT_PARALLAX.mountains,
     hillsSpeed: DEFAULT_PARALLAX.hills,
+    landSpeed: DEFAULT_PARALLAX.land,
     treeScale: 0.8,
-    wind: 1,
+    breezeEvery: DEFAULT_BREEZE.everySeconds,
+    breezeDegrees: DEFAULT_BREEZE.degrees,
   }
 
   let windowsPerYear = $state(DEFAULTS.windowsPerYear)
-  let shape = $state(DEFAULTS.shape)
-  let leastWall = $state(DEFAULTS.leastWall)
+  let wallBetween = $state(DEFAULTS.wallBetween)
   let windowTop = $state(DEFAULTS.windowTop)
   let belowCounter = $state(DEFAULTS.belowCounter)
   let panes = $state(DEFAULTS.panes)
@@ -114,8 +116,11 @@
   let groundShowing = $state(DEFAULTS.groundShowing)
   let mountainsSpeed = $state(DEFAULTS.mountainsSpeed)
   let hillsSpeed = $state(DEFAULTS.hillsSpeed)
+  let landSpeed = $state(DEFAULTS.landSpeed)
   let treeScale = $state(DEFAULTS.treeScale)
-  let wind = $state(DEFAULTS.wind)
+  let breezeEvery = $state(DEFAULTS.breezeEvery)
+  let breezeDegrees = $state(DEFAULTS.breezeDegrees)
+  let shopFront: ReturnType<typeof ShopFront> | undefined = $state()
   let layers: Record<ShopLayer, boolean> = $state({
     sky: true,
     mountains: true,
@@ -148,12 +153,7 @@
     perYear: windowsPerYear,
     top: windowTop,
     bottom: caseTop + belowCounter,
-    width: windowWidth({
-      height: shelvedBottom - windowTop,
-      shape,
-      slotWidth: slotWidthOf(track, windowsPerYear),
-      leastWall,
-    }),
+    width: Math.max(0, slotWidthOf(track, windowsPerYear) - wallBetween),
   })
   const horizon = $derived(shelvedBottom - groundShowing)
   const lookStyle = $derived(
@@ -203,8 +203,7 @@
   async function copySettings() {
     const now = {
       windowsPerYear,
-      shape,
-      leastWall,
+      wallBetween,
       windowTop,
       belowCounter,
       panes,
@@ -220,8 +219,10 @@
       groundShowing,
       mountainsSpeed,
       hillsSpeed,
+      landSpeed,
       treeScale,
-      wind,
+      breezeEvery,
+      breezeDegrees,
     }
     const changed = Object.fromEntries(
       Object.entries(now).filter(([name, value]) => DEFAULTS[name as keyof typeof DEFAULTS] !== value),
@@ -241,8 +242,7 @@
   {#snippet controls()}
     <BenchGroup title="Windows">
       <RangeField label="windows a year" bind:value={windowsPerYear} min={1} max={8} />
-      <RangeField label="shape (width ÷ height, 1 is square)" bind:value={shape} min={0.6} max={1.8} step={0.05} />
-      <RangeField label="least wall between windows" bind:value={leastWall} min={4} max={160} unit="px" />
+      <RangeField label="wall between windows" bind:value={wallBetween} min={0} max={200} unit="px" />
       <RangeField label="top" bind:value={windowTop} min={60} max={220} unit="px" />
       <RangeField label="reach below the counter top" bind:value={belowCounter} min={-60} max={60} unit="px" />
       <p class="reading">{Math.round(windows.width)} × {windows.bottom - windows.top} px, {Math.round(slotWidthOf(track, windowsPerYear))} px apart.</p>
@@ -265,8 +265,14 @@
       <RangeField label="ground showing in the window" bind:value={groundShowing} min={0} max={180} unit="px" />
       <RangeField label="far mountains speed" bind:value={mountainsSpeed} min={0} max={1} step={0.05} unit="×" />
       <RangeField label="hills speed" bind:value={hillsSpeed} min={0} max={1} step={0.05} unit="×" />
+      <RangeField label="ground and trees speed" bind:value={landSpeed} min={0.1} max={1} step={0.05} unit="×" />
       <RangeField label="tree size" bind:value={treeScale} min={0.3} max={1.5} step={0.05} unit="×" />
-      <RangeField label="wind on the noren" bind:value={wind} min={0} max={3} step={0.1} unit="×" />
+    </BenchGroup>
+
+    <BenchGroup title="Breeze on the noren">
+      <RangeField label="a breeze about every (0: never)" bind:value={breezeEvery} min={0} max={30} unit="s" />
+      <RangeField label="how far it swings them" bind:value={breezeDegrees} min={1} max={20} unit="°" />
+      <button type="button" onclick={() => shopFront?.letBreezeIn()}>let a breeze in now</button>
     </BenchGroup>
 
     <BenchGroup title="Time and seasons">
@@ -302,18 +308,19 @@
 
   <section>
     <h2>The shop front</h2>
-    <p>Drag sideways or scroll anywhere to walk along the counter. The windows pass by with the case; the hills and mountains lag behind.</p>
+    <p>Drag sideways or scroll anywhere to walk along the counter. The windows pass by with the case; the land outside lags behind, the further away the slower.</p>
     <div class="scene" bind:clientWidth={sceneClientWidth} style:width={SCENE_WIDTHS[sceneWidth]} style={lookStyle}>
       <ShopFront
+        bind:this={shopFront}
         {track}
         bind:offset
         {windows}
         panes={PANE_COUNT[panes]}
         {transom}
         {horizon}
-        parallax={{ mountains: mountainsSpeed, hills: hillsSpeed }}
+        parallax={{ mountains: mountainsSpeed, hills: hillsSpeed, land: landSpeed }}
         {treeScale}
-        {wind}
+        breeze={{ everySeconds: breezeEvery, degrees: breezeDegrees }}
         {layers}
         {reduceMotion}
       />

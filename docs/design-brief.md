@@ -49,8 +49,9 @@ There are two views of the same shop, switched at the top: **journey** and **bas
    the season and year in the middle of the screen ("Late autumn, 2026", "3 years ago")
    and the **group by** control: all, tags, people, places.
 2. **Windows and the landscape.** A row of windows in the wall, four per year (Jasper,
-   2026-11-28; the sketch had three), so every year starts with a window. They are mostly
-   square with barely rounded corners, in a thin dark wooden frame with a Japanese feel:
+   2026-11-28; the sketch had three), so every year starts with a window. They are wide,
+   with only a thin strip of wall between them, so as much scenery shows as possible, and
+   barely rounded corners (Jasper, 2026-11-28). The frames are thin dark wood with a Japanese feel:
    two sliding panes meeting at a thin double stile, and a transom bar across the top
    (optionally with a sparse lattice above it), so the frame hardly hides the scenery. The first window of each year has an indigo noren
    (shop-door curtain) with the year on it. Through the windows: sky, far mountains,
@@ -72,8 +73,11 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 
 - **Swipe sideways anywhere: move through time**, with momentum. Everything that belongs
   to time moves 1:1: the case itself (its glass reflections, cornice pattern and shelf
-  brackets, since you are walking past it) and its contents, the counter mochi, the windows, the noren and the
-  ground and trees. The mountains and hills move more slowly (parallax). The sky, the
+  brackets, since you are walking past it) and its contents, the counter mochi, the windows and the noren.
+  The land outside is further away, so it moves more slowly (parallax): the ground and
+  trees at about two thirds of the speed (Jasper, 2026-11-28: they are outside, not on the
+  windows' layer), the hills slower and the mountains slowest. Every layer shows the same
+  date in the middle of the screen. The sky, the
   hills' colour and the weather follow the season at the middle of the screen.
 - **Swipe up and down on the glass: roll the shelves.** Only the shelves move; the scene
   stays put. They roll on a pulley, like a paternoster: the top shelf goes round to the
@@ -233,8 +237,12 @@ These came out of many rounds of feedback (sketches L to X in
 - **Imprecise dates** ("2019", "March 2019") sit at mid-year or mid-month.
 - **Gestures pick an axis** after a few pixels of movement, so a diagonal swipe does one
   thing, not both.
-- **Scrolling is wind.** It blows the falling weather and swings the noren.
+- **Scrolling is wind.** It blows the falling weather.
+- **A breeze now and then.** Every so often (about every 9 seconds), as if a door opened,
+  a gentle breeze lifts the noren and they swing and settle, each panel a moment after the
+  last. They don't react to scrolling (Jasper, 2026-11-28).
 - **The world is mostly quiet.** The only motion you didn't cause is the weather, the
+  noren in the breeze, the
   slow bob of highlighted mochi, open eyes blinking and the occasional idle motion of a
   mochi, spaced out at random so the case never all moves at once.
 
