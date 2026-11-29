@@ -155,7 +155,7 @@
           </div>
           <div class="heading">
             <p class="date">
-              {lines.date}{#if lines.ago}<span class="ago"> · {lines.ago}</span>{/if}
+              {lines.date}{#if lines.ago}<span class="ago">{` · ${lines.ago}`}</span>{/if}
             </p>
             <h2>
               {moment.title}
@@ -298,6 +298,7 @@
   }
 
   .ago {
+    white-space: nowrap;
     font-size: 12px;
     opacity: 0.8;
   }

@@ -58,10 +58,15 @@
   // The wall controls the sheet sits under, stood in for here.
   const WALL_CONTROLS_HEIGHT = 44
 
+  // The sheet sits over the sky and never covers the case: it ends this far above the cornice.
+  const SHEET_GAP_ABOVE_CASE = 12
+  const SHEET_TOP = 56
+  const CASE_TOP = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
+
   const DEFAULTS = {
-    top: 56,
+    top: SHEET_TOP,
     inset: 12,
-    maxHeight: 300,
+    maxHeight: CASE_TOP - SHEET_TOP - SHEET_GAP_ABOVE_CASE,
     radius: 14,
   }
 
@@ -87,7 +92,7 @@
 
   const firstYear = Math.floor(Math.min(...DEMO_MOMENTS.map((moment) => decimalYear(moment.date))))
   const track = createTimeTrack({ firstYear, today: decimalYearOf(new Date()), yearWidth: CASE.yearWidth, leadIn: LEAD_IN, stillToCome: STILL_TO_COME })
-  const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
+  const shelvedCaseTop = CASE_TOP
   const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice
   const windows = {
     perYear: WINDOWS.perYear,
@@ -125,6 +130,16 @@
   let sceneClientWidth = $state(390)
   let displayCase: ReturnType<typeof DisplayCase> | undefined = $state()
 
+  // The demo life stops before today, so the bench starts at its latest moment, with its shelf
+  // rolled into view, where there are mochi to tap.
+  const latestMoment = DEMO_MOMENTS.toSorted((left, right) => right.date.localeCompare(left.date))[0]
+  let startedAtLatest = false
+  $effect(() => {
+    if (!displayCase || startedAtLatest || !latestMoment) return
+    startedAtLatest = true
+    bringIntoView(latestMoment.id, { instantly: true })
+  })
+
   function open(id: string) {
     pickedId = id
     selectedId = id
@@ -146,10 +161,20 @@
     tab = 'case'
     forceFromBaskets = false
     await tick()
+    bringIntoView(id)
+  }
+
+  // The picker's moment may be anywhere in the demo life: bring its mochi on screen, then open it.
+  function openPicked() {
+    if (tab === 'case') bringIntoView(pickedId)
+    open(pickedId)
+  }
+
+  function bringIntoView(id: string, options: { instantly?: boolean } = {}) {
     const shelf = shelves.findIndex((candidate) => candidate.spots.some((spot) => spot.item.id === id))
     if (shelf >= 0) displayCase?.rollToShelf(shelf)
     const target = Math.min(Math.max(0, xOf(id) - sceneClientWidth / 2), Math.max(0, track.width - sceneClientWidth))
-    displayCase?.glideTo(target, reduceMotion ? 0 : GLIDE_TO_JOURNEY_MS)
+    displayCase?.glideTo(target, reduceMotion || options.instantly ? 0 : GLIDE_TO_JOURNEY_MS)
   }
 
   async function copySettings() {
@@ -176,7 +201,7 @@
     <BenchGroup title="The moment">
       <SelectField label="moment" bind:value={pickedId} options={MOMENT_OPTIONS} />
       <div class="buttons">
-        <button type="button" onclick={() => open(pickedId)}>open</button>
+        <button type="button" onclick={openPicked}>open</button>
         <button type="button" onclick={close}>close</button>
       </div>
       <ToggleField label="from the baskets (offers See it on the journey)" bind:checked={forceFromBaskets} />
