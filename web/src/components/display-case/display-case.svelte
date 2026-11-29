@@ -672,7 +672,7 @@
     padding: 5px 14px 6px;
     border-radius: 3px;
     background: var(--sign-paper);
-    color: var(--color-ink);
+    color: var(--ivory-ink);
     font-family: var(--font-hand);
     font-size: 16px;
     white-space: nowrap;

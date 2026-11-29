@@ -64,6 +64,9 @@
      the sketch's black lacquer and gold, which the workbench keeps to compare). Drafts. */
   --ivory: #f8f2e4;
   --ivory-light: #fffcf4;
+  /* Text on the ivory: a dark value of the cream itself, softer than a near-black ink
+     (Jasper, 2026-11-28). */
+  --ivory-ink: oklch(45% 0.035 80);
   --steel: #b8c1ca;
   --steel-light: #f2f5f8;
   --steel-dark: #7f8a96;
@@ -75,7 +78,7 @@
   --gold-ink: #e9d49a;
   --case-body: var(--ivory);
   --case-body-light: var(--ivory-light);
-  --case-ink: #4d4552;
+  --case-ink: var(--ivory-ink);
   /* The wave pattern on the cornice: a soft pink on the ivory, to go with the trim. */
   --case-pattern: #fdaaca;
   --case-pattern-strength: 40%;
@@ -90,7 +93,7 @@
   /* The case's back panel, behind the shelves: soft paper, a little shaded at the top. */
   --case-back: #ece4d6;
   /* The tiny month names along the counter's front edge. */
-  --case-month-label: rgb(77 69 82 / 70%);
+  --case-month-label: color-mix(in srgb, var(--case-ink) 75%, transparent);
   --case-month-label-halo: rgb(255 252 244 / 85%);
   --case-back-shade: rgb(90 60 50 / 10%);
   --glass-shelf: rgb(255 255 255 / 55%);

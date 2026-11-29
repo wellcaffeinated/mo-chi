@@ -54,7 +54,7 @@
   const IVORY = {
     '--case-body': 'var(--ivory)',
     '--case-body-light': 'var(--ivory-light)',
-    '--case-ink': '#4d4552',
+    '--case-ink': 'var(--ivory-ink)',
     '--case-pattern': '#fdaaca',
     '--case-pattern-strength': '40%',
   }
