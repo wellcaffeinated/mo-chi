@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); 8 Basket built at `/workbench/basket`; 6 Plinth ruler built and tuned with Jasper at `/workbench/plinth-ruler`; basket tuned with Jasper; 9 Basket wall built and tuned with Jasper at `/workbench/basket-wall`; 5 Cornice highlight controls built and tuned with Jasper at `/workbench/cornice-highlight`; next: the moment details sheet |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); 8 Basket built at `/workbench/basket`; 6 Plinth ruler built and tuned with Jasper at `/workbench/plinth-ruler`; basket tuned with Jasper; 9 Basket wall built and tuned with Jasper at `/workbench/basket-wall`; 5 Cornice highlight controls built and tuned with Jasper at `/workbench/cornice-highlight`; 10 Moment details sheet built at `/workbench/details-sheet` and 11 Add-a-mochi flow at `/workbench/add-mochi` (two Sonnet workers, reviewed and checked in a browser; 493 tests); next: Jasper's feedback on 10 and 11 |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -213,3 +213,10 @@ How to run workers, merge their branches and avoid this machine's process limits
   in rows that taper to a mound, oldest at the bottom; a spring per mochi squashes and sways
   it when the scroll speed changes, capped so a fast flick still only wiggles a little. The
   price tag hangs on the basket's front so it stays on the shelf.
+- 2026-11-29: components 10 and 11 built by two Sonnet workers in parallel, then reviewed and
+  merged: the moment details sheet (`/workbench/details-sheet`) and the add-a-mochi flow
+  (`/workbench/add-mochi`). Review fixes: the sheet ran down over the case's cornice (its
+  bench now ends it 12 px above the case), the bench opened at today where the demo life has
+  no mochi, picking a moment did not bring it on screen, and both modules had their own month
+  and weekday names (now from `src/render/dates.ts`). Biome 2.6 lints HTML, so
+  `docs/sketches/` is left out of `pnpm lint`.
