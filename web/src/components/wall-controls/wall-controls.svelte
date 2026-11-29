@@ -59,7 +59,6 @@
   </div>
 
   <div class="grouping">
-    <span class="grouping-label">group by</span>
     {#if view === 'journey'}
       <SegmentedControl
         label="Group the shelves by"
@@ -159,13 +158,11 @@
     line-height: var(--wall-detail-height);
   }
 
+  /* No "group by" label: the choices say it (Jasper, 2026-11-29). */
   .grouping {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 6px;
-    color: var(--wall-ink-soft);
-    font-size: var(--wall-group-label-size);
+    margin-top: var(--wall-grouping-space);
     --wall-seg-font-size: var(--wall-group-font-size);
     --wall-seg-padding: var(--wall-group-padding);
   }
