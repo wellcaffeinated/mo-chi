@@ -26,6 +26,24 @@
   --space-4: 16px;
   --space-5: 24px;
 
+  /* Form fields shared by the add-a-mochi slip and the edit screen (components/form): the
+     names fields and the calendar. A form sets these to match its paper. */
+  --form-ink: var(--color-ink);
+  --form-soft-ink: var(--color-ink-soft);
+  --form-rule: var(--color-line);
+  --form-paper: var(--color-surface);
+  --form-radius: var(--radius-photo);
+  --form-shadow: var(--shadow-soft);
+  --form-font: var(--font-body);
+  --form-label-font: var(--font-body);
+  --form-label-size: 13px;
+  --form-label-weight: 700;
+  --form-chip-bg: var(--color-matcha);
+  --form-chip-edge: transparent;
+  --form-chosen-bg: var(--color-sakura);
+  --form-chosen-edge: var(--color-sakura-deep);
+  --form-new-bg: var(--color-sakura);
+
   --bar-height: 56px;
   --tab-height: 64px;
 
@@ -276,6 +294,11 @@
   --add-submit-ink: var(--ivory-ink);
   --add-error: var(--color-sakura-deep);
   --add-font-input: "Zen Maru Gothic", var(--font-body);
+  /* How tall the input font's capitals stand, as a fraction of its size, as the ruled note
+     sees it: it puts the baseline 7 px above the bottom of a 24 px line. Zen Maru Gothic's
+     real capitals are 0.65, but its ascent and descent are uneven, so 0.625 is what lands the
+     baseline. Re-measure it if the font changes. */
+  --add-note-cap-ratio: 0.625;
   /* The + button the slip comes from, until the app bar has its own. */
   --add-plus-size: 44px;
   --add-plus-bg: var(--ivory-light);

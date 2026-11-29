@@ -9,6 +9,8 @@
   import { tick, untrack } from 'svelte'
   import { moodColour } from '../../lib/mood-colours.ts'
   import { faceLabel, moodFace } from '../../lib/moods.ts'
+  import CalendarField from '../form/calendar-field.svelte'
+  import NamesField from '../form/names-field.svelte'
   import Mochi from '../mochi/mochi.svelte'
   import {
     blankDraft,
@@ -20,7 +22,6 @@
     problemsWith,
     withPrecision,
   } from './mochi-draft.ts'
-  import SlipNames from './slip-names.svelte'
   import type { Suggestions } from './suggestions.ts'
   import { valenceLookup } from './suggestions.ts'
   import { dayFrom, whenInWords } from './when-words.ts'
@@ -73,7 +74,7 @@
   let submitted = $state(false)
   let problems = $state<ReturnType<typeof problemsWith>>([])
   let titleInput: HTMLInputElement | undefined = $state()
-  let dateInput: HTMLInputElement | undefined = $state()
+  let calendar: ReturnType<typeof CalendarField> | undefined = $state()
   let keepWriting: HTMLButtonElement | undefined = $state()
   let preview: ReturnType<typeof Mochi> | undefined = $state()
 
@@ -118,7 +119,7 @@
     draft.date = WHEN_DATES[choice]()
     if (choice === 'today' || choice === 'yesterday') return
     await tick()
-    dateInput?.focus()
+    calendar?.focus()
   }
 
   function pickDate(value: string) {
@@ -161,8 +162,8 @@
     problems = problemsWith(draft, today)
     const first = problems[0]
     if (first) {
-      const target = first.field === 'title' ? titleInput : dateInput
-      target?.focus()
+      if (first.field === 'title') titleInput?.focus()
+      else calendar?.focus()
       return
     }
     submitted = true
@@ -230,37 +231,15 @@
             </button>
           {/each}
         </div>
-        {#if when === 'day'}
-          <input
-            class="write"
-            type="date"
-            aria-label="Day"
+        {#if when === 'day' || when === 'month' || when === 'year'}
+          <CalendarField
+            bind:this={calendar}
+            label="Pick the date"
+            precision={when}
+            value={draft.date}
+            min={`${OLDEST_YEAR}-01-01`}
             max={todayDate}
-            value={draft.date}
-            bind:this={dateInput}
-            oninput={(event) => pickDate(event.currentTarget.value)}
-          />
-        {:else if when === 'month'}
-          <input
-            class="write"
-            type="month"
-            aria-label="Month"
-            max={todayDate.slice(0, 7)}
-            value={draft.date}
-            bind:this={dateInput}
-            oninput={(event) => pickDate(event.currentTarget.value)}
-          />
-        {:else if when === 'year'}
-          <input
-            class="write"
-            type="number"
-            inputmode="numeric"
-            aria-label="Year"
-            min={OLDEST_YEAR}
-            max={today.getFullYear()}
-            value={draft.date}
-            bind:this={dateInput}
-            oninput={(event) => pickDate(event.currentTarget.value)}
+            onchange={pickDate}
           />
         {/if}
         {#if problemFor('date')}
@@ -298,7 +277,7 @@
             {/each}
           </div>
         </div>
-        <SlipNames
+        <NamesField
           id="add-new-mood"
           label="Another feeling"
           known={[]}
@@ -307,15 +286,15 @@
         />
       </fieldset>
 
-      <SlipNames id="add-people" label="Who was there?" known={suggestions.people} bind:values={draft.people} />
-      <SlipNames
+      <NamesField id="add-people" label="Who was there?" known={suggestions.people} bind:values={draft.people} />
+      <NamesField
         id="add-place"
         label="Where?"
         single
         known={suggestions.places}
         bind:values={() => (draft.place ? [draft.place] : []), (next) => (draft.place = next.at(-1) ?? '')}
       />
-      <SlipNames id="add-tags" label="Tags" known={suggestions.tags} bind:values={draft.tags} />
+      <NamesField id="add-tags" label="Tags" known={suggestions.tags} bind:values={draft.tags} />
 
       <div class="field">
         <label for="add-note">A few lines about it</label>
@@ -393,7 +372,23 @@
     animation: slip-down var(--add-slip-come) both;
   }
 
+  /* The slip's paper look for the shared form fields (components/form). */
   .paper {
+    --form-ink: var(--add-slip-ink);
+    --form-soft-ink: var(--add-slip-label);
+    --form-rule: var(--add-slip-rule);
+    --form-paper: var(--add-slip-paper);
+    --form-radius: var(--radius-photo);
+    --form-shadow: var(--add-slip-shadow);
+    --form-font: var(--add-font-input);
+    --form-label-font: var(--font-hand);
+    --form-label-size: 15px;
+    --form-label-weight: 400;
+    --form-chip-bg: var(--add-chip-bg);
+    --form-chip-edge: var(--add-chip-edge);
+    --form-chosen-bg: var(--add-chip-on-bg);
+    --form-chosen-edge: var(--add-chip-on-edge);
+    --form-new-bg: var(--add-new-bg);
     position: relative;
     display: grid;
     gap: var(--space-4);
@@ -464,15 +459,23 @@
     border-bottom-color: var(--add-chip-on-edge);
   }
 
+  /* The note sits on ruled paper: each line's baseline rests on a rule (the way riff-css sets
+     text on a baseline grid). A line box centres the capitals in it, so the baseline is
+     (line - cap height) / 2 above the line's bottom, where the rule is. Pushing the text down
+     by that gap, less the rule's own 1 px, puts the letters' feet on top of the rule. */
   textarea.write {
+    --note-rule-width: 1px;
+    --note-shift: calc((1lh - var(--add-note-cap-ratio) * 1em) / 2 - var(--note-rule-width));
     resize: vertical;
     line-height: 1.5;
-    /* Ruled paper under the lines of the note. */
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0 calc(1.5em - 1px),
-      var(--add-slip-rule) calc(1.5em - 1px) 1.5em
-    );
+    padding-block: var(--note-shift) 0;
+    background:
+      linear-gradient(
+        to bottom,
+        transparent calc(1lh - var(--note-rule-width)),
+        var(--add-slip-rule) 0
+      )
+      0 0 / 100% 1lh repeat-y local;
     border-bottom: none;
   }
 

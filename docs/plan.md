@@ -70,6 +70,13 @@ the app.
 12. **Local first.** Phases 0 to 5 are built and tested against local D1 and R2
     (`wrangler dev` and the Workers vitest pool, no Cloudflare account needed), with a
     fictional demo life as data. Deployment (track D, section 10) is separate.
+13. **Form inputs come from Ark UI** (Jasper, 2026-11-29: bring in a library rather than
+    build them). The date picker and the names fields (chips with suggestions as you type)
+    are Ark UI's headless Svelte components (`@ark-ui/svelte`, by the Chakra UI team, MIT),
+    wrapped once in `web/src/components/form/` and styled by the `--form-*` tokens so each
+    form can match its paper. Ark was chosen over Bits UI because its date picker picks a
+    month or a year on its own (`minView`), which dates with a remembered precision need;
+    Melt UI was ruled out as pre-1.0.
 
 ## 3. Open decisions
 

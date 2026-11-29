@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
+  import CalendarField from '../components/form/calendar-field.svelte'
   import MoodPicker from '../components/mood-picker.svelte'
   import NameField from '../components/name-field.svelte'
   import TopBar from '../components/top-bar.svelte'
@@ -10,6 +11,7 @@
     formFromMoment,
     formToNewInput,
     formToUpdateInput,
+    localToday,
     type MomentFormState,
     toFullDate,
     trimDate,
@@ -20,7 +22,7 @@
 
   let { api, params }: ScreenProps = $props()
 
-  const DATE_INPUT_TYPES = { year: 'number', month: 'month', day: 'date' } as const
+  const OLDEST_DAY = '1900-01-01'
 
   // The id from the URL (edit), or the id of the moment this screen has just created.
   let savedId = $state<string | null>(null)
@@ -51,10 +53,6 @@
   })
 
   const dateValue = $derived(trimDate(form.date, form.precision))
-
-  function onDateInput(value: string): string | null {
-    return value ? toFullDate(value) : null
-  }
 
   function addPhotos(event: Event & { currentTarget: HTMLInputElement }) {
     const files = [...(event.currentTarget.files ?? [])]
@@ -151,14 +149,13 @@
             </button>
           {/each}
         </div>
-        <input
-          type={DATE_INPUT_TYPES[form.precision]}
-          aria-label="Date"
-          required
+        <CalendarField
+          label="Date"
+          precision={form.precision}
           value={dateValue}
-          oninput={(event) => {
-            form.date = onDateInput(event.currentTarget.value) ?? form.date
-          }}
+          min={OLDEST_DAY}
+          max={localToday(new Date())}
+          onchange={(value) => (form.date = toFullDate(value))}
         />
       </fieldset>
 
@@ -246,9 +243,6 @@
     color: var(--color-ink-soft);
   }
   input[type='text'],
-  input[type='number'],
-  input[type='date'],
-  input[type='month'],
   textarea {
     width: 100%;
     padding: var(--space-3);

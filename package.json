@@ -24,6 +24,8 @@
     "smoke": "node scripts/smoke.ts"
   },
   "dependencies": {
+    "@ark-ui/svelte": "5.25.2",
+    "@internationalized/date": "^3.12.4",
     "@modelcontextprotocol/server": "2.4.0",
     "agents": "0.34.1",
     "dompurify": "3.4.18",
