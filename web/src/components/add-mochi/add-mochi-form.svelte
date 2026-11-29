@@ -8,7 +8,7 @@
   // and hands the finished draft to `onsubmit`; nothing here talks to the API.
   import { tick, untrack } from 'svelte'
   import { moodColour } from '../../lib/mood-colours.ts'
-  import { chipMoods, faceLabel, moodFace } from '../../lib/moods.ts'
+  import { chipMoods, flavourLabel, moodFace } from '../../lib/moods.ts'
   import CalendarField from '../form/calendar-field.svelte'
   import NamesField from '../form/names-field.svelte'
   import Mochi from '../mochi/mochi.svelte'
@@ -85,10 +85,7 @@
   const moodChips = $derived(chipMoods(suggestions.moods))
   const moodNames = $derived(suggestions.moods.map((mood) => mood.name))
   const felt = $derived(feltMoods(draft.moods, valenceOf))
-  const previewLabel = $derived.by(() => {
-    const face = moodFace(felt)
-    return face === null ? 'a plain mochi' : `a ${faceLabel(face)} mochi`
-  })
+  const previewLabel = $derived(flavourLabel(moodFace(felt)))
   const wordsForWhen = $derived(whenInWords(draft.date, today))
   const problemFor = (field: DraftField) => problems.find((problem) => problem.field === field)
 

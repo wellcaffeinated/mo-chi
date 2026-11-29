@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { chipMoods, faceLabel } from './moods.ts'
+import { chipMoods, faceLabel, flavourLabel } from './moods.ts'
 
 describe('chipMoods', () => {
   it('keeps the six most used, in order', () => {
     const moods = ['happy', 'calm', 'sad', 'tired', 'proud', 'scared', 'excited', 'bored']
     expect(chipMoods(moods)).toEqual(moods.slice(0, 6))
     expect(chipMoods(['happy'])).toEqual(['happy'])
+  })
+})
+
+describe('flavourLabel', () => {
+  it('says how the mochi turned out, from burnt to fresh, and plain with no mood', () => {
+    expect(([1, 2, 3, 4, 5] as const).map(flavourLabel)).toEqual([
+      'a burnt mochi',
+      'a stale mochi',
+      'a bland mochi',
+      'a sweet mochi',
+      'a fresh mochi',
+    ])
+    expect(flavourLabel(null)).toBe('a plain mochi')
   })
 })
 
