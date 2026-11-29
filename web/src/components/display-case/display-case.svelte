@@ -640,8 +640,11 @@
     pointer-events: none;
   }
 
-  /* Indigo cloth in soft vertical folds, leaning with the wind. */
+  /* Indigo cloth in soft vertical folds, leaning with the wind. The folds are the curtain's
+     colour darkened and lightened, so one colour retunes it. */
   .curtain {
+    --curtain-dark: color-mix(in srgb, var(--curtain), black var(--curtain-fold-shade));
+    --curtain-light: color-mix(in srgb, var(--curtain), white var(--curtain-fold-light));
     position: absolute;
     top: 0;
     bottom: 0;

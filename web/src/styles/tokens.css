@@ -100,9 +100,10 @@
   --glass-shelf: rgb(255 255 255 / 55%);
   --glass-shine: rgb(255 255 255 / 15%);
   --glass-back-shade: rgb(35 26 32 / 30%);
+  /* The curtain past today; the case darkens and lightens it for the folds. */
   --curtain: #2f4470;
-  --curtain-dark: #233457;
-  --curtain-light: #3d5687;
+  --curtain-fold-shade: 24%;
+  --curtain-fold-light: 10%;
   --sign-paper: #fbfaf6;
   /* The thread every sign hangs by: light hay (Jasper, 2026-11-28). */
   --sign-thread: #c09a45;

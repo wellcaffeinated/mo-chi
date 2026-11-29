@@ -4,6 +4,7 @@
   import type { ScreenProps } from '../../../lib/screens.ts'
   import BenchGroup from '../../../workbench/controls/bench-group.svelte'
   import BenchLayout from '../../../workbench/controls/bench-layout.svelte'
+  import ColourField from '../../../workbench/controls/colour-field.svelte'
   import RangeField from '../../../workbench/controls/range-field.svelte'
   import SelectField from '../../../workbench/controls/select-field.svelte'
   import ToggleField from '../../../workbench/controls/toggle-field.svelte'
@@ -112,6 +113,7 @@
     // default, or they are hard to notice. How often: Jasper's choice, 2026-11-28.
     glanceSeconds: 7,
     glanceAmount: 2.5,
+    curtain: '#2f4470',
   }
 
   let grouping = $state(DEFAULTS.grouping)
@@ -132,6 +134,7 @@
   let wakeAtMiddle = $state(DEFAULTS.wakeAtMiddle)
   let glanceSeconds = $state(DEFAULTS.glanceSeconds)
   let glanceAmount = $state(DEFAULTS.glanceAmount)
+  let curtain = $state(DEFAULTS.curtain)
   const glanceTuning = $derived({
     'glance-left': { speed: 1, amount: glanceAmount },
     'glance-right': { speed: 1, amount: glanceAmount },
@@ -250,6 +253,7 @@
       wakeAtMiddle,
       glanceSeconds,
       glanceAmount,
+      curtain,
     }
     const changed = Object.fromEntries(
       Object.entries(now).filter(([name, value]) => DEFAULTS[name as keyof typeof DEFAULTS] !== value),
@@ -311,6 +315,7 @@
     <BenchGroup title="Scene">
       <SelectField label="width" bind:value={sceneWidth} options={SCENE_OPTIONS} />
       <SelectField label="case finish" bind:value={finish} options={FINISH_OPTIONS} />
+      <ColourField label="curtain" bind:value={curtain} />
     </BenchGroup>
 
     <BenchGroup title="Feedback">
@@ -327,7 +332,12 @@
     </p>
     <div class="scene" bind:this={sceneElement} bind:clientWidth={sceneClientWidth} style:width={SCENE_WIDTHS[sceneWidth]}>
       <div class="outside"></div>
-      <div class="case-holder" style={finishStyle} style:--case-perspective={`${perspective}px`}>
+      <div
+        class="case-holder"
+        style={finishStyle}
+        style:--case-perspective={`${perspective}px`}
+        style:--curtain={curtain}
+      >
         <DisplayCase
           bind:this={displayCase}
           bind:offset
