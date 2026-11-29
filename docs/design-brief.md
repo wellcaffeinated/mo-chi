@@ -112,13 +112,13 @@ on the journey", which switches view, glides to its date and rolls its shelf int
   The plan buckets the average into five faces (used for the temperament bands below);
   the mochi draws its face from the value itself (mouth curve, eye shape, how far the eyes
   look down, blush, worried brows on heavy days) so every step looks a little different.
-  A plain face when no mood has a valence. Dark mochi (average -3 or lower) get a light
-  face so it stays visible.
+  A plain face when no mood has a valence. The face is always dark ink, so the -5 grey
+  stays light enough for it to show.
 - **Colour** comes from valence on one scale, blended smoothly between these stops:
 
   | Valence | -5 | | 0 | | +5 |
   |---|---|---|---|---|---|
-  | Colour | charcoal | blue | white | light red | yellow |
+  | Colour | soft grey | blue | white | light red | yellow |
 
   The in-between stops sit at about -2.5 and +2.5. Exact shades are drafts.
 - **Mixed feelings show as a gradient.** A moment with several moods is coloured by a

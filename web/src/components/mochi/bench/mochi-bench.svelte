@@ -30,7 +30,7 @@
     { name: 'three moods', moods: [{ valence: -3 }, { valence: 0 }, { valence: 4 }] },
   ]
   const COLOUR_STOPS = [
-    { variable: '--valence-colour-minus-5', label: '-5 charcoal' },
+    { variable: '--valence-colour-minus-5', label: '-5 grey' },
     { variable: '--valence-colour-minus-2-5', label: '-2.5 blue' },
     { variable: '--valence-colour-0', label: '0 white' },
     { variable: '--valence-colour-plus-2-5', label: '+2.5 light red' },

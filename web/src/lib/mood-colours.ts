@@ -8,7 +8,7 @@ interface ColourStop {
   colour: string
 }
 
-// charcoal, blue, white, light red, yellow (design brief, "The mochi")
+// soft grey, blue, white, light red, yellow (design brief, "The mochi")
 export const VALENCE_COLOUR_STOPS: readonly ColourStop[] = [
   { valence: -5, colour: 'var(--valence-colour-minus-5)' },
   { valence: -2.5, colour: 'var(--valence-colour-minus-2-5)' },
@@ -58,7 +58,7 @@ function byValence(left: FeltMood, right: FeltMood): number {
 }
 
 // Each colour holds a band of its own and blends into the next over this share of a band,
-// so far-apart moods (charcoal and yellow) both stay visible instead of averaging to mud.
+// so far-apart moods (grey and yellow) both stay visible instead of averaging to mud.
 const BLEND_SHARE_OF_BAND = 0.6
 const DEFAULT_FILL_ANGLE = 105
 

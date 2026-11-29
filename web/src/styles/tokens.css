@@ -29,9 +29,9 @@
   --bar-height: 56px;
   --tab-height: 64px;
 
-  /* Feeling colours by valence (design brief, "The mochi"): charcoal, blue, white, light
+  /* Feeling colours by valence (design brief, "The mochi"): soft grey, blue, white, light
      red, yellow. lib/mood-colours.ts blends between these stops. Drafts. */
-  --valence-colour-minus-5: #4d4a52;
+  --valence-colour-minus-5: #948f99;
   --valence-colour-minus-2-5: #a8c5e6;
   --valence-colour-0: #fbf8f6;
   --valence-colour-plus-2-5: #f5b8b1;
@@ -40,7 +40,6 @@
 
   /* The mochi (components/mochi). */
   --mochi-ink: #4a3340;
-  --mochi-ink-on-dark: #f4ede9;
   --mochi-blush: rgb(236 116 140 / 55%);
   --mochi-tear: #9cc7ee;
   /* The shine is the mochi's own colour mixed with this much white, never pure white. */

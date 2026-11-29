@@ -75,9 +75,6 @@
     onglance,
   }: Props = $props()
 
-  // At or below this average valence the mochi is dark enough to need a light face.
-  // Valence-based, so a colour the user picks later will need its own contrast check.
-  const LIGHT_INK_AT_OR_BELOW = -3
   const FLOAT_SETTLE_MS = 280
   const MILLISECONDS_PER_SECOND = 1000
 
@@ -98,7 +95,6 @@
   )
   const behaviour = $derived(behaviourFor(feeling))
   const reduced = $derived(reduceMotion ?? prefersReducedMotion.current)
-  const usesLightInk = $derived(feeling.average !== null && feeling.average <= LIGHT_INK_AT_OR_BELOW)
 
   let motionElement: HTMLElement | undefined = $state()
   let floatElement: HTMLElement | undefined = $state()
@@ -239,7 +235,6 @@
   style:--tilt={`${quirks.tilt}deg`}
   style:--lopsided={`${quirks.lopsided}%`}
   style:--face-shift={`${(quirks.faceShift / 40) * 100}%`}
-  style:--mochi-face-ink={usesLightInk ? 'var(--mochi-ink-on-dark)' : undefined}
   onclick={select}
 >
   <span class="shade"></span>
