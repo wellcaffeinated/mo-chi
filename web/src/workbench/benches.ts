@@ -12,6 +12,12 @@ export const BENCHES: readonly Bench[] = [
     summary: 'Faces, colours, quirks, poses and every motion, tuned from valence.',
   },
   {
+    path: '/workbench/mochi-pile',
+    name: 'Mochi pile',
+    summary:
+      'The counter in "all" mode: moments close in time pile up, tuned from sketch X\'s rules.',
+  },
+  {
     path: '/workbench/display-case',
     name: 'Display case and shelves',
     summary:

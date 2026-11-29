@@ -12,7 +12,7 @@
   import { type GroupKind, groupMoments } from '../../../lib/groups.ts'
   import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
   import { createTimeTrack, decimalYear, decimalYearOf } from '../../../lib/time-track.ts'
-  import Mochi from '../../mochi/mochi.svelte'
+  import MochiPile from '../../mochi-pile/mochi-pile.svelte'
   import type { CaseShelfData } from '../case-shelf.svelte'
   import DisplayCase, { DEFAULT_SNAP } from '../display-case.svelte'
   import { maxRoll } from '../shelf-roll.ts'
@@ -88,7 +88,6 @@
   // Today starts this far from the left of the screen, so the curtain shows beside it.
   const TODAY_FROM_LEFT = 160
   const NUDGE = { within: 26, by: 24 }
-  const COUNTER_MOCHI_SIZE = 42
   const MILLISECONDS_PER_SECOND = 1000
 
   const DEFAULTS = {
@@ -174,15 +173,7 @@
       }),
     }))
   })
-  const counterSpots = $derived(
-    grouping === 'all'
-      ? placeAlongShelf(DEMO_MOMENTS.map(toCaseMochi), {
-          xOf: (item) => track.xOf(decimalYear(momentById.get(item.id)?.date ?? '2000')),
-          nudgeWithin: NUDGE.within,
-          nudgeBy: NUDGE.by,
-        })
-      : [],
-  )
+  const counterMochi = DEMO_MOMENTS.map(toCaseMochi)
   const floating = $derived(highlightMatches(highlight, DEMO_MOMENTS))
   const rulerMochi: RulerMochi[] = DEMO_MOMENTS.map((moment) => ({
     id: moment.id,
@@ -378,18 +369,16 @@
             />
           {/snippet}
           {#snippet counter()}
-            {#each counterSpots as spot (spot.item.id)}
-              <div class="counter-spot" style:left={`${spot.x}px`}>
-                <Mochi
-                  moods={spot.item.moods}
-                  seed={spot.item.id}
-                  size={COUNTER_MOCHI_SIZE}
-                  {reduceMotion}
-                  pose={spot.item.id === selectedId ? 'selected' : floating === null ? 'resting' : floating.has(spot.item.id) ? 'floating' : 'dimmed'}
-                  onselect={() => (selectedId = spot.item.id)}
-                />
-              </div>
-            {/each}
+            {#if grouping === 'all'}
+              <MochiPile
+                moments={counterMochi}
+                xOf={(item) => track.xOf(decimalYear(momentById.get(item.id)?.date ?? '2000'))}
+                {reduceMotion}
+                {floating}
+                {selectedId}
+                onselect={(id) => (selectedId = id)}
+              />
+            {/if}
           {/snippet}
         </DisplayCase>
       </div>
@@ -399,7 +388,7 @@
       {#if selected}Tapped: {selected.title} ({selected.date}).{/if}
     </p>
     {#if grouping === 'all'}
-      <p class="reading">In "all" mode the counter mochi are a plain row for now; piling is component 2.</p>
+      <p class="reading">In "all" mode the mochi pile up on the counter where moments are close in time (tune it on the mochi pile bench).</p>
     {/if}
   </section>
 </BenchLayout>
@@ -470,11 +459,5 @@
     left: 0;
     right: 0;
     bottom: 0;
-  }
-
-  .counter-spot {
-    position: absolute;
-    bottom: 0;
-    translate: -50% 0;
   }
 </style>

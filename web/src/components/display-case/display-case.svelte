@@ -448,6 +448,7 @@
     bottom: 100%;
     height: var(--case-counter-height);
     overflow: hidden;
+    /* Taps pass through to what is behind; what sits on the counter turns them back on for itself. */
     pointer-events: none;
   }
 
@@ -457,14 +458,6 @@
     translate: calc(-1 * var(--case-offset)) 0;
   }
 
-  .counter-strip > :global(*) {
-    pointer-events: auto;
-  }
-
-  /* The month names sit on the counter's front edge, under any mochi on the counter. */
-  .counter-strip > .months {
-    pointer-events: none;
-  }
 
   .months span {
     position: absolute;

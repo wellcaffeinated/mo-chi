@@ -20,6 +20,8 @@
   import DisplayCase, { DEFAULT_SNAP } from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
   import Mochi from '../../mochi/mochi.svelte'
+  import MochiPile from '../../mochi-pile/mochi-pile.svelte'
+  import { DEFAULT_PILE } from '../../mochi-pile/pile-spots.ts'
   import ShopFront from '../../shop-front/shop-front.svelte'
   import { slotWidthOf } from '../../shop-front/shop-windows.ts'
   import AddMochiForm from '../add-mochi-form.svelte'
@@ -70,7 +72,6 @@
   const STILL_TO_COME = 360
   const TODAY_FROM_LEFT = 160
   const NUDGE = { within: 26, by: 24 }
-  const COUNTER_MOCHI_SIZE = 42
   const WINDOWS_PER_YEAR = 6
   const WALL_BETWEEN_WINDOWS = 10
   const WINDOW_TOP = 112
@@ -146,11 +147,7 @@
       }),
     }))
   })
-  const counterSpots = $derived(
-    lowered
-      ? placeAlongShelf(moments.map(toCaseMochi), { xOf: (item) => item.x, nudgeWithin: NUDGE.within, nudgeBy: NUDGE.by })
-      : [],
-  )
+  const counterMochi = $derived(lowered ? moments.map(toCaseMochi) : [])
 
   function toCaseMochi(moment: DemoMoment) {
     const isNew = moment.id === newestId
@@ -526,19 +523,15 @@
           }}
         >
           {#snippet counter()}
-            {#each counterSpots as spot (spot.item.id)}
-              <div class="counter-spot" style:left={`${spot.x}px`}>
-                <Mochi
-                  moods={spot.item.moods}
-                  seed={spot.item.id}
-                  size={COUNTER_MOCHI_SIZE}
-                  {reduceMotion}
-                  label={spot.item.label}
-                  pose={spot.item.id === selectedId ? 'selected' : 'resting'}
-                  onselect={() => (selectedId = spot.item.id)}
-                />
-              </div>
-            {/each}
+            {#if lowered}
+              <MochiPile
+                moments={counterMochi}
+                xOf={(item) => item.x}
+                {reduceMotion}
+                {selectedId}
+                onselect={(id) => (selectedId = id)}
+              />
+            {/if}
           {/snippet}
         </DisplayCase>
       </div>
@@ -549,7 +542,7 @@
             bind:this={fallerMochi}
             moods={faller.moment.moods}
             seed={faller.moment.id}
-            size={lowered ? COUNTER_MOCHI_SIZE : CASE.mochiSize}
+            size={lowered ? DEFAULT_PILE.mochiSize : CASE.mochiSize}
             {reduceMotion}
             label="Falling into place"
           />
@@ -682,12 +675,6 @@
     left: 0;
     right: 0;
     bottom: 0;
-  }
-
-  .counter-spot {
-    position: absolute;
-    bottom: 0;
-    translate: -50% 0;
   }
 
   /* While its stand-in falls, the real new mochi waits in its place, out of sight. */
