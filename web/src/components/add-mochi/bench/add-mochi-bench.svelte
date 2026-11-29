@@ -5,6 +5,7 @@
   // view, and the mochi drops in from above, lands with a squash and ends selected.
   import { untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
+  import { resizePhoto } from '../../../lib/photo-resize.ts'
   import { type GroupKind, groupMoments } from '../../../lib/groups.ts'
   import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
   import type { ScreenProps } from '../../../lib/screens.ts'
@@ -17,6 +18,7 @@
   import ToggleField from '../../../workbench/controls/toggle-field.svelte'
   import { DEMO_MOMENTS, type DemoMoment } from '../../display-case/bench/demo-moments.ts'
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
+  import DetailsSheet from '../../details-sheet/details-sheet.svelte'
   import DisplayCase, { DEFAULT_SNAP } from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
   import Mochi from '../../mochi/mochi.svelte'
@@ -33,11 +35,15 @@
     shelfIndexOf,
   } from '../arrival.ts'
   import {
+    type AddedMoment,
     blankDraft,
     draftToDemoMoment,
     draftToNewMoment,
     type MochiDraft,
   } from '../mochi-draft.ts'
+  import type { ResizePhoto } from '../prepare-photo.ts'
+  import { createMochiSaver, describeProgress } from '../save-mochi.ts'
+  import { createFakeApi } from './fake-api.ts'
   import { suggestionsFromMoments, valenceLookup } from '../suggestions.ts'
   import { dayFrom } from '../when-words.ts'
   import type { NewMomentInput } from '../../../../../src/contracts.ts'
@@ -78,7 +84,8 @@
   const ABOVE_LOWERED_COUNTER = 20
   const GROUND_SHOWING = 40
   const IDLE_EVERY_MS = 1500
-  const PHOTOS_NOTE_MS = 2600
+  // The details sheet hangs from just under where the wall controls will be, and stays above the case.
+  const SHEET = { pinTop: 48, threadHeight: 24, gapAboveCase: 12 }
   // How long the slip's leaving animation runs (--add-slip-go in tokens.css).
   const SLIP_LEAVE_MS = 260
   // How the new mochi is named in the case, so the bench can find it and hide it while its
@@ -94,6 +101,9 @@
     dropHeight: DEFAULT_ARRIVAL_TIMES.dropHeight,
     dropSpeed: DEFAULT_ARRIVAL_TIMES.dropSpeed,
     formCloseMs: DEFAULT_ARRIVAL_TIMES.formCloseMs,
+    uploadMs: 800,
+    failUploadNumber: 0,
+    resizeMs: 0,
   }
 
   let grouping = $state(DEFAULTS.grouping)
@@ -104,6 +114,10 @@
   let dropHeight = $state(DEFAULTS.dropHeight)
   let dropSpeed = $state(DEFAULTS.dropSpeed)
   let formCloseMs = $state(DEFAULTS.formCloseMs)
+  let uploadMs = $state(DEFAULTS.uploadMs)
+  let failUploadNumber = $state(DEFAULTS.failUploadNumber)
+  let resizeMs = $state(DEFAULTS.resizeMs)
+  let resizeFails = $state(false)
   let sceneWidth: SceneWidth = $state('phone')
   let motionPreference: MotionPreference = $state('system')
   let copied = $state(false)
@@ -116,7 +130,7 @@
 
   // ---- the moments: the demo life, and what has been added ----
 
-  let added: DemoMoment[] = $state([])
+  let added: AddedMoment[] = $state([])
   let addedCount = 0
   const moments = $derived<readonly DemoMoment[]>([...DEMO_MOMENTS, ...added])
   const suggestions = suggestionsFromMoments(DEMO_MOMENTS)
@@ -207,7 +221,13 @@
   let formKey = $state(0)
   let prefill: MochiDraft | undefined = $state()
   let lastInput: NewMomentInput | null = $state(null)
-  let photosNote = $state(false)
+  // The details sheet, opened by tapping a mochi in the case.
+  let openId: string | null = $state(null)
+  const opened = $derived(moments.find((moment) => moment.id === openId) ?? null)
+  // What saving the last mochi has said so far, one line per step.
+  let progressLines: string[] = $state([])
+  let retry: (() => Promise<void>) | null = $state(null)
+  let saving = $state(false)
 
   const PRESETS = {
     title: { label: 'just a title', draft: () => ({ ...blankDraft(today), title: 'A quiet cup of tea' }) },
@@ -221,6 +241,7 @@
         place: 'Kinton',
         tags: ['food', 'friends'],
         note: 'The broth was **so good**.\n\n- we shared the gyoza\n- walked home slowly',
+        photos: [],
       }),
     },
     past: {
@@ -272,10 +293,14 @@
     }, reduceMotion ? 0 : SLIP_LEAVE_MS)
   }
 
-  function showPhotosNote() {
-    photosNote = true
-    setTimeout(() => (photosNote = false), PHOTOS_NOTE_MS)
+  // The debug control for the resizing: slow it to see "preparing", or fail it to see a failed photo.
+  const resize: ResizePhoto = async (file) => {
+    await wait(resizeMs)
+    if (resizeFails) throw new Error('Told to fail by the bench.')
+    return resizePhoto(file)
   }
+
+  const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
   function handIn(draft: MochiDraft) {
     lastInput = draftToNewMoment(draft)
@@ -283,7 +308,39 @@
     const moment = draftToDemoMoment(draft, { id: `added-${addedCount}`, valenceOf })
     addMoment(moment)
     arrival?.start(moment)
+    saveBehindTheSlip(draft, moment.id)
   }
+
+  // The uploads run after the slip has gone, against a fake api, and report as lines of text.
+  function saveBehindTheSlip(draft: MochiDraft, momentId: string) {
+    progressLines = []
+    retry = null
+    const saver = createMochiSaver({
+      api: createFakeApi({ uploadMs: () => uploadMs, failUploadNumber, wait, newMomentId: () => momentId }),
+      draft,
+      onProgress: (progress) => (progressLines = [...progressLines, describeProgress(progress)]),
+    })
+    async function run() {
+      saving = true
+      retry = null
+      const result = await saver.run()
+      saving = false
+      const unfinished = result.status === 'not-created' || result.failedPhotos.length > 0
+      progressLines = [...progressLines, unfinished ? 'Not everything was saved.' : 'All saved.']
+      if (unfinished) retry = run
+    }
+    run()
+  }
+
+  // The new mochi's pictures are the slip's preview URLs, kept alive for the details sheet.
+  function revokePhotos(moments: readonly AddedMoment[]) {
+    for (const moment of moments) {
+      for (const photo of moment.photos) {
+        if (photo.url) URL.revokeObjectURL(photo.url)
+      }
+    }
+  }
+  $effect(() => () => revokePhotos(added))
 
   function addMoment(moment: DemoMoment) {
     const year = Math.floor(decimalYear(moment.date))
@@ -295,9 +352,23 @@
     added = [...added, moment]
   }
 
+  function openDetails(id: string) {
+    selectedId = id
+    openId = id
+  }
+
+  function closeDetails() {
+    openId = null
+    selectedId = null
+  }
+
   function removeAdded() {
     arrival?.cancel()
+    revokePhotos(added)
     added = []
+    openId = null
+    progressLines = []
+    retry = null
     selectedId = null
     firstYear = demoFirstYear
     startInThePast()
@@ -412,7 +483,7 @@
   }
 
   async function copySettings() {
-    const now = { grouping, startYearsBack, glideMinMs, glideMaxMs, dropDelayMs, dropHeight, dropSpeed, formCloseMs }
+    const now = { grouping, startYearsBack, glideMinMs, glideMaxMs, dropDelayMs, dropHeight, dropSpeed, formCloseMs, uploadMs, failUploadNumber, resizeMs }
     const defaults: Record<string, unknown> = DEFAULTS
     const changed = Object.fromEntries(Object.entries(now).filter(([name, value]) => defaults[name] !== value))
     await navigator.clipboard.writeText(JSON.stringify(changed, null, 2))
@@ -458,6 +529,14 @@
       <p class="reading">A glide takes longer the further it goes, between the shortest and the longest. A higher drop takes longer, by its square root.</p>
     </BenchGroup>
 
+    <BenchGroup title="Photos">
+      <RangeField label="resizing takes" bind:value={resizeMs} min={0} max={5000} step={100} unit="ms" />
+      <ToggleField label="resizing fails" bind:checked={resizeFails} />
+      <RangeField label="each upload takes" bind:value={uploadMs} min={0} max={4000} step={100} unit="ms" />
+      <RangeField label="fail this upload (0 for none)" bind:value={failUploadNumber} min={0} max={6} />
+      <p class="reading">Picking works for real, in the browser. The failed upload fails once, and "retry photos" then lets it through.</p>
+    </BenchGroup>
+
     <BenchGroup title="Scene">
       <SelectField label="width" bind:value={sceneWidth} options={SCENE_OPTIONS} />
       <SelectField label="motion" bind:value={motionPreference} options={MOTION_PREFERENCE_OPTIONS} />
@@ -468,6 +547,17 @@
         <pre class="json">{JSON.stringify(lastInput, null, 2)}</pre>
       {:else}
         <p class="reading">Nothing added yet.</p>
+      {/if}
+    </BenchGroup>
+
+    <BenchGroup title="Saving the last mochi (fake api)">
+      {#if progressLines.length > 0}
+        <pre class="json">{progressLines.join('\n')}</pre>
+      {:else}
+        <p class="reading">Nothing saved yet.</p>
+      {/if}
+      {#if retry}
+        <button type="button" onclick={retry} disabled={saving}>retry photos</button>
       {/if}
     </BenchGroup>
 
@@ -519,7 +609,7 @@
             idle: scheduler,
             floating: null,
             selectedId,
-            onselect: (id) => (selectedId = id),
+            onselect: openDetails,
           }}
         >
           {#snippet counter()}
@@ -529,7 +619,7 @@
                 xOf={(item) => item.x}
                 {reduceMotion}
                 {selectedId}
-                onselect={(id) => (selectedId = id)}
+                onselect={openDetails}
               />
             {/if}
           {/snippet}
@@ -559,13 +649,20 @@
             leaving={formLeaving}
             onsubmit={handIn}
             oncancel={putSlipAway}
-            onaddphotos={showPhotosNote}
+            {resize}
           />
         {/key}
       {/if}
-      {#if photosNote}
-        <p class="note" role="status">Photos are not connected in the workbench.</p>
-      {/if}
+      <DetailsSheet
+        moment={opened}
+        onclose={closeDetails}
+        {reduceMotion}
+        placement={{
+          top: SHEET.pinTop,
+          threadHeight: SHEET.threadHeight,
+          maxHeight: (lowered ? loweredCaseTop : shelvedCaseTop) - SHEET.pinTop - SHEET.threadHeight - SHEET.gapAboveCase,
+        }}
+      />
     </div>
     <p class="reading">
       {moments.length} mochi{added.length > 0 ? `, ${added.length} added` : ''}.
@@ -687,19 +784,5 @@
     z-index: 8;
     transform-origin: 50% 100%;
     pointer-events: none;
-  }
-
-  .note {
-    position: absolute;
-    left: 50%;
-    bottom: 80px;
-    z-index: 40;
-    translate: -50% 0;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-ink);
-    color: var(--color-surface);
-    font-size: 13px;
-    white-space: nowrap;
   }
 </style>

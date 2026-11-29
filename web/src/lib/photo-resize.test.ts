@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitWithin, jpegFilename } from './photo-resize.ts'
+import { fitWithin, isWithinUploadLimit, jpegFilename, MAX_PHOTO_BYTES } from './photo-resize.ts'
 
 describe('fitWithin', () => {
   it('leaves small photos alone', () => {
@@ -22,5 +22,12 @@ describe('jpegFilename', () => {
     expect(jpegFilename('IMG_001.HEIC')).toBe('IMG_001.jpg')
     expect(jpegFilename('trip.final.png')).toBe('trip.final.jpg')
     expect(jpegFilename('noext')).toBe('noext.jpg')
+  })
+})
+
+describe('isWithinUploadLimit', () => {
+  it('allows up to 20 MB and no more', () => {
+    expect(isWithinUploadLimit({ size: MAX_PHOTO_BYTES })).toBe(true)
+    expect(isWithinUploadLimit({ size: MAX_PHOTO_BYTES + 1 })).toBe(false)
   })
 })

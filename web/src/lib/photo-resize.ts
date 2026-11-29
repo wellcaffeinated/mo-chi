@@ -3,6 +3,10 @@
 export const MAX_PHOTO_SIDE = 2560
 export const PHOTO_JPEG_QUALITY = 0.85
 
+// The server refuses more than this (MAX_UPLOAD_BYTES in wrangler.jsonc), so a photo that is
+// still bigger after shrinking is turned down on the slip, not after the mochi is saved.
+export const MAX_PHOTO_BYTES = 20 * 1024 * 1024
+
 export interface Size {
   width: number
   height: number
@@ -17,6 +21,10 @@ export function fitWithin(source: Size, maxSide: number = MAX_PHOTO_SIDE): Size 
     width: Math.max(1, Math.round(source.width * scale)),
     height: Math.max(1, Math.round(source.height * scale)),
   }
+}
+
+export function isWithinUploadLimit(blob: Pick<Blob, 'size'>): boolean {
+  return blob.size <= MAX_PHOTO_BYTES
 }
 
 export function jpegFilename(original: string): string {

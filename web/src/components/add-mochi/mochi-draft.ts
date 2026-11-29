@@ -7,6 +7,18 @@ import type { FeltMood } from '../../lib/feeling.ts'
 import { localToday, toFullDate, trimDate } from '../../lib/moment-form.ts'
 import type { DemoMoment } from '../display-case/bench/demo-moments.ts'
 
+/**
+ * A photo on the slip. It is being prepared (shrunk in the browser) until it is ready to be
+ * uploaded, or it failed and says why; a ready photo always has its blob and a failed one
+ * always has its problem.
+ */
+export type DraftPhoto =
+  | { status: 'preparing'; id: string; filename: string }
+  | { status: 'ready'; id: string; filename: string; blob: Blob; previewUrl: string }
+  | { status: 'failed'; id: string; filename: string; problem: string }
+
+export type ReadyPhoto = Extract<DraftPhoto, { status: 'ready' }>
+
 export interface MochiDraft {
   title: string
   /** YYYY, YYYY-MM or YYYY-MM-DD: its length is the precision. */
@@ -17,6 +29,7 @@ export interface MochiDraft {
   place: string
   tags: string[]
   note: string
+  photos: DraftPhoto[]
 }
 
 export function blankDraft(today: Date): MochiDraft {
@@ -28,6 +41,7 @@ export function blankDraft(today: Date): MochiDraft {
     place: '',
     tags: [],
     note: '',
+    photos: [],
   }
 }
 
@@ -48,7 +62,7 @@ export function withPrecision(date: string, precision: DatePrecision, today: Dat
   return now.startsWith(date) ? now : toFullDate(date)
 }
 
-export type DraftField = 'title' | 'date'
+export type DraftField = 'title' | 'date' | 'photos'
 
 export interface DraftProblem {
   field: DraftField
@@ -57,6 +71,8 @@ export interface DraftProblem {
 
 const TITLE_PROBLEM = 'Give the mochi a few words, so you know which one it is.'
 const DATE_PROBLEM = 'That is not a day yet. Pick a day, a month or a year.'
+const PHOTOS_PREPARING_PROBLEM = 'A photo is still being got ready. Give it a moment.'
+const PHOTOS_FAILED_PROBLEM = 'A photo did not work. Take it off to add the mochi, or add it again.'
 const FUTURE_PROBLEM = 'That day has not come yet. A mochi is a moment that has happened.'
 
 /** What stops the draft being added; empty when it is fine. */
@@ -69,7 +85,29 @@ export function problemsWith(draft: MochiDraft, today: Date): DraftProblem[] {
   } else if (isAfter(draft.date, localToday(today))) {
     problems.push({ field: 'date', message: FUTURE_PROBLEM })
   }
+  if (draft.photos.some(isPreparing)) {
+    problems.push({ field: 'photos', message: PHOTOS_PREPARING_PROBLEM })
+  } else if (draft.photos.some(isFailed)) {
+    problems.push({ field: 'photos', message: PHOTOS_FAILED_PROBLEM })
+  }
   return problems
+}
+
+const isPreparing = (photo: DraftPhoto) => photo.status === 'preparing'
+const isFailed = (photo: DraftPhoto) => photo.status === 'failed'
+
+/** The photos that are ready to upload, in the order they were picked. */
+export function readyPhotos(draft: Pick<MochiDraft, 'photos'>): ReadyPhoto[] {
+  return draft.photos.filter((photo): photo is ReadyPhoto => photo.status === 'ready')
+}
+
+/** The photo with the same id swapped for `next`; unchanged when it is no longer on the slip. */
+export function replacePhoto(photos: readonly DraftPhoto[], next: DraftPhoto): DraftPhoto[] {
+  return photos.map((photo) => (photo.id === next.id ? next : photo))
+}
+
+export function withoutPhoto(photos: readonly DraftPhoto[], id: string): DraftPhoto[] {
+  return photos.filter((photo) => photo.id !== id)
 }
 
 /** A date is in the future when its start (the first of its month or year) is after today. */
@@ -91,6 +129,7 @@ function normalised(draft: MochiDraft) {
     place: draft.place.trim(),
     tags: cleanNames(draft.tags),
     note: draft.note.trim(),
+    photos: draft.photos.map((photo) => photo.id),
   }
 }
 
@@ -116,11 +155,16 @@ export function draftToNewMoment(draft: MochiDraft): NewMomentInput {
   }
 }
 
+/** A demo moment whose photos can carry the picture itself, as the details sheet shows it. */
+export type AddedMoment = Omit<DemoMoment, 'photos'> & {
+  photos: { caption: string; url?: string }[]
+}
+
 /** The bench's moment, given each known mood's valence (a new mood has none). */
 export function draftToDemoMoment(
   draft: MochiDraft,
   options: { id: string; valenceOf: (moodName: string) => number | null },
-): DemoMoment {
+): AddedMoment {
   const input = draftToNewMoment(draft)
   return {
     id: options.id,
@@ -131,7 +175,7 @@ export function draftToDemoMoment(
     people: input.people ?? [],
     place: input.place ?? null,
     note: input.note ?? '',
-    photos: [],
+    photos: readyPhotos(draft).map((photo) => ({ caption: '', url: photo.previewUrl })),
     highlight: false,
   }
 }
