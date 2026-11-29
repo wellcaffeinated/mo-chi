@@ -1,5 +1,5 @@
 // Phone-sized screenshots of the production build, for checking a visual question.
-// Usage: pnpm screenshot [--full] <route>...   e.g. pnpm screenshot / /people
+// Usage: pnpm screenshot [--full] <route>...   e.g. pnpm screenshot / /names/people
 // Expects `pnpm preview` (wrangler serving web/dist + API with demo data) on PREVIEW_URL.
 // Screenshots are expensive to look at: take a few, only when needed (plan section 11).
 import { mkdir } from 'node:fs/promises'

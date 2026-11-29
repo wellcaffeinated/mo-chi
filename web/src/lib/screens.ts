@@ -15,12 +15,9 @@ export interface ScreenRoute {
 
 export const SCREEN_ROUTES: ScreenRoute[] = [
   { pattern: '/', load: () => import('../screens/shop/shop.svelte') },
-  { pattern: '/timeline', load: () => import('../screens/timeline.svelte') },
-  { pattern: '/filters', load: () => import('../screens/filters.svelte') },
   { pattern: '/moments/new', load: () => import('../screens/moment-edit.svelte') },
   { pattern: '/moments/:id', load: () => import('../screens/moment-detail.svelte') },
   { pattern: '/moments/:id/edit', load: () => import('../screens/moment-edit.svelte') },
-  { pattern: '/people', load: () => import('../screens/people.svelte') },
   { pattern: '/stories/:kind/:key', load: () => import('../screens/story.svelte') },
   // Editing the names moments are grouped by: :kind is people, places, tags or moods.
   { pattern: '/names/:kind', load: () => import('../screens/names/name-list.svelte') },
