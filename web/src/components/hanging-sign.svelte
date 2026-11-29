@@ -17,7 +17,8 @@
 </div>
 
 <style>
-  /* Set these on a parent to retune the hanging; the defaults live here. */
+  /* Set these on a parent to retune the hanging; the defaults live here. A sign that should
+     fill the width it is given sets --hanging-sign-align: stretch. */
   .hanging-sign {
     --thread-height: var(--hanging-sign-thread-height, 22px);
     --knot-inset: var(--hanging-sign-knot-inset, 6px);
@@ -27,7 +28,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: var(--hanging-sign-align, center);
     max-width: 100%;
     transform-origin: 50% 0;
     rotate: var(--swing);

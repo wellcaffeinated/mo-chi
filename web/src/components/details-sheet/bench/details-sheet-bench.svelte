@@ -57,17 +57,24 @@
   const GLIDE_TO_JOURNEY_MS = 900
   // The wall controls the sheet sits under, stood in for here.
   const WALL_CONTROLS_HEIGHT = 44
+  // Long enough for the closing sheet to be gone before it falls again.
+  const REPLAY_PAUSE_MS = 300
 
-  // The sheet sits over the sky and never covers the case: it ends this far above the cornice.
+  // The sheet hangs over the sky and never covers the case: it ends this far above the
+  // cornice. Its pin sits just under the wall controls, its paper a thread's height lower.
   const SHEET_GAP_ABOVE_CASE = 12
-  const SHEET_TOP = 56
+  const SHEET_PIN_TOP = 48
+  const SHEET_THREAD_HEIGHT = 24
   const CASE_TOP = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
 
   const DEFAULTS = {
-    top: SHEET_TOP,
+    top: SHEET_PIN_TOP,
+    threadHeight: SHEET_THREAD_HEIGHT,
     inset: 12,
-    maxHeight: CASE_TOP - SHEET_TOP - SHEET_GAP_ABOVE_CASE,
-    radius: 14,
+    maxHeight: CASE_TOP - SHEET_PIN_TOP - SHEET_THREAD_HEIGHT - SHEET_GAP_ABOVE_CASE,
+    radius: 6,
+    fallTilt: 9,
+    bumpSwing: 2.5,
   }
 
   let tab = $state<Tab>('case')
@@ -80,6 +87,9 @@
   let inset = $state(DEFAULTS.inset)
   let maxHeight = $state(DEFAULTS.maxHeight)
   let radius = $state(DEFAULTS.radius)
+  let threadHeight = $state(DEFAULTS.threadHeight)
+  let fallTilt = $state(DEFAULTS.fallTilt)
+  let bumpSwing = $state(DEFAULTS.bumpSwing)
   let sceneWidth: SceneWidth = $state('phone')
   let motionPreference: MotionPreference = $state('system')
   let copied = $state(false)
@@ -151,6 +161,24 @@
     selectedId = null
   }
 
+  // Closes the sheet and opens it again once it is gone, to watch the fall.
+  async function replayFall() {
+    const id = pickedId
+    close()
+    await tick()
+    await new Promise((resolve) => setTimeout(resolve, REPLAY_PAUSE_MS))
+    open(id)
+  }
+
+  // Opens the demo life's next moment in the open sheet, to watch the bump.
+  function bumpToNext() {
+    const index = DEMO_MOMENTS.findIndex((moment) => moment.id === pickedId)
+    const next = DEMO_MOMENTS[(index + 1) % DEMO_MOMENTS.length]
+    if (!next) return
+    if (tab === 'case') bringIntoView(next.id)
+    open(next.id)
+  }
+
   function applyPreset(change: Partial<Variation>) {
     variation = { ...variation, ...change }
     isOpen = true
@@ -178,7 +206,7 @@
   }
 
   async function copySettings() {
-    const now = { top, inset, maxHeight, radius, forceFromBaskets, variation }
+    const now = { top, threadHeight, inset, maxHeight, radius, fallTilt, bumpSwing, forceFromBaskets, variation }
     const changed = Object.fromEntries(
       Object.entries(now).filter(([name, value]) => {
         if (name === 'variation') return JSON.stringify(value) !== JSON.stringify(NO_VARIATION)
@@ -218,10 +246,20 @@
     </BenchGroup>
 
     <BenchGroup title="The sheet">
-      <RangeField label="top offset" bind:value={top} min={0} max={200} unit="px" />
+      <RangeField label="pin height" bind:value={top} min={0} max={200} unit="px" />
+      <RangeField label="thread length" bind:value={threadHeight} min={6} max={60} unit="px" />
       <RangeField label="side inset" bind:value={inset} min={0} max={60} unit="px" />
       <RangeField label="max height" bind:value={maxHeight} min={120} max={560} unit="px" />
       <RangeField label="corner radius" bind:value={radius} min={0} max={32} unit="px" />
+    </BenchGroup>
+
+    <BenchGroup title="The swing">
+      <RangeField label="swing out on landing" bind:value={fallTilt} min={0} max={30} step={0.5} unit="°" />
+      <RangeField label="swing when bumped" bind:value={bumpSwing} min={0} max={10} step={0.5} unit="°" />
+      <div class="buttons">
+        <button type="button" onclick={replayFall}>drop it again</button>
+        <button type="button" onclick={bumpToNext}>open the next mochi</button>
+      </div>
       <SelectField label="motion" bind:value={motionPreference} options={MOTION_PREFERENCE_OPTIONS} />
     </BenchGroup>
 
@@ -287,7 +325,8 @@
         onclose={close}
         onjourney={seeOnJourney}
         {reduceMotion}
-        placement={{ top, inset, maxHeight, radius }}
+        placement={{ top, threadHeight, inset, maxHeight, radius }}
+        swing={{ fallTilt, bumpSwing }}
       />
     </div>
     <p class="reading">

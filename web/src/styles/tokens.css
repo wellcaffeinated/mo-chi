@@ -205,8 +205,11 @@
   --details-shadow: 0 12px 28px rgb(40 50 70 / 22%);
   --details-chip-paper: var(--ivory);
   --details-accent: var(--case-trim-dark);
-  --details-radius: 14px;
-  --details-top: 56px;
+  --details-radius: 6px;
+  /* The sheet hangs like the shelves' name tags: the pin sits just under the wall controls. */
+  --details-top: 48px;
+  --details-thread-height: 24px;
+  --details-knot-inset: 10px;
   --details-inset: 12px;
   --details-max-height: 300px;
   --details-note-lines: 4;
@@ -216,7 +219,13 @@
   --details-font-title: var(--font-plaque);
   --details-font-date: var(--font-hand);
   --details-font-body: "Zen Maru Gothic", var(--font-body);
-  --details-settle-ms: 260ms;
+  /* Opening, it falls onto its pin and its bottom swings out from the wall once; tapping
+     another mochi bumps it side to side (components/details-sheet/sign-swing.ts). */
+  --details-fall-ms: 620ms;
+  --details-fall-drop: 36px;
+  --details-fall-tilt: 9deg;
+  --details-bump-ms: 560ms;
+  --details-bump-swing: 2.5deg;
   --details-fade-ms: 180ms;
 
   /* The add-a-mochi slip (components/add-mochi): a paper order slip in an ivory mat with a

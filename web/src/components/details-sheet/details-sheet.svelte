@@ -5,19 +5,30 @@
     inset: number
     maxHeight: number
     radius: number
+    threadHeight: number
+  }
+
+  /** How far the sign swings; the bench tunes these, the tokens give the defaults. */
+  export interface SheetSwing {
+    /** How far its bottom swings out from the wall when it lands, in degrees. */
+    fallTilt: number
+    /** How far it swings side to side when another mochi is tapped, in degrees. */
+    bumpSwing: number
   }
 </script>
 
 <script lang="ts">
   // The sheet that opens when a mochi is tapped (design brief, "Journey interactions"): the
-  // moment's details on paper with a steel edge, over the sky and under the wall controls,
-  // never over the case. It is a dialog but not a modal one: the case behind stays usable,
+  // moment's details on a big hanging sign, paper with a steel edge, pinned over the sky just
+  // under the wall controls, never over the case. It falls onto its pin as it opens and is
+  // bumped when another mochi is tapped (sign-swing.ts). It is a dialog but not a modal one: the case behind stays usable,
   // and tapping another mochi swaps what the sheet shows.
   import { tick } from 'svelte'
   import { fade } from 'svelte/transition'
   import { readFeeling } from '../../lib/feeling.ts'
   import { moodColour } from '../../lib/mood-colours.ts'
   import { renderNote } from '../../lib/render-note.ts'
+  import HangingSign from '../hanging-sign.svelte'
   import Mochi from '../mochi/mochi.svelte'
   import {
     agoLine,
@@ -27,6 +38,7 @@
     type SheetMoment,
     spokenDate,
   } from './details-lines.ts'
+  import { bumpKeyframes, fallKeyframes } from './sign-swing.ts'
 
   interface Props {
     /** The moment to show; null while the sheet is closed. */
@@ -40,6 +52,8 @@
     today?: Date
     /** Overrides the tokens' placement (the bench's sliders). */
     placement?: Partial<SheetPlacement>
+    /** Overrides the tokens' swing (the bench's sliders). */
+    swing?: Partial<SheetSwing>
   }
 
   let {
@@ -50,14 +64,19 @@
     reduceMotion = false,
     today = new Date(),
     placement = {},
+    swing = {},
   }: Props = $props()
 
   const MOCHI_SIZE = 52
-  const SETTLE_RISE_PX = 14
+  const CLOSE_RISE_PX = 14
+  const FALL_PERSPECTIVE_PX = 700
   const REDUCED_FADE_MS = 120
   const MORE_LABEL = { collapsed: 'more', expanded: 'less' } as const
 
   let sheet: HTMLElement | undefined = $state()
+  let hanger: HTMLElement | undefined = $state()
+  let swinging: Animation | null = null
+  let bumpDirection: 1 | -1 = 1
   let expanded = $state(false)
   let opener: Element | null = null
 
@@ -81,6 +100,7 @@
       placement.inset === undefined ? '' : `--details-inset: ${placement.inset}px`,
       placement.maxHeight === undefined ? '' : `--details-max-height: ${placement.maxHeight}px`,
       placement.radius === undefined ? '' : `--details-radius: ${placement.radius}px`,
+      placement.threadHeight === undefined ? '' : `--details-thread-height: ${placement.threadHeight}px`,
     ]
       .filter(Boolean)
       .join('; '),
@@ -107,24 +127,66 @@
     opener = null
   })
 
-  function settle(_node: Element, options: { direction: 'in' | 'out' }) {
+  // The sign falls onto its pin when it opens, and is bumped when another mochi is tapped
+  // while it is open. A bump while it is still settling from the fall is lost in the fall.
+  let shownId: string | null = null
+  $effect(() => {
+    const id = moment?.id ?? null
+    if (id !== null && !hanger) return
+    const previousId = shownId
+    shownId = id
+    if (id === null || id === previousId || reduceMotion || !hanger) return
+    if (previousId === null) {
+      fall(hanger)
+      return
+    }
+    if (swinging?.playState === 'running') return
+    bump(hanger)
+  })
+
+  function fall(node: HTMLElement) {
+    const keyframes = fallKeyframes({
+      dropPx: cssNumber('--details-fall-drop', 36),
+      tiltDegrees: swing.fallTilt ?? cssNumber('--details-fall-tilt', 9),
+      perspectivePx: FALL_PERSPECTIVE_PX,
+    })
+    swinging = node.animate(keyframes, { duration: cssNumber('--details-fall-ms', 620) })
+  }
+
+  function bump(node: HTMLElement) {
+    bumpDirection = bumpDirection === 1 ? -1 : 1
+    const keyframes = bumpKeyframes({
+      degrees: swing.bumpSwing ?? cssNumber('--details-bump-swing', 2.5),
+      direction: bumpDirection,
+    })
+    swinging = node.animate(keyframes, { duration: cssNumber('--details-bump-ms', 560), easing: 'ease-in-out' })
+  }
+
+  // With full motion the sign's fall is its way in; with reduced motion it only fades.
+  function appear(_node: Element) {
+    if (!reduceMotion) return { duration: 0 }
+    return { duration: REDUCED_FADE_MS, css: (progress: number) => `opacity: ${progress}` }
+  }
+
+  // Closing, the sign lifts off its pin and fades.
+  function liftAway(_node: Element) {
     if (reduceMotion) {
       return { duration: REDUCED_FADE_MS, css: (progress: number) => `opacity: ${progress}` }
     }
     return {
-      duration: options.direction === 'in' ? settleMs() : fadeMs(),
-      // Drops in from just above; closing fades up, the same way out.
-      css: (progress: number) => `opacity: ${progress}; translate: 0 ${-(1 - progress) * SETTLE_RISE_PX}px`,
+      duration: fadeMs(),
+      css: (progress: number) => `opacity: ${progress}; translate: 0 ${-(1 - progress) * CLOSE_RISE_PX}px`,
     }
   }
 
-  const cssMs = (name: string, fallback: number) => {
-    if (!sheet) return fallback
-    const parsed = Number.parseFloat(getComputedStyle(sheet).getPropertyValue(name))
+  // Reads a token's number ("620ms" -> 620, "9deg" -> 9) as the sign has it.
+  const cssNumber = (name: string, fallback: number) => {
+    const node = hanger ?? sheet
+    if (!node) return fallback
+    const parsed = Number.parseFloat(getComputedStyle(node).getPropertyValue(name))
     return Number.isNaN(parsed) ? fallback : parsed
   }
-  const settleMs = () => cssMs('--details-settle-ms', 260)
-  const fadeMs = () => cssMs('--details-fade-ms', 180)
+  const fadeMs = () => cssNumber('--details-fade-ms', 180)
 
   function handleKeydown(event: KeyboardEvent) {
     if (moment === null || event.key !== 'Escape') return
@@ -136,15 +198,14 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if moment && lines}
+  <div class="hanger" bind:this={hanger} style={placementStyle} in:appear out:liftAway>
+  <HangingSign>
   <div
     class="sheet"
     bind:this={sheet}
     role="dialog"
     aria-label={`Details: ${moment.title}`}
     tabindex="-1"
-    style={placementStyle}
-    in:settle={{ direction: 'in' }}
-    out:settle={{ direction: 'out' }}
   >
     <button class="close" type="button" aria-label="Close details" onclick={() => onclose?.()}>×</button>
     {#key moment.id}
@@ -213,15 +274,27 @@
       </div>
     {/key}
   </div>
+  </HangingSign>
+  </div>
 {/if}
 
 <style>
-  .sheet {
+  /* The pin is at the top of the hanger; the sign hangs a thread's height below it. */
+  .hanger {
+    --hanging-sign-align: stretch;
+    --hanging-sign-thread-height: var(--details-thread-height);
+    --hanging-sign-knot-inset: var(--details-knot-inset);
     position: absolute;
     z-index: 21;
     top: var(--details-top);
     left: var(--details-inset);
     right: var(--details-inset);
+    transform-origin: 50% 0;
+  }
+
+  .sheet {
+    flex: 1;
+    min-width: 0;
     max-height: var(--details-max-height);
     overflow-y: auto;
     overscroll-behavior: contain;
