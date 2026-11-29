@@ -74,7 +74,7 @@
     maxHeight: CASE_TOP - SHEET_PIN_TOP - SHEET_THREAD_HEIGHT - SHEET_GAP_ABOVE_CASE,
     radius: 6,
     fallTilt: 9,
-    bumpSwing: 2.5,
+    bumpTilt: 14,
   }
 
   let tab = $state<Tab>('case')
@@ -89,7 +89,7 @@
   let radius = $state(DEFAULTS.radius)
   let threadHeight = $state(DEFAULTS.threadHeight)
   let fallTilt = $state(DEFAULTS.fallTilt)
-  let bumpSwing = $state(DEFAULTS.bumpSwing)
+  let bumpTilt = $state(DEFAULTS.bumpTilt)
   let sceneWidth: SceneWidth = $state('phone')
   let motionPreference: MotionPreference = $state('system')
   let copied = $state(false)
@@ -206,7 +206,7 @@
   }
 
   async function copySettings() {
-    const now = { top, threadHeight, inset, maxHeight, radius, fallTilt, bumpSwing, forceFromBaskets, variation }
+    const now = { top, threadHeight, inset, maxHeight, radius, fallTilt, bumpTilt, forceFromBaskets, variation }
     const changed = Object.fromEntries(
       Object.entries(now).filter(([name, value]) => {
         if (name === 'variation') return JSON.stringify(value) !== JSON.stringify(NO_VARIATION)
@@ -255,7 +255,7 @@
 
     <BenchGroup title="The swing">
       <RangeField label="swing out on landing" bind:value={fallTilt} min={0} max={30} step={0.5} unit="°" />
-      <RangeField label="swing when bumped" bind:value={bumpSwing} min={0} max={10} step={0.5} unit="°" />
+      <RangeField label="knocked back when bumped" bind:value={bumpTilt} min={0} max={40} step={0.5} unit="°" />
       <div class="buttons">
         <button type="button" onclick={replayFall}>drop it again</button>
         <button type="button" onclick={bumpToNext}>open the next mochi</button>
@@ -326,7 +326,7 @@
         onjourney={seeOnJourney}
         {reduceMotion}
         placement={{ top, threadHeight, inset, maxHeight, radius }}
-        swing={{ fallTilt, bumpSwing }}
+        swing={{ fallTilt, bumpTilt }}
       />
     </div>
     <p class="reading">

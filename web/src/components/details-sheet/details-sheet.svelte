@@ -12,8 +12,8 @@
   export interface SheetSwing {
     /** How far its bottom swings out from the wall when it lands, in degrees. */
     fallTilt: number
-    /** How far it swings side to side when another mochi is tapped, in degrees. */
-    bumpSwing: number
+    /** How far its bottom is knocked back when another mochi is tapped, in degrees. */
+    bumpTilt: number
   }
 </script>
 
@@ -38,7 +38,7 @@
     type SheetMoment,
     spokenDate,
   } from './details-lines.ts'
-  import { bumpKeyframes, fallKeyframes } from './sign-swing.ts'
+  import { bumpKeyframes, fallKeyframes, retractStyle } from './sign-swing.ts'
 
   interface Props {
     /** The moment to show; null while the sheet is closed. */
@@ -68,7 +68,6 @@
   }: Props = $props()
 
   const MOCHI_SIZE = 52
-  const CLOSE_RISE_PX = 14
   const FALL_PERSPECTIVE_PX = 700
   const REDUCED_FADE_MS = 120
   const MORE_LABEL = { collapsed: 'more', expanded: 'less' } as const
@@ -76,7 +75,6 @@
   let sheet: HTMLElement | undefined = $state()
   let hanger: HTMLElement | undefined = $state()
   let swinging: Animation | null = null
-  let bumpDirection: 1 | -1 = 1
   let expanded = $state(false)
   let opener: Element | null = null
 
@@ -128,7 +126,7 @@
   })
 
   // The sign falls onto its pin when it opens, and is bumped when another mochi is tapped
-  // while it is open. A bump while it is still settling from the fall is lost in the fall.
+  // while it is open. A tap while it is still swinging from the fall or a bump is lost in it.
   let shownId: string | null = null
   $effect(() => {
     const id = moment?.id ?? null
@@ -154,12 +152,11 @@
   }
 
   function bump(node: HTMLElement) {
-    bumpDirection = bumpDirection === 1 ? -1 : 1
     const keyframes = bumpKeyframes({
-      degrees: swing.bumpSwing ?? cssNumber('--details-bump-swing', 2.5),
-      direction: bumpDirection,
+      tiltDegrees: swing.bumpTilt ?? cssNumber('--details-bump-tilt', 14),
+      perspectivePx: FALL_PERSPECTIVE_PX,
     })
-    swinging = node.animate(keyframes, { duration: cssNumber('--details-bump-ms', 560), easing: 'ease-in-out' })
+    swinging = node.animate(keyframes, { duration: cssNumber('--details-bump-ms', 420) })
   }
 
   // With full motion the sign's fall is its way in; with reduced motion it only fades.
@@ -168,14 +165,20 @@
     return { duration: REDUCED_FADE_MS, css: (progress: number) => `opacity: ${progress}` }
   }
 
-  // Closing, the sign lifts off its pin and fades.
-  function liftAway(_node: Element) {
+  // Closing, the sign retracts like a roller blind: pulled down a little, then let go.
+  function retract(_node: Element) {
     if (reduceMotion) {
       return { duration: REDUCED_FADE_MS, css: (progress: number) => `opacity: ${progress}` }
     }
+    swinging?.cancel()
+    const motion = {
+      pullPx: cssNumber('--details-retract-pull', 10),
+      risePx: cssNumber('--details-retract-rise', 40),
+      perspectivePx: FALL_PERSPECTIVE_PX,
+    }
     return {
-      duration: fadeMs(),
-      css: (progress: number) => `opacity: ${progress}; translate: 0 ${-(1 - progress) * CLOSE_RISE_PX}px`,
+      duration: cssNumber('--details-retract-ms', 460),
+      css: (_shown: number, gone: number) => retractStyle(gone, motion),
     }
   }
 
@@ -198,7 +201,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 {#if moment && lines}
-  <div class="hanger" bind:this={hanger} style={placementStyle} in:appear out:liftAway>
+  <div class="hanger" bind:this={hanger} style={placementStyle} in:appear out:retract>
   <HangingSign>
   <div
     class="sheet"
