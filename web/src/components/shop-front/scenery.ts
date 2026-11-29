@@ -1,4 +1,4 @@
-// What grows outside: trees along the track, each dressed for the month at its own spot, so
+// What grows outside: trees along the track, each dressed for the time of year at its own spot, so
 // a scroll shows the seasons laid out along the years (design brief, "Two kinds of seasonal
 // colour"). The leaf colours are CSS variables in styles/tokens.css.
 //
@@ -11,7 +11,7 @@ import { fractionOfYear, SEASON_KEYS, seasonColour } from '../../lib/seasons.ts'
 import { createSeededRandom } from '../../lib/seeded-random.ts'
 import type { TimeTrack } from '../../lib/time-track.ts'
 
-export type TreeShape = 'leafy' | 'bare'
+export type TreeShape = 'leafy' | 'budding' | 'bare'
 
 interface TreeLook {
   shape: TreeShape
@@ -20,23 +20,22 @@ interface TreeLook {
   snowy?: number
 }
 
-// A tree's look by month, January first.
-const TREE_FOR_MONTH: readonly TreeLook[] = [
-  { shape: 'bare', snowy: 1 },
-  { shape: 'bare', snowy: 1 },
-  { shape: 'bare' },
-  { shape: 'leafy', leaf: 'var(--leaf-blossom)' },
-  { shape: 'leafy', leaf: 'var(--leaf-fresh)' },
-  { shape: 'leafy', leaf: 'var(--leaf-summer)' },
-  { shape: 'leafy', leaf: 'var(--leaf-deep)' },
-  { shape: 'leafy', leaf: 'var(--leaf-deep)' },
-  { shape: 'leafy', leaf: 'var(--leaf-turning)' },
-  { shape: 'leafy', leaf: 'var(--leaf-autumn)' },
-  { shape: 'leafy', leaf: 'var(--leaf-rust)' },
-  { shape: 'bare', snowy: 1 },
+// A tree's look through the year: each look lasts until its point in the year (0 is
+// 1 January, 1 the next). Budding runs from late February to mid April, so a spring
+// scroll always passes a few budding trees (Jasper, 2026-11-28).
+const TREE_THROUGH_YEAR: readonly (TreeLook & { until: number })[] = [
+  { until: 0.15, shape: 'bare', snowy: 1 },
+  { until: 0.29, shape: 'budding' },
+  { until: 0.37, shape: 'leafy', leaf: 'var(--leaf-blossom)' },
+  { until: 0.45, shape: 'leafy', leaf: 'var(--leaf-fresh)' },
+  { until: 0.58, shape: 'leafy', leaf: 'var(--leaf-summer)' },
+  { until: 0.67, shape: 'leafy', leaf: 'var(--leaf-deep)' },
+  { until: 0.75, shape: 'leafy', leaf: 'var(--leaf-turning)' },
+  { until: 0.83, shape: 'leafy', leaf: 'var(--leaf-autumn)' },
+  { until: 0.9, shape: 'leafy', leaf: 'var(--leaf-rust)' },
+  { until: 1, shape: 'bare', snowy: 1 },
 ]
 
-const MONTHS_PER_YEAR = 12
 // The tree drawing's own proportions (viewBox 0 0 60 80).
 const TREE_ASPECT = 80 / 60
 const TREE_SPREAD = { width: [60, 94], jitterX: 30, sinkY: 8 } as const
@@ -82,11 +81,13 @@ export function plantTrees(options: {
     const width = (smallest + random() * (largest - smallest)) * scale
     const sink = random() * TREE_SPREAD.sinkY
     if (skip) return null
-    const month = Math.min(
-      MONTHS_PER_YEAR - 1,
-      Math.floor(fractionOfYear(track.yearAt(x)) * MONTHS_PER_YEAR),
-    )
-    const look = TREE_FOR_MONTH[month] ?? { shape: 'bare' }
+    const fraction = fractionOfYear(track.yearAt(x))
+    const { until: _until, ...look } = TREE_THROUGH_YEAR.find(
+      (stage) => fraction < stage.until,
+    ) ?? {
+      until: 1,
+      shape: 'bare',
+    }
     return { ...look, x: speed * x, width, height: width * TREE_ASPECT, sink }
   }).filter((tree) => tree !== null)
 }

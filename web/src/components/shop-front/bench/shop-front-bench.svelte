@@ -19,7 +19,13 @@
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
   import DisplayCase from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
-  import ShopFront, { DEFAULT_BREEZE, DEFAULT_PARALLAX, type ShopLayer } from '../shop-front.svelte'
+  import ShopFront, {
+    DEFAULT_BREEZE,
+    DEFAULT_FOREGROUND,
+    DEFAULT_PARALLAX,
+    DEFAULT_TREES,
+    type ShopLayer,
+  } from '../shop-front.svelte'
   import type { Transom } from '../shop-window.svelte'
   import { slotWidthOf } from '../shop-windows.ts'
 
@@ -42,13 +48,27 @@
     mountains: 'far mountains',
     hills: 'hills',
     land: 'ground and trees',
+    water: 'river',
+    path: 'path',
     wall: 'shop wall',
     frames: 'window frames',
     noren: 'noren',
     frost: 'frost in winter',
     reflections: 'reflections',
   } as const satisfies Record<ShopLayer, string>
-  const LAYER_NAMES: readonly ShopLayer[] = ['sky', 'mountains', 'hills', 'land', 'wall', 'frames', 'noren', 'frost', 'reflections']
+  const LAYER_NAMES: readonly ShopLayer[] = [
+    'sky',
+    'mountains',
+    'hills',
+    'land',
+    'water',
+    'path',
+    'wall',
+    'frames',
+    'noren',
+    'frost',
+    'reflections',
+  ]
   type SceneWidth = 'phone' | 'small-phone' | 'wide'
   const SCENE_OPTIONS = [
     { value: 'phone', label: 'phone (390 px)' },
@@ -79,7 +99,9 @@
     // (Jasper, 2026-11-28).
     wallBetween: 10,
     windowTop: 112,
-    belowCounter: 14,
+    // The windows end a little above the counter when the case is lowered for "all", so they
+    // stay the same in both modes (Jasper, 2026-11-28).
+    aboveLoweredCounter: 20,
     panes: 'two' as Panes,
     transom: 'bar' as Transom,
     frameWidth: 4,
@@ -90,11 +112,17 @@
     transomHeight: 38,
     wood: '#5b4437',
     wall: '#f1ebe0',
-    groundShowing: 72,
+    groundShowing: 40,
     mountainsSpeed: DEFAULT_PARALLAX.mountains,
     hillsSpeed: DEFAULT_PARALLAX.hills,
     landSpeed: DEFAULT_PARALLAX.land,
-    treeScale: 0.8,
+    waterSpeed: DEFAULT_PARALLAX.water,
+    pathSpeed: DEFAULT_PARALLAX.path,
+    riverBelow: DEFAULT_FOREGROUND.riverBelow,
+    pathBelow: DEFAULT_FOREGROUND.pathBelow,
+    treeScale: DEFAULT_TREES.scale,
+    treeSpacing: DEFAULT_TREES.spacing,
+    treeGaps: DEFAULT_TREES.gaps,
     breezeEvery: DEFAULT_BREEZE.everySeconds,
     breezeDegrees: DEFAULT_BREEZE.degrees,
   }
@@ -102,7 +130,7 @@
   let windowsPerYear = $state(DEFAULTS.windowsPerYear)
   let wallBetween = $state(DEFAULTS.wallBetween)
   let windowTop = $state(DEFAULTS.windowTop)
-  let belowCounter = $state(DEFAULTS.belowCounter)
+  let aboveLoweredCounter = $state(DEFAULTS.aboveLoweredCounter)
   let panes = $state(DEFAULTS.panes)
   let transom = $state(DEFAULTS.transom)
   let frameWidth = $state(DEFAULTS.frameWidth)
@@ -117,7 +145,13 @@
   let mountainsSpeed = $state(DEFAULTS.mountainsSpeed)
   let hillsSpeed = $state(DEFAULTS.hillsSpeed)
   let landSpeed = $state(DEFAULTS.landSpeed)
+  let waterSpeed = $state(DEFAULTS.waterSpeed)
+  let pathSpeed = $state(DEFAULTS.pathSpeed)
+  let riverBelow = $state(DEFAULTS.riverBelow)
+  let pathBelow = $state(DEFAULTS.pathBelow)
   let treeScale = $state(DEFAULTS.treeScale)
+  let treeSpacing = $state(DEFAULTS.treeSpacing)
+  let treeGaps = $state(DEFAULTS.treeGaps)
   let breezeEvery = $state(DEFAULTS.breezeEvery)
   let breezeDegrees = $state(DEFAULTS.breezeDegrees)
   let shopFront: ReturnType<typeof ShopFront> | undefined = $state()
@@ -126,6 +160,8 @@
     mountains: true,
     hills: true,
     land: true,
+    water: true,
+    path: true,
     wall: true,
     frames: true,
     noren: true,
@@ -144,18 +180,17 @@
   const track = createTimeTrack({ firstYear, today, yearWidth: CASE.yearWidth, leadIn: LEAD_IN, stillToCome: STILL_TO_COME })
   const momentById = new Map(DEMO_MOMENTS.map((moment) => [moment.id, moment]))
 
-  // The windows reach down just behind the counter's top rail; with the case lowered for
-  // "all" they grow taller, but keep their width and the horizon stays put.
+  // The windows end a little above the lowered counter, so with the shelves up the case
+  // hides their lower part. The horizon sits just above the case with its shelves up.
   const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
-  const caseTop = $derived(lowered ? SCENE_HEIGHT - CASE.plinth - CASE.cornice : shelvedCaseTop)
-  const shelvedBottom = $derived(shelvedCaseTop + belowCounter)
+  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice
   const windows = $derived({
     perYear: windowsPerYear,
     top: windowTop,
-    bottom: caseTop + belowCounter,
+    bottom: loweredCaseTop - aboveLoweredCounter,
     width: Math.max(0, slotWidthOf(track, windowsPerYear) - wallBetween),
   })
-  const horizon = $derived(shelvedBottom - groundShowing)
+  const horizon = $derived(shelvedCaseTop - groundShowing)
   const lookStyle = $derived(
     [
       `--window-frame-width: ${frameWidth}px`,
@@ -205,7 +240,7 @@
       windowsPerYear,
       wallBetween,
       windowTop,
-      belowCounter,
+      aboveLoweredCounter,
       panes,
       transom,
       frameWidth,
@@ -220,7 +255,13 @@
       mountainsSpeed,
       hillsSpeed,
       landSpeed,
+      waterSpeed,
+      pathSpeed,
+      riverBelow,
+      pathBelow,
       treeScale,
+      treeSpacing,
+      treeGaps,
       breezeEvery,
       breezeDegrees,
     }
@@ -244,7 +285,7 @@
       <RangeField label="windows a year" bind:value={windowsPerYear} min={1} max={8} />
       <RangeField label="wall between windows" bind:value={wallBetween} min={0} max={200} unit="px" />
       <RangeField label="top" bind:value={windowTop} min={60} max={220} unit="px" />
-      <RangeField label="reach below the counter top" bind:value={belowCounter} min={-60} max={60} unit="px" />
+      <RangeField label="bottom, above the lowered counter" bind:value={aboveLoweredCounter} min={-20} max={200} unit="px" />
       <p class="reading">{Math.round(windows.width)} × {windows.bottom - windows.top} px, {Math.round(slotWidthOf(track, windowsPerYear))} px apart.</p>
     </BenchGroup>
 
@@ -262,11 +303,18 @@
     </BenchGroup>
 
     <BenchGroup title="Scenery">
-      <RangeField label="ground showing in the window" bind:value={groundShowing} min={0} max={180} unit="px" />
+      <RangeField label="ground showing above the case" bind:value={groundShowing} min={0} max={180} unit="px" />
       <RangeField label="far mountains speed" bind:value={mountainsSpeed} min={0} max={1} step={0.05} unit="×" />
       <RangeField label="hills speed" bind:value={hillsSpeed} min={0} max={1} step={0.05} unit="×" />
       <RangeField label="ground and trees speed" bind:value={landSpeed} min={0.1} max={1} step={0.05} unit="×" />
+      <RangeField label="river below the horizon" bind:value={riverBelow} min={0} max={300} unit="px" />
+      <RangeField label="river speed" bind:value={waterSpeed} min={0.1} max={1.2} step={0.05} unit="×" />
+      <RangeField label="path below the horizon" bind:value={pathBelow} min={0} max={300} unit="px" />
+      <RangeField label="path speed" bind:value={pathSpeed} min={0.1} max={1.2} step={0.05} unit="×" />
+      <p class="reading">The river and path show mostly with the case lowered.</p>
       <RangeField label="tree size" bind:value={treeScale} min={0.3} max={1.5} step={0.05} unit="×" />
+      <RangeField label="trees about every" bind:value={treeSpacing} min={20} max={160} unit="px" />
+      <RangeField label="gaps between trees" bind:value={treeGaps} min={0} max={0.8} step={0.05} />
     </BenchGroup>
 
     <BenchGroup title="Breeze on the noren">
@@ -318,8 +366,9 @@
         panes={PANE_COUNT[panes]}
         {transom}
         {horizon}
-        parallax={{ mountains: mountainsSpeed, hills: hillsSpeed, land: landSpeed }}
-        {treeScale}
+        parallax={{ mountains: mountainsSpeed, hills: hillsSpeed, land: landSpeed, water: waterSpeed, path: pathSpeed }}
+        foreground={{ riverBelow, pathBelow }}
+        trees={{ spacing: treeSpacing, gaps: treeGaps, scale: treeScale }}
         breeze={{ everySeconds: breezeEvery, degrees: breezeDegrees }}
         {layers}
         {reduceMotion}

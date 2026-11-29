@@ -150,6 +150,7 @@
   /* Trees by month (components/shop-front/scenery.ts). */
   --trunk: #6e5a4c;
   --snow: #fbfcfd;
+  --leaf-bud: #9fcb6b;
   --leaf-blossom: #f3c1cf;
   --leaf-fresh: #b8d88f;
   --leaf-summer: #93c27c;
@@ -157,6 +158,12 @@
   --leaf-turning: #b8b763;
   --leaf-autumn: #e0874f;
   --leaf-rust: #c9794e;
+  /* The river and the path in the foreground (components/shop-front). */
+  --water: #7fa9c9;
+  --water-ice: #dde9f1;
+  --water-glint: rgb(255 255 255 / 55%);
+  --path: #e2cfa6;
+  --path-pebble: rgb(140 115 85 / 45%);
 }
 
 * {

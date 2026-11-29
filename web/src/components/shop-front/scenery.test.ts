@@ -27,7 +27,7 @@ describe('plantTrees', () => {
   it('dresses a tree for its own month: bare and snowy in January, in leaf in June', () => {
     const trees = plantTrees({ ...TREES, skipChance: 0 })
     const january = trees.find((tree) => tree.x > TRACK.xOf(2021.01) && tree.x < TRACK.xOf(2021.07))
-    const june = trees.find((tree) => tree.x > TRACK.xOf(2021.43) && tree.x < TRACK.xOf(2021.48))
+    const june = trees.find((tree) => tree.x > TRACK.xOf(2021.47) && tree.x < TRACK.xOf(2021.55))
     expect(january).toMatchObject({ shape: 'bare', snowy: 1 })
     expect(june).toMatchObject({ shape: 'leafy', leaf: 'var(--leaf-summer)' })
   })
@@ -39,6 +39,12 @@ describe('plantTrees', () => {
       ((trees.at(-1)?.x ?? 0) - (trees[0]?.x ?? 0)) / (trees.length - 1)
     expect(far.length).toBeCloseTo(near.length / 2, -1)
     expect(meanGap(far)).toBeCloseTo(50, -1)
+  })
+
+  it('gives March trees green buds on bare branches', () => {
+    const trees = plantTrees({ ...TREES, skipChance: 0 })
+    const march = trees.find((tree) => tree.x > TRACK.xOf(2021.18) && tree.x < TRACK.xOf(2021.24))
+    expect(march?.shape).toBe('budding')
   })
 
   it('plants nothing past today', () => {

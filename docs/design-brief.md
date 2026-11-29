@@ -51,11 +51,16 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 2. **Windows and the landscape.** A row of windows in the wall, four per year (Jasper,
    2026-11-28; the sketch had three), so every year starts with a window. They are wide,
    with only a thin strip of wall between them, so as much scenery shows as possible, and
-   barely rounded corners (Jasper, 2026-11-28). The frames are thin dark wood with a Japanese feel:
+   barely rounded corners (Jasper, 2026-11-28). They end a little above the counter of the
+   lowered case, so they are the same in both modes; with the shelves up the case hides
+   their lower part, and about 40 px of ground shows above it. The frames are thin dark wood with a Japanese feel:
    two sliding panes meeting at a thin double stile, and a transom bar across the top
    (optionally with a sparse lattice above it), so the frame hardly hides the scenery. The first window of each year has an indigo noren
    (shop-door curtain) with the year on it. Through the windows: sky, far mountains,
-   hills, ground and trees, layered for parallax. Each window has faint reflections and
+   hills, ground and trees, then nearer still a river and a path (which show mostly when
+   the case is lowered for "all"), layered for parallax. The river takes a little of the
+   sky's colour and freezes in winter; the path is sandy, under snow in winter. Trees bud
+   (bare branches with little green buds) from late February to mid April, then blossom. Each window has faint reflections and
    frost in its corners in winter; the snow,
    petals, seeds and leaves fall only behind the glass.
 3. **Counter top.** Empty while the case has shelves. In "all" mode every mochi sits here.
@@ -276,7 +281,6 @@ Known rough edges in the sketch:
 
 - A year post's label collides with a shelf's name tag when both are at the left edge.
   (The app's case fades a post's label out as it nears the left edge.)
-- In "all" mode the windows show a lot of empty ground below the trees.
 - Moments are sparse in time, so a screenful of shelves often holds only a few mochi.
 
 For whoever builds it:

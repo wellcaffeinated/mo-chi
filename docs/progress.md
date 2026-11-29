@@ -187,5 +187,8 @@ How to run workers, merge their branches and avoid this machine's process limits
   case in front. Jasper's first notes: the windows are wide with only 10 px of wall
   between them; the ground and trees are a slower parallax layer (0.65 of the counter's
   speed), not with the windows; the noren no longer react to scrolling but swing in a
-  gentle breeze every 9 seconds or so, as if a door opened. Next: more tuning with Jasper,
-  then the falling weather.
+  gentle breeze every 9 seconds or so, as if a door opened. Then: 40 px of ground above
+  the case; the windows end 20 px above the lowered counter in both modes; a river and a
+  path in the foreground (0.8 and 0.95 of the counter's speed) for the lowered view;
+  spring trees bud from late February to mid April; trees a little denser (every 44 px,
+  15% gaps). Next: more tuning with Jasper, then the falling weather.

@@ -1,5 +1,16 @@
 <script lang="ts" module>
-  export type ShopLayer = 'sky' | 'mountains' | 'hills' | 'land' | 'wall' | 'frames' | 'noren' | 'frost' | 'reflections'
+  export type ShopLayer =
+    | 'sky'
+    | 'mountains'
+    | 'hills'
+    | 'land'
+    | 'water'
+    | 'path'
+    | 'wall'
+    | 'frames'
+    | 'noren'
+    | 'frost'
+    | 'reflections'
 
   export interface WindowRow {
     perYear: number
@@ -10,7 +21,11 @@
   }
 
   /** How fast each layer of the land moves, as a share of the counter's speed. */
-  export const DEFAULT_PARALLAX = { mountains: 0.15, hills: 0.4, land: 0.65 }
+  export const DEFAULT_PARALLAX = { mountains: 0.15, hills: 0.4, land: 0.65, water: 0.8, path: 0.95 }
+  /** How far below the horizon the river and the path run: nearer is lower and faster. */
+  export const DEFAULT_FOREGROUND = { riverBelow: 80, pathBelow: 190 }
+  /** Trees about every `spacing` pixels on screen, with this share left out at random. */
+  export const DEFAULT_TREES = { spacing: 44, gaps: 0.15, scale: 0.8 }
   export const DEFAULT_BREEZE = { everySeconds: 9, degrees: 7 }
 </script>
 
@@ -18,7 +33,9 @@
   // The shop front and the scenery behind it (design brief, "The world" and "Windows and the
   // landscape"): you walk along inside the shop, so the wall and its windows pass by with the
   // counter, while the land outside moves more slowly the further away it is. Back to front:
-  // the sky, far mountains, hills, the ground and trees, then the wall with its windows.
+  // the sky, far mountains, hills, the ground and trees, a river, a path, then the wall with
+  // its windows. The river and path are low enough to show mostly when the case is lowered
+  // for "all" and the windows show more ground (Jasper, 2026-11-28).
   // Now and then a breeze swings the noren. The sky, mountains, hills and frost follow the season in the middle
   // of the screen; the ground and trees are coloured by their own date.
   import { coast } from '../../lib/glide.ts'
@@ -40,8 +57,9 @@
     /** Where the ground meets the sky, in pixels from the top. */
     horizon: number
     /** How fast each distant layer moves, as a share of the counter's speed. */
-    parallax?: { mountains: number; hills: number; land: number }
-    treeScale?: number
+    parallax?: { mountains: number; hills: number; land: number; water: number; path: number }
+    foreground?: { riverBelow: number; pathBelow: number }
+    trees?: { spacing: number; gaps: number; scale: number }
     /** How often a breeze blows in, on average, and how far it swings the noren. */
     breeze?: { everySeconds: number; degrees: number }
     layers?: Partial<Record<ShopLayer, boolean>>
@@ -56,14 +74,21 @@
     transom = 'bar',
     horizon,
     parallax = DEFAULT_PARALLAX,
-    treeScale = 0.8,
+    foreground = DEFAULT_FOREGROUND,
+    trees: treeSettings = DEFAULT_TREES,
     breeze = DEFAULT_BREEZE,
     layers = {},
     reduceMotion = false,
   }: Props = $props()
 
   const DRAW_MARGIN_PX = 120
-  const TREE = { step: 52, skipChance: 0.3, seed: 7 }
+  // Little green buds on a spring tree's bare branches: [x, y, radius] in the tree's drawing.
+  const BUDS = [
+    [12, 30, 1.8], [14, 34, 1.4], [20, 28, 1.8], [18, 33, 1.3], [47, 22, 1.8], [45, 27, 1.4],
+    [50, 30, 1.6], [24, 18, 1.8], [26, 23, 1.3], [35, 14, 1.8], [33, 19, 1.3], [38, 37, 1.4],
+    [22, 46, 1.4], [30, 30, 1.5],
+  ] as const
+  const TREE_SEED = 7
   const TIME_DECAY_PER_FRAME = 0.94
   const FLICK_STALE_MS = 90
   const MILLISECONDS_PER_SECOND = 1000
@@ -72,6 +97,17 @@
     width: 520,
     height: 240,
     path: 'M0 240 L0 150 Q60 90 110 118 Q170 36 240 108 Q300 70 350 128 Q420 58 470 118 Q500 140 520 150 L520 240 Z',
+  }
+  // The river's and path's wavy banks, as tiles repeated along them.
+  const RIVER_TILE = {
+    width: 320,
+    height: 44,
+    path: 'M0 7 Q80 0 160 5 T320 7 L320 37 Q240 44 160 38 T0 37 Z',
+  }
+  const PATH_TILE = {
+    width: 260,
+    height: 22,
+    path: 'M0 4 Q65 0 130 3 T260 4 L260 18 Q195 22 130 19 T0 18 Z',
   }
   const HILLS_TILE = { width: 380, height: 170, path: 'M0 170 L0 92 Q95 38 190 78 Q285 122 380 92 L380 170 Z' }
 
@@ -87,7 +123,16 @@
   const landPad = $derived(viewWidth)
   const landShift = $derived(layerShift({ offset, viewWidth, speed: parallax.land }))
   const ground = $derived(groundGradient(track, { speed: parallax.land, pad: landPad }))
-  const trees = $derived(plantTrees({ track, ...TREE, scale: treeScale, speed: parallax.land }))
+  const trees = $derived(
+    plantTrees({
+      track,
+      step: treeSettings.spacing,
+      skipChance: treeSettings.gaps,
+      seed: TREE_SEED,
+      scale: treeSettings.scale,
+      speed: parallax.land,
+    }),
+  )
   const visibleTrees = $derived(
     trees.filter((tree) => tree.x > -landShift - DRAW_MARGIN_PX && tree.x < -landShift + viewWidth + DRAW_MARGIN_PX),
   )
@@ -202,6 +247,17 @@
     <div class="hills" style:mask-image={maskImage(HILLS_TILE)} style:mask-position={`${-offset * parallax.hills}px 0`}></div>
   {/if}
 
+  {#snippet band(kind: 'water' | 'path', below: number, speed: number, tile: typeof RIVER_TILE)}
+    <div
+      class={kind}
+      style:top={`calc(var(--horizon) + ${below}px)`}
+      style:height={`${tile.height}px`}
+      style:--shift={`${-offset * speed}px`}
+      style:mask-image={maskImage(tile)}
+      style:mask-size={`${tile.width}px ${tile.height}px`}
+    ></div>
+  {/snippet}
+
   {#if shows('land')}
     <div class="strip" style:translate={`${landShift}px 0`}>
       <div class="ground" style:left={`${-landPad}px`} style:width={`${parallax.land * track.width + 2 * landPad}px`} style:background={ground}></div>
@@ -222,6 +278,17 @@
             <circle cx="39" cy="36" r="15" class="leaves" />
             <circle cx="30" cy="22" r="16" class="leaves" />
             <circle cx="25" cy="18" r="6" class="glint" />
+          {:else if tree.shape === 'budding'}
+            <path
+              d="M30 80 L30 30 M30 58 L17 40 L12 30 M17 40 L20 28 M30 48 L43 32 L47 22 M43 32 L50 30 M30 36 L24 18 M30 30 L35 14"
+              class="trunk"
+              stroke-width="2.2"
+            />
+            <g class="buds">
+              {#each BUDS as [x, y, r], index (index)}
+                <circle cx={x} cy={y} {r} />
+              {/each}
+            </g>
           {:else}
             <path
               d="M30 80 L30 30 M30 58 L17 40 L12 30 M17 40 L20 28 M30 48 L43 32 L47 22 M43 32 L50 30 M30 36 L24 18 M30 30 L35 14"
@@ -239,6 +306,9 @@
       {/each}
     </div>
   {/if}
+
+  {#if shows('water')}{@render band('water', foreground.riverBelow, parallax.water, RIVER_TILE)}{/if}
+  {#if shows('path')}{@render band('path', foreground.pathBelow, parallax.path, PATH_TILE)}{/if}
 
   <div class="strip wall-strip" style:width={`${track.width}px`} style:translate={`${-offset}px 0`}>
     {#if shows('wall')}
@@ -336,9 +406,42 @@
     fill: rgb(255 255 255 / 22%);
   }
 
+  .tree .buds {
+    fill: var(--leaf-bud);
+  }
+
   .tree .snow {
     fill: var(--snow);
     opacity: var(--snowy, 0);
+  }
+
+  /* A river nearer than the trees: it takes a little of the sky's colour, freezes over in
+     winter, and catches a few glints that slide by with it. */
+  .water,
+  .path {
+    position: absolute;
+    left: 0;
+    right: 0;
+    mask-repeat: repeat-x;
+    mask-position: var(--shift) 0;
+    pointer-events: none;
+  }
+
+  .water {
+    --open-water: color-mix(in oklab, var(--water) 70%, var(--sky-top));
+    --glint: linear-gradient(90deg, transparent 12%, var(--water-glint) 12% 24%, transparent 24% 58%, var(--water-glint) 58% 63%, transparent 63%);
+    background:
+      var(--glint) var(--shift) 32% / 170px 2px repeat-x,
+      var(--glint) calc(var(--shift) + 70px) 68% / 230px 2px repeat-x,
+      color-mix(in oklab, var(--water-ice) calc(var(--frost) * 100%), var(--open-water));
+  }
+
+  /* A path nearer still, sandy, under snow in winter, with a few pebbles. */
+  .path {
+    background:
+      radial-gradient(circle, var(--path-pebble) 0 1.4px, transparent 1.6px) var(--shift) 40% / 37px 9px repeat-x,
+      radial-gradient(circle, var(--path-pebble) 0 1px, transparent 1.2px) calc(var(--shift) + 19px) 75% / 53px 8px repeat-x,
+      color-mix(in oklab, var(--snow) calc(var(--frost) * 90%), var(--path));
   }
 
   .plain-wall {
