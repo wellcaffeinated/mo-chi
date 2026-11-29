@@ -8,7 +8,7 @@
   // and hands the finished draft to `onsubmit`; nothing here talks to the API.
   import { tick, untrack } from 'svelte'
   import { moodColour } from '../../lib/mood-colours.ts'
-  import { faceLabel, moodFace } from '../../lib/moods.ts'
+  import { chipMoods, faceLabel, moodFace } from '../../lib/moods.ts'
   import CalendarField from '../form/calendar-field.svelte'
   import NamesField from '../form/names-field.svelte'
   import Mochi from '../mochi/mochi.svelte'
@@ -81,10 +81,9 @@
   const todayDate = $derived(dayFrom(today, 0))
   const valenceOf = $derived(valenceLookup(suggestions.moods))
   const chosenMoods = $derived(new Set(draft.moods.map((name) => name.toLowerCase())))
-  // Chosen moods that are not chips (new ones) stay editable in the field below.
-  const typedMoods = $derived(
-    draft.moods.filter((name) => !suggestions.moods.some((mood) => sameName(mood.name, name))),
-  )
+  // The most used moods are chips; every chosen mood, chip or not, is in the field below.
+  const moodChips = $derived(chipMoods(suggestions.moods))
+  const moodNames = $derived(suggestions.moods.map((mood) => mood.name))
   const felt = $derived(feltMoods(draft.moods, valenceOf))
   const previewLabel = $derived.by(() => {
     const face = moodFace(felt)
@@ -135,10 +134,6 @@
       : [...draft.moods, name]
   }
 
-  function setTypedMoods(next: string[]) {
-    const kept = draft.moods.filter((name) => suggestions.moods.some((mood) => sameName(mood.name, name)))
-    draft.moods = [...kept, ...next]
-  }
 
   // The preview gives a little jiggle when what it feels changes (never the first time).
   let shownFeeling: string | undefined
@@ -263,7 +258,7 @@
             <span class="preview-caption">{previewLabel}</span>
           </div>
           <div class="chips">
-            {#each suggestions.moods as mood (mood.name)}
+            {#each moodChips as mood (mood.name)}
               <button
                 type="button"
                 class="chip mood"
@@ -278,11 +273,11 @@
           </div>
         </div>
         <NamesField
-          id="add-new-mood"
-          label="Another feeling"
-          known={[]}
-          placeholder="a new one, in your own words"
-          bind:values={() => typedMoods, setTypedMoods}
+          id="add-moods"
+          label="All the feelings"
+          known={moodNames}
+          placeholder="find one, or write your own"
+          bind:values={draft.moods}
         />
       </fieldset>
 

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { ApiClient, Mood, WithCount } from '../lib/api.ts'
-  import { moodFace } from '../lib/moods.ts'
+  import { chipMoods, moodFace } from '../lib/moods.ts'
   import MoodMochi from './mood-mochi.svelte'
   import NameField from './name-field.svelte'
 
-  // The moods in use as one-tap chips (most used first), a field for a new one, and the
-  // mochi face their average valence gives.
+  // The most used moods as one-tap chips, a field with every chosen mood where any other can
+  // be found or a new one written, and the mochi face their average valence gives.
   let { api, values = $bindable() }: { api: ApiClient; values: string[] } = $props()
 
   let known = $state<WithCount<Mood>[]>([])
@@ -21,8 +21,7 @@
 
   const chosen = $derived(new Set(values.map((name) => name.toLowerCase())))
   const face = $derived(moodFace(known.filter((mood) => chosen.has(mood.name.toLowerCase()))))
-  // Chosen moods that are not chips yet (new ones) stay editable in the field below.
-  const typed = $derived(values.filter((name) => !known.some((mood) => sameName(mood, name))))
+  const chips = $derived(chipMoods(known))
 
   function sameName(mood: Mood, name: string) {
     return mood.name.toLowerCase() === name.toLowerCase()
@@ -34,10 +33,6 @@
       : [...values, mood.name]
   }
 
-  function setTyped(next: string[]) {
-    const kept = values.filter((name) => known.some((mood) => sameName(mood, name)))
-    values = [...kept, ...next]
-  }
 </script>
 
 <fieldset class="moods">
@@ -45,14 +40,14 @@
   <div class="row">
     <MoodMochi {face} size={44} />
     <div class="chips">
-      {#each known as mood (mood.id)}
+      {#each chips as mood (mood.id)}
         <button type="button" class="chip" aria-pressed={chosen.has(mood.name.toLowerCase())} onclick={() => toggle(mood)}>
           {#if mood.emoji}{mood.emoji}{' '}{/if}{mood.name}
         </button>
       {/each}
     </div>
   </div>
-  <NameField label="Another mood" kind="mood" {api} bind:values={() => typed, setTyped} />
+  <NameField label="All the moods" kind="mood" {api} bind:values />
 </fieldset>
 
 <style>

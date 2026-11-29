@@ -15,4 +15,12 @@ export function faceLabel(face: MoodFace | null): string {
   return face === null ? NO_FACE_LABEL : FACE_LABELS[face]
 }
 
+// A form shows this many moods as one-tap chips; the rest are found in its feelings field.
+const MOOD_CHIP_COUNT = 6
+
+/** The moods to show as chips: the first few of `moods`, which come most used first. */
+export function chipMoods<Mood>(moods: readonly Mood[]): Mood[] {
+  return moods.slice(0, MOOD_CHIP_COUNT)
+}
+
 export { type MoodFace, moodFace } from '../../../src/services/mood-face.ts'

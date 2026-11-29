@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { faceLabel } from './moods.ts'
+import { chipMoods, faceLabel } from './moods.ts'
+
+describe('chipMoods', () => {
+  it('keeps the six most used, in order', () => {
+    const moods = ['happy', 'calm', 'sad', 'tired', 'proud', 'scared', 'excited', 'bored']
+    expect(chipMoods(moods)).toEqual(moods.slice(0, 6))
+    expect(chipMoods(['happy'])).toEqual(['happy'])
+  })
+})
 
 describe('faceLabel', () => {
   it('names each face, and no face', () => {

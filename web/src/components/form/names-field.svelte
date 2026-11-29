@@ -96,9 +96,9 @@
         </Combobox.Input>
       </TagsInput.Control>
       <TagsInput.HiddenInput />
-    </TagsInput.RootProvider>
 
-    <Combobox.Positioner>
+      <!-- Inside the tags input, so picking a name does not count as leaving it. -->
+      <Combobox.Positioner>
       <Combobox.Content class="suggestions">
         {#each collection.items as name (name)}
           <Combobox.Item item={name} class="suggestion">
@@ -107,7 +107,8 @@
           </Combobox.Item>
         {/each}
       </Combobox.Content>
-    </Combobox.Positioner>
+      </Combobox.Positioner>
+    </TagsInput.RootProvider>
   </Combobox.RootProvider>
 </div>
 
