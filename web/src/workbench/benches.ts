@@ -46,4 +46,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       "The year ruler in the case's base: drag to jump through the years, ‹ › between highlighted mochi.",
   },
+  {
+    path: '/workbench/add-mochi',
+    name: 'Add-a-mochi flow',
+    summary:
+      'The + button, the order slip that comes down from it, then the glide to the date and the drop into the case.',
+  },
 ]
