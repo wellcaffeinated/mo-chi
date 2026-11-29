@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { sceneColours, seasonLine, seasonStepAt, winterShare } from './seasons.ts'
+import {
+  fractionOfYear,
+  sameTimeOfYearNear,
+  sceneColours,
+  seasonLine,
+  seasonStepAt,
+  winterShare,
+} from './seasons.ts'
 
 const TWO_WEEKS = 14 / 365
+
+describe('sameTimeOfYearNear', () => {
+  it('skips whole years, keeping the time of year and the direction of the jump', () => {
+    const later = sameTimeOfYearNear(1995.25, 2023.5)
+    expect(later).toBeCloseTo(2023.25)
+    expect(fractionOfYear(later)).toBeCloseTo(0.25)
+    expect(sameTimeOfYearNear(2023.5, 1995.25)).toBeCloseTo(1995.5)
+  })
+
+  it('leaves a gap under a year alone', () => {
+    expect(sameTimeOfYearNear(2020.1, 2020.9)).toBe(2020.1)
+    expect(sameTimeOfYearNear(2020.9, 2020.1)).toBe(2020.9)
+  })
+})
 
 describe('seasonStepAt', () => {
   it('holds one season through its middle, with no change under way', () => {

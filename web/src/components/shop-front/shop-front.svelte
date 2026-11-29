@@ -49,7 +49,7 @@
   import { untrack } from 'svelte'
   import { catchUp, coast } from '../../lib/glide.ts'
   import { createIdleScheduler } from '../../lib/idle-scheduler.ts'
-  import { fractionOfYear, sceneColours, seasonStepAt, winterShare } from '../../lib/seasons.ts'
+  import { fractionOfYear, sceneColours, seasonStepAt, winterShare, sameTimeOfYearNear } from '../../lib/seasons.ts'
   import type { TimeTrack } from '../../lib/time-track.ts'
   import { type Breeze, nextBreeze } from './breeze.ts'
   import { layerShift, plantTrees } from './scenery.ts'
@@ -136,7 +136,7 @@
     Math.min(track.yearAt(track.todayX), Math.max(track.firstYear, track.yearAt(offset + viewWidth / 2))),
   )
   // The scenery's date: the middle of the screen, caught up with a moment later so a fast
-  // flick doesn't strobe through the seasons.
+  // flick doesn't strobe through the seasons. A jump of years skips the whole years first.
   let sceneYear = $state(untrack(() => middleYear))
   let catchUpFrame = 0
   let lastFrameTime = 0
@@ -154,7 +154,7 @@
   $effect(() => () => cancelAnimationFrame(catchUpFrame))
 
   function stepCatchUp(time: number) {
-    sceneYear = catchUp({ from: sceneYear, to: middleYear, elapsedMs: time - lastFrameTime, seconds: seasons.catchUpSeconds })
+    sceneYear = catchUp({ from: sameTimeOfYearNear(sceneYear, middleYear), to: middleYear, elapsedMs: time - lastFrameTime, seconds: seasons.catchUpSeconds })
     lastFrameTime = time
     if (Math.abs(sceneYear - middleYear) < SCENE_SETTLED_YEARS) {
       sceneYear = middleYear

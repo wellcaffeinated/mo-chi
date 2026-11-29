@@ -42,6 +42,15 @@ export function fractionOfYear(year: number): number {
   return year - Math.floor(year)
 }
 
+/**
+ * The same time of year as `from`, moved by whole years to less than a year from `to`, on the
+ * same side. The scenery shows only the time of year, so a jump of many years skips straight
+ * to the last one instead of passing through every season on the way.
+ */
+export function sameTimeOfYearNear(from: number, to: number): number {
+  return from + Math.trunc(to - from)
+}
+
 export function seasonColour(season: SeasonName, part: ScenePart): string {
   return `var(--season-${season}-${part})`
 }

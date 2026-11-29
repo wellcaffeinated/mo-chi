@@ -176,21 +176,26 @@
   const scheduler = createIdleScheduler({ meanIntervalMs: IDLE_EVERY_MS, random: Math.random })
   $effect(() => scheduler.stop)
 
-  let offset = $state(0)
+  let sceneClientWidth = $state(390)
+  const maxOffset = $derived(Math.max(0, track.width - sceneClientWidth))
+  // The view starts in the past, so the glide to today shows. It starts there from the first
+  // frame: the scenery catches up with any later jump, and would pass through every season
+  // between the demo life's first year and this one.
+  const pastStartOffset = () =>
+    Math.min(maxOffset, Math.max(0, track.xOf(todayYear - startYearsBack) - sceneClientWidth / 2))
+  let offset = $state(untrack(pastStartOffset))
   let roll = $state(0)
   let selectedId: string | null = $state(null)
-  let sceneClientWidth = $state(390)
   let displayCase: ReturnType<typeof DisplayCase> | undefined = $state()
   let sceneElement: HTMLElement | undefined = $state()
-  const maxOffset = $derived(Math.max(0, track.width - sceneClientWidth))
   const middleYear = $derived(Math.min(todayYear, Math.max(firstYear, track.yearAt(offset + sceneClientWidth / 2))))
 
-  // The view starts in the past, so the glide to today shows.
   function startInThePast() {
     arrival?.cancel()
-    offset = Math.min(maxOffset, Math.max(0, track.xOf(todayYear - startYearsBack) - sceneClientWidth / 2))
+    offset = pastStartOffset()
     roll = 0
   }
+  // Once the scene's real width is known, the start is corrected by a few pixels.
   let placed = false
   $effect(() => {
     if (placed || !sceneElement) return
