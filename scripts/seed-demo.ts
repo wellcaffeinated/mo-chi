@@ -1,6 +1,6 @@
 // Resets the LOCAL database and photo bucket that `pnpm dev` uses, then fills them from
 // fixtures/demo-life.json through the services. Run with `pnpm seed:demo`.
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getPlatformProxy } from 'wrangler'
 import type { Author } from '../src/contracts.ts'
@@ -11,7 +11,7 @@ import { createStore } from '../src/store/index.ts'
 import { createPlaceholderPhoto } from './placeholder-photo.ts'
 
 const FIXTURE_PATH = join(import.meta.dirname, '../fixtures/demo-life.json')
-const MIGRATION_PATH = join(import.meta.dirname, '../migrations/0001_init.sql')
+const MIGRATIONS_DIR = join(import.meta.dirname, '../migrations')
 const SEED = 1
 const SEED_START = '2026-11-01T12:00:00.000Z'
 const PHOTO_PREFIX = 'attachments/'
@@ -29,8 +29,8 @@ const TABLES_CHILD_FIRST = [
   'moods',
   'tags',
 ]
-// The migration is the one place the starter moods are written down.
-const STARTER_MOODS_INSERT = /INSERT INTO moods[^;]+;/
+// The migrations are the one place the starter moods are written down (0001 and later ones).
+const STARTER_MOODS_INSERT = /INSERT INTO moods[^;]+;/g
 
 const AUTHORS = {
   robin: { email: 'robin@example.com', source: 'import' },
@@ -100,13 +100,21 @@ async function assertMigrated(db: D1Database) {
   if (!table) throw new Error('The local database has no tables. Run `pnpm db:migrate` first.')
 }
 
+async function starterMoodInserts(): Promise<string[]> {
+  const files = (await readdir(MIGRATIONS_DIR)).filter((file) => file.endsWith('.sql')).toSorted()
+  const migrations = await Promise.all(
+    files.map((file) => readFile(join(MIGRATIONS_DIR, file), 'utf8')),
+  )
+  const inserts = migrations.flatMap((migration) => migration.match(STARTER_MOODS_INSERT) ?? [])
+  if (inserts.length === 0) throw new Error(`No starter moods INSERT found in ${MIGRATIONS_DIR}.`)
+  return inserts
+}
+
 async function resetLocalData(options: { db: D1Database; photos: R2Bucket }) {
-  const migration = await readFile(MIGRATION_PATH, 'utf8')
-  const starterMoods = STARTER_MOODS_INSERT.exec(migration)?.[0]
-  if (!starterMoods) throw new Error(`No starter moods INSERT found in ${MIGRATION_PATH}.`)
+  const starterMoods = await starterMoodInserts()
   await options.db.batch([
     ...TABLES_CHILD_FIRST.map((table) => options.db.prepare(`DELETE FROM ${table}`)),
-    options.db.prepare(starterMoods),
+    ...starterMoods.map((insert) => options.db.prepare(insert)),
   ])
   let cursor: string | undefined
   let truncated = true

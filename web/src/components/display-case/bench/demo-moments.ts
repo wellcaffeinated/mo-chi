@@ -13,7 +13,7 @@ export interface DemoMoment extends Groupable {
   highlight: boolean
 }
 
-// The starter moods' valences (migrations/0001_init.sql), which the fixture leaves out,
+// The starter moods' valences (migrations/0001_init.sql and 0002), which the fixture leaves out,
 // then the fixture's own moods.
 const STARTER_VALENCES = {
   happy: 4,
@@ -23,6 +23,7 @@ const STARTER_VALENCES = {
   tired: -1,
   anxious: -2,
   sad: -3,
+  scared: -5,
 }
 const VALENCE_OF = new Map<string, number | null>([
   ...Object.entries(STARTER_VALENCES),
