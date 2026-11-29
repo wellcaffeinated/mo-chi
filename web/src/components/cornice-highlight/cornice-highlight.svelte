@@ -108,8 +108,8 @@
     --highlight-picked-edge: var(--case-trim-dark);
     --highlight-label-most: 11em;
     --highlight-row-inset: 12px;
-    /* The kinds' words sit a little right of their box, set by eye against the plaques'
-       left border (Jasper, 2026-11-29). */
+    /* How far right of the plaques' left border the kinds start, words and underlines
+       together, set by eye (Jasper, 2026-11-29). */
     --highlight-kind-nudge: 3px;
     --highlight-plaque-height: 20px;
     --highlight-plaque-padding: 9px;
@@ -128,14 +128,13 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
-    /* The kinds start where the first plaque's border does. */
-    padding: 0 var(--highlight-row-inset);
+    /* The kinds, words and underlines, start a little in from the first plaque's border. */
+    padding: 0 var(--highlight-row-inset) 0 calc(var(--highlight-row-inset) + var(--highlight-kind-nudge));
     text-shadow: 0 0 3px var(--highlight-halo), 0 0 2px var(--highlight-halo);
   }
 
   .kinds button {
     padding: 0 0 1px;
-    text-indent: var(--highlight-kind-nudge);
     border: none;
     border-bottom: 1.5px solid transparent;
     background: none;
