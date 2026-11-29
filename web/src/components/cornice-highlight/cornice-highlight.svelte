@@ -125,9 +125,8 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
-    /* Each kind's word lines up with the words inside the plaques below. */
-    padding: 0 var(--highlight-row-inset)
-      0 calc(var(--highlight-row-inset) + var(--highlight-plaque-border) + var(--highlight-plaque-padding));
+    /* The kinds start where the first plaque's border does. */
+    padding: 0 var(--highlight-row-inset);
     text-shadow: 0 0 3px var(--highlight-halo), 0 0 2px var(--highlight-halo);
   }
 
