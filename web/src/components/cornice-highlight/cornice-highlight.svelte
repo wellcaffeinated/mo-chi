@@ -110,7 +110,7 @@
     --highlight-row-inset: 12px;
     /* The kinds' words sit a little right of their box, set by eye against the plaques'
        left border (Jasper, 2026-11-29). */
-    --highlight-kind-nudge: 1px;
+    --highlight-kind-nudge: 3px;
     --highlight-plaque-height: 20px;
     --highlight-plaque-padding: 9px;
     --highlight-plaque-border: 1px;
