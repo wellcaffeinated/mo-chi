@@ -107,8 +107,15 @@
     --highlight-picked: color-mix(in srgb, var(--case-trim) 30%, var(--case-body-light));
     --highlight-picked-edge: var(--case-trim-dark);
     --highlight-label-most: 11em;
+    --highlight-row-inset: 12px;
+    --highlight-plaque-height: 20px;
+    --highlight-plaque-padding: 9px;
+    --highlight-plaque-border: 1px;
+    /* The two rows, centred in the cornice. */
     display: grid;
-    grid-template-rows: 20px 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 2px;
     height: 100%;
     font-family: var(--font-plaque);
     color: var(--highlight-ink);
@@ -118,7 +125,9 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
-    padding: 5px 12px 0;
+    /* Each kind's word lines up with the words inside the plaques below. */
+    padding: 0 var(--highlight-row-inset)
+      0 calc(var(--highlight-row-inset) + var(--highlight-plaque-border) + var(--highlight-plaque-padding));
     text-shadow: 0 0 3px var(--highlight-halo), 0 0 2px var(--highlight-halo);
   }
 
@@ -146,7 +155,8 @@
   .values {
     display: flex;
     align-items: center;
-    padding: 0 12px;
+    /* Room above and below for a picked plaque's glow, which the scrolling row would clip. */
+    padding: 4px var(--highlight-row-inset);
     overflow-x: auto;
     scrollbar-width: none;
     touch-action: pan-x;
@@ -164,9 +174,9 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    height: 25px;
-    padding: 0 10px;
-    border: 1px solid var(--highlight-plaque-edge);
+    height: var(--highlight-plaque-height);
+    padding: 0 var(--highlight-plaque-padding);
+    border: var(--highlight-plaque-border) solid var(--highlight-plaque-edge);
     border-radius: 4px;
     background: var(--highlight-plaque);
     font: inherit;
