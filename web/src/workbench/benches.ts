@@ -17,4 +17,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       'The lacquer case, rolling shelves, year posts, lowering for "all", the curtain past today.',
   },
+  {
+    path: '/workbench/shop-front',
+    name: 'Shop front and scenery',
+    summary:
+      'The wall with its row of windows, and the seasons outside moving at their own speeds.',
+  },
 ]

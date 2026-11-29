@@ -1,0 +1,414 @@
+<script lang="ts">
+  // The shop front and scenery (docs/component-workbench.md, component 3): the wall with its
+  // row of windows, the landscape behind at its own speeds, and the display case in front,
+  // so the whole scene can be judged together.
+  import { prefersReducedMotion } from 'svelte/motion'
+  import { groupMoments } from '../../../lib/groups.ts'
+  import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
+  import { glide } from '../../../lib/glide.ts'
+  import type { ScreenProps } from '../../../lib/screens.ts'
+  import { SEASON_KEYS, seasonLine } from '../../../lib/seasons.ts'
+  import { createTimeTrack, decimalYear, decimalYearOf } from '../../../lib/time-track.ts'
+  import BenchGroup from '../../../workbench/controls/bench-group.svelte'
+  import BenchLayout from '../../../workbench/controls/bench-layout.svelte'
+  import ColourField from '../../../workbench/controls/colour-field.svelte'
+  import RangeField from '../../../workbench/controls/range-field.svelte'
+  import SelectField from '../../../workbench/controls/select-field.svelte'
+  import ToggleField from '../../../workbench/controls/toggle-field.svelte'
+  import { DEMO_MOMENTS } from '../../display-case/bench/demo-moments.ts'
+  import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
+  import DisplayCase from '../../display-case/display-case.svelte'
+  import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
+  import ShopFront, { DEFAULT_PARALLAX, type ShopLayer } from '../shop-front.svelte'
+  import type { Transom } from '../shop-window.svelte'
+  import { slotWidthOf, windowWidth } from '../shop-windows.ts'
+
+  // Screens are given the api and the route's params; the workbench needs neither.
+  let _screen: Partial<ScreenProps> = $props()
+
+  type Panes = 'one' | 'two'
+  const PANES_OPTIONS = [
+    { value: 'two', label: 'two sliding panes' },
+    { value: 'one', label: 'one pane' },
+  ] as const satisfies readonly { value: Panes; label: string }[]
+  const PANE_COUNT = { one: 1, two: 2 } as const satisfies Record<Panes, 1 | 2>
+  const TRANSOM_OPTIONS = [
+    { value: 'bar', label: 'a plain bar' },
+    { value: 'lattice', label: 'a bar with a sparse lattice above' },
+    { value: 'none', label: 'none' },
+  ] as const satisfies readonly { value: Transom; label: string }[]
+  const LAYER_LABELS = {
+    sky: 'sky',
+    mountains: 'far mountains',
+    hills: 'hills',
+    land: 'ground and trees',
+    wall: 'shop wall',
+    frames: 'window frames',
+    noren: 'noren',
+    frost: 'frost in winter',
+    reflections: 'reflections',
+  } as const satisfies Record<ShopLayer, string>
+  const LAYER_NAMES: readonly ShopLayer[] = ['sky', 'mountains', 'hills', 'land', 'wall', 'frames', 'noren', 'frost', 'reflections']
+  type SceneWidth = 'phone' | 'small-phone' | 'wide'
+  const SCENE_OPTIONS = [
+    { value: 'phone', label: 'phone (390 px)' },
+    { value: 'small-phone', label: 'small phone (320 px)' },
+    { value: 'wide', label: 'as wide as the page' },
+  ] as const satisfies readonly { value: SceneWidth; label: string }[]
+  const SCENE_WIDTHS = { phone: '390px', 'small-phone': '320px', wide: '100%' } as const satisfies Record<SceneWidth, string>
+  type MotionPreference = 'system' | 'full' | 'reduced'
+  const MOTION_PREFERENCE_OPTIONS = [
+    { value: 'system', label: 'as the system says' },
+    { value: 'full', label: 'full motion' },
+    { value: 'reduced', label: 'reduced motion' },
+  ] as const satisfies readonly { value: MotionPreference; label: string }[]
+
+  // The scene and the case as the display case bench has them (Jasper's tuning, 2026-11-28).
+  const SCENE_HEIGHT = 720
+  const CASE = { cornice: 64, plinth: 82, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1200 }
+  const LEAD_IN = 170
+  const STILL_TO_COME = 360
+  const TODAY_FROM_LEFT = 160
+  const NUDGE = { within: 26, by: 24 }
+  const SEASON_GLIDE_MS = 1400
+  const IDLE_EVERY_MS = 1500
+
+  const DEFAULTS = {
+    windowsPerYear: 4,
+    shape: 1.1,
+    leastWall: 24,
+    windowTop: 112,
+    belowCounter: 14,
+    panes: 'two' as Panes,
+    transom: 'bar' as Transom,
+    frameWidth: 4,
+    sillWidth: 7,
+    muntinWidth: 2,
+    radius: 2,
+    latticeGap: 22,
+    transomHeight: 38,
+    wood: '#5b4437',
+    wall: '#f1ebe0',
+    groundShowing: 72,
+    mountainsSpeed: DEFAULT_PARALLAX.mountains,
+    hillsSpeed: DEFAULT_PARALLAX.hills,
+    treeScale: 0.8,
+    wind: 1,
+  }
+
+  let windowsPerYear = $state(DEFAULTS.windowsPerYear)
+  let shape = $state(DEFAULTS.shape)
+  let leastWall = $state(DEFAULTS.leastWall)
+  let windowTop = $state(DEFAULTS.windowTop)
+  let belowCounter = $state(DEFAULTS.belowCounter)
+  let panes = $state(DEFAULTS.panes)
+  let transom = $state(DEFAULTS.transom)
+  let frameWidth = $state(DEFAULTS.frameWidth)
+  let sillWidth = $state(DEFAULTS.sillWidth)
+  let muntinWidth = $state(DEFAULTS.muntinWidth)
+  let radius = $state(DEFAULTS.radius)
+  let latticeGap = $state(DEFAULTS.latticeGap)
+  let transomHeight = $state(DEFAULTS.transomHeight)
+  let wood = $state(DEFAULTS.wood)
+  let wall = $state(DEFAULTS.wall)
+  let groundShowing = $state(DEFAULTS.groundShowing)
+  let mountainsSpeed = $state(DEFAULTS.mountainsSpeed)
+  let hillsSpeed = $state(DEFAULTS.hillsSpeed)
+  let treeScale = $state(DEFAULTS.treeScale)
+  let wind = $state(DEFAULTS.wind)
+  let layers: Record<ShopLayer, boolean> = $state({
+    sky: true,
+    mountains: true,
+    hills: true,
+    land: true,
+    wall: true,
+    frames: true,
+    noren: true,
+    frost: true,
+    reflections: true,
+  })
+  let showCase = $state(true)
+  let lowered = $state(false)
+  let sceneWidth: SceneWidth = $state('phone')
+  let motionPreference: MotionPreference = $state('system')
+  let copied = $state(false)
+
+  const reduceMotion = $derived(motionPreference === 'system' ? prefersReducedMotion.current : motionPreference === 'reduced')
+  const firstYear = Math.floor(Math.min(...DEMO_MOMENTS.map((moment) => decimalYear(moment.date))))
+  const today = decimalYearOf(new Date())
+  const track = createTimeTrack({ firstYear, today, yearWidth: CASE.yearWidth, leadIn: LEAD_IN, stillToCome: STILL_TO_COME })
+  const momentById = new Map(DEMO_MOMENTS.map((moment) => [moment.id, moment]))
+
+  // The windows reach down just behind the counter's top rail; with the case lowered for
+  // "all" they grow taller, but keep their width and the horizon stays put.
+  const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
+  const caseTop = $derived(lowered ? SCENE_HEIGHT - CASE.plinth - CASE.cornice : shelvedCaseTop)
+  const shelvedBottom = $derived(shelvedCaseTop + belowCounter)
+  const windows = $derived({
+    perYear: windowsPerYear,
+    top: windowTop,
+    bottom: caseTop + belowCounter,
+    width: windowWidth({
+      height: shelvedBottom - windowTop,
+      shape,
+      slotWidth: slotWidthOf(track, windowsPerYear),
+      leastWall,
+    }),
+  })
+  const horizon = $derived(shelvedBottom - groundShowing)
+  const lookStyle = $derived(
+    [
+      `--window-frame-width: ${frameWidth}px`,
+      `--window-sill-width: ${sillWidth}px`,
+      `--window-muntin-width: ${muntinWidth}px`,
+      `--window-radius: ${radius}px`,
+      `--window-lattice-gap: ${latticeGap}px`,
+      `--window-transom-height: ${transomHeight}px`,
+      `--window-wood: ${wood}`,
+      `--shop-wall: ${wall}`,
+    ].join('; '),
+  )
+
+  const shelves: CaseShelfData[] = groupMoments('tags', DEMO_MOMENTS).map((group) => ({
+    key: group.key,
+    label: group.label,
+    count: group.moments.length,
+    isNone: group.isNone,
+    spots: placeAlongShelf(
+      group.moments.map((moment) => ({ id: moment.id, moods: moment.moods, label: `a mochi: ${moment.title}` })),
+      {
+        xOf: (item) => track.xOf(decimalYear(momentById.get(item.id)?.date ?? '2000')),
+        nudgeWithin: NUDGE.within,
+        nudgeBy: NUDGE.by,
+      },
+    ),
+  }))
+  const scheduler = createIdleScheduler({ meanIntervalMs: IDLE_EVERY_MS, random: Math.random })
+  $effect(() => scheduler.stop)
+
+  let offset = $state(Math.max(0, track.todayX - TODAY_FROM_LEFT))
+  let roll = $state(0)
+  let selectedId: string | null = $state(null)
+  let sceneClientWidth = $state(390)
+  const maxOffset = $derived(Math.max(0, track.width - sceneClientWidth))
+  const middleYear = $derived(Math.min(today, Math.max(firstYear, track.yearAt(offset + sceneClientWidth / 2))))
+
+  let stopGlide: () => void = () => {}
+  function glideToMiddle(year: number) {
+    stopGlide()
+    const target = Math.min(maxOffset, Math.max(0, track.xOf(year) - sceneClientWidth / 2))
+    stopGlide = glide({ from: offset, to: target, durationMs: reduceMotion ? 0 : SEASON_GLIDE_MS, apply: (value) => (offset = value) })
+  }
+
+  async function copySettings() {
+    const now = {
+      windowsPerYear,
+      shape,
+      leastWall,
+      windowTop,
+      belowCounter,
+      panes,
+      transom,
+      frameWidth,
+      sillWidth,
+      muntinWidth,
+      radius,
+      latticeGap,
+      transomHeight,
+      wood,
+      wall,
+      groundShowing,
+      mountainsSpeed,
+      hillsSpeed,
+      treeScale,
+      wind,
+    }
+    const changed = Object.fromEntries(
+      Object.entries(now).filter(([name, value]) => DEFAULTS[name as keyof typeof DEFAULTS] !== value),
+    )
+    const hidden = LAYER_NAMES.filter((layer) => !layers[layer])
+    await navigator.clipboard.writeText(JSON.stringify(hidden.length > 0 ? { ...changed, hidden } : changed, null, 2))
+    copied = true
+  }
+</script>
+
+<svelte:head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Yomogi&display=swap" />
+</svelte:head>
+
+<BenchLayout title="Shop front and scenery">
+  {#snippet controls()}
+    <BenchGroup title="Windows">
+      <RangeField label="windows a year" bind:value={windowsPerYear} min={1} max={8} />
+      <RangeField label="shape (width ÷ height, 1 is square)" bind:value={shape} min={0.6} max={1.8} step={0.05} />
+      <RangeField label="least wall between windows" bind:value={leastWall} min={4} max={160} unit="px" />
+      <RangeField label="top" bind:value={windowTop} min={60} max={220} unit="px" />
+      <RangeField label="reach below the counter top" bind:value={belowCounter} min={-60} max={60} unit="px" />
+      <p class="reading">{Math.round(windows.width)} × {windows.bottom - windows.top} px, {Math.round(slotWidthOf(track, windowsPerYear))} px apart.</p>
+    </BenchGroup>
+
+    <BenchGroup title="Frame">
+      <SelectField label="panes" bind:value={panes} options={PANES_OPTIONS} />
+      <SelectField label="transom" bind:value={transom} options={TRANSOM_OPTIONS} />
+      <RangeField label="frame" bind:value={frameWidth} min={0} max={14} unit="px" />
+      <RangeField label="sill (bottom rail)" bind:value={sillWidth} min={0} max={20} unit="px" />
+      <RangeField label="bars and stiles" bind:value={muntinWidth} min={1} max={6} unit="px" />
+      <RangeField label="transom height" bind:value={transomHeight} min={12} max={90} unit="px" disabled={transom === 'none'} />
+      <RangeField label="lattice spacing" bind:value={latticeGap} min={8} max={60} unit="px" disabled={transom !== 'lattice'} />
+      <RangeField label="corner radius" bind:value={radius} min={0} max={16} unit="px" />
+      <ColourField label="wood" bind:value={wood} />
+      <ColourField label="wall" bind:value={wall} />
+    </BenchGroup>
+
+    <BenchGroup title="Scenery">
+      <RangeField label="ground showing in the window" bind:value={groundShowing} min={0} max={180} unit="px" />
+      <RangeField label="far mountains speed" bind:value={mountainsSpeed} min={0} max={1} step={0.05} unit="×" />
+      <RangeField label="hills speed" bind:value={hillsSpeed} min={0} max={1} step={0.05} unit="×" />
+      <RangeField label="tree size" bind:value={treeScale} min={0.3} max={1.5} step={0.05} unit="×" />
+      <RangeField label="wind on the noren" bind:value={wind} min={0} max={3} step={0.1} unit="×" />
+    </BenchGroup>
+
+    <BenchGroup title="Time and seasons">
+      <RangeField label="position" bind:value={() => Math.round(offset), (value) => (offset = value)} min={0} max={Math.round(maxOffset)} unit="px" />
+      <p class="reading">Middle of the screen: {seasonLine(middleYear)}</p>
+      <div class="buttons">
+        {#each SEASON_KEYS as key (key.name)}
+          <button type="button" onclick={() => glideToMiddle(Math.floor(middleYear) + key.at)}>{key.name}</button>
+        {/each}
+        <button type="button" onclick={() => glideToMiddle(middleYear - 1)}>a year back</button>
+        <button type="button" onclick={() => glideToMiddle(today)}>today</button>
+      </div>
+    </BenchGroup>
+
+    <BenchGroup title="Layers">
+      {#each LAYER_NAMES as layer (layer)}
+        <ToggleField label={LAYER_LABELS[layer]} bind:checked={layers[layer]} />
+      {/each}
+      <ToggleField label="the display case" bind:checked={showCase} />
+      <ToggleField label='case lowered ("all")' bind:checked={lowered} />
+    </BenchGroup>
+
+    <BenchGroup title="Scene">
+      <SelectField label="width" bind:value={sceneWidth} options={SCENE_OPTIONS} />
+      <SelectField label="motion" bind:value={motionPreference} options={MOTION_PREFERENCE_OPTIONS} />
+    </BenchGroup>
+
+    <BenchGroup title="Feedback">
+      <button type="button" onclick={copySettings}>copy changed settings</button>
+      {#if copied}<p class="reading">Copied as JSON. Paste it into the chat.</p>{/if}
+    </BenchGroup>
+  {/snippet}
+
+  <section>
+    <h2>The shop front</h2>
+    <p>Drag sideways or scroll anywhere to walk along the counter. The windows pass by with the case; the hills and mountains lag behind.</p>
+    <div class="scene" bind:clientWidth={sceneClientWidth} style:width={SCENE_WIDTHS[sceneWidth]} style={lookStyle}>
+      <ShopFront
+        {track}
+        bind:offset
+        {windows}
+        panes={PANE_COUNT[panes]}
+        {transom}
+        {horizon}
+        parallax={{ mountains: mountainsSpeed, hills: hillsSpeed }}
+        {treeScale}
+        {wind}
+        {layers}
+        {reduceMotion}
+      />
+      <p class="season-line">{seasonLine(middleYear)}</p>
+      {#if showCase}
+        <div class="case-holder">
+          <DisplayCase
+            bind:offset
+            bind:roll
+            {shelves}
+            {track}
+            {lowered}
+            visibleShelves={CASE.visibleShelves}
+            shelfHeight={CASE.shelfHeight}
+            {reduceMotion}
+            mochi={{
+              size: CASE.mochiSize,
+              reduceMotion,
+              idle: scheduler,
+              floating: null,
+              selectedId,
+              onselect: (id) => (selectedId = id),
+            }}
+          />
+        </div>
+      {/if}
+    </div>
+  </section>
+</BenchLayout>
+
+<style>
+  section {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+
+  .reading {
+    font-size: 12px;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  button {
+    padding: 4px 10px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .scene {
+    position: relative;
+    max-width: 100%;
+    height: 720px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--shop-wall);
+    box-shadow: 0 0 0 8px var(--color-ink), var(--shadow-soft);
+  }
+
+  /* A stand-in for the wall controls (component 7). */
+  .season-line {
+    position: absolute;
+    top: 64px;
+    left: 18px;
+    font-family: var(--font-hand);
+    font-size: 18px;
+    color: var(--color-ink);
+    pointer-events: none;
+  }
+
+  .case-holder {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+</style>

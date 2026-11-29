@@ -48,11 +48,14 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 1. **Shop wall with the controls.** App bar (menu, journey/baskets switch, add). Below it,
    the season and year in the middle of the screen ("Late autumn, 2026", "3 years ago")
    and the **group by** control: all, tags, people, places.
-2. **Windows and the landscape.** A row of windows in the wall, three per year, so every
-   year starts with a window. The first window of each year has an indigo noren
+2. **Windows and the landscape.** A row of windows in the wall, four per year (Jasper,
+   2026-11-28; the sketch had three), so every year starts with a window. They are mostly
+   square with barely rounded corners, in a thin dark wooden frame with a Japanese feel:
+   two sliding panes meeting at a thin double stile, and a transom bar across the top
+   (optionally with a sparse lattice above it), so the frame hardly hides the scenery. The first window of each year has an indigo noren
    (shop-door curtain) with the year on it. Through the windows: sky, far mountains,
-   hills, ground and trees, layered for parallax. Each window has its own frame, a thin
-   gold inner edge, faint reflections and frost in its corners in winter; the snow,
+   hills, ground and trees, layered for parallax. Each window has faint reflections and
+   frost in its corners in winter; the snow,
    petals, seeds and leaves fall only behind the glass.
 3. **Counter top.** Empty while the case has shelves. In "all" mode every mochi sits here.
 4. **Cornice (the case's top rail).** Ivory with steel (was black lacquer with gold). It holds the highlight
@@ -287,6 +290,11 @@ The mochi is built: `web/src/components/mochi/` (component, face, body shape, qu
 every motion as data in `motions.ts`), with shared logic in `web/src/lib/` (`feeling.ts`,
 `mood-colours.ts`, `idle-scheduler.ts`, `scroll-triggers.ts`, `seeded-random.ts`). Try it at
 `/workbench/mochi`.
+
+The shop front and scenery are built: `web/src/components/shop-front/` (the layers, a window,
+the window slots, trees and ground), with the season colours in `web/src/lib/seasons.ts`.
+Try it at `/workbench/shop-front`. Its colours are the `--shop-*`, `--window-*`, `--noren*`,
+`--season-*` and `--leaf-*` tokens. The falling weather is not built yet.
 
 The display case and shelves are built: `web/src/components/display-case/` (the case, a
 shelf, the pulley roll in `shelf-roll.ts`, mochi placement in `shelf-spots.ts`), with

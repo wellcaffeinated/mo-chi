@@ -100,6 +100,63 @@
   --font-plaque: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --font-hand: "Yomogi", "Comic Sans MS", cursive;
   --case-move: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* The shop front (components/shop-front): the wall, its windows and the noren. The windows
+     are mostly glass in a thin, dark wooden frame with a Japanese feel: two sliding panes
+     and a transom at the top (Jasper, 2026-11-28). The wall's colour is still open. Drafts. */
+  --shop-wall: #f1ebe0;
+  --shop-ceiling-shade: rgb(70 50 45 / 9%);
+  --window-wood: #5b4437;
+  --window-wood-light: #8b6c58;
+  --window-inner-edge: rgb(255 240 225 / 22%);
+  --window-frame-shadow: rgb(50 30 20 / 18%);
+  --window-depth-shade: rgb(40 30 25 / 30%);
+  --window-frame-width: 4px;
+  --window-sill-width: 7px;
+  --window-muntin-width: 2px;
+  --window-radius: 2px;
+  --window-transom-height: 38px;
+  --window-lattice-gap: 22px;
+  --window-lattice-width: 1px;
+  --window-shine: rgb(255 255 255 / 9%);
+  --window-frost: rgb(255 255 255 / 80%);
+  --noren: #2f4470;
+  --noren-dark: #233457;
+  --noren-mark: #f4f1ea;
+  --noren-height: 38px;
+  --noren-width-share: 62%;
+
+  /* The seasons outside (lib/seasons.ts blends between these). Drafts, from sketch X. */
+  --season-winter-sky-top: #b9c6d6;
+  --season-winter-sky-bottom: #eef1f4;
+  --season-winter-far: #a3b0c2;
+  --season-winter-hill: #c7d0da;
+  --season-winter-ground: #eef1f4;
+  --season-spring-sky-top: #bcd5ec;
+  --season-spring-sky-bottom: #f8e4ea;
+  --season-spring-far: #b4b0cc;
+  --season-spring-hill: #bfd3a6;
+  --season-spring-ground: #d3e2ae;
+  --season-summer-sky-top: #8ec3e2;
+  --season-summer-sky-bottom: #e2f1e8;
+  --season-summer-far: #8eb0bf;
+  --season-summer-hill: #93bd86;
+  --season-summer-ground: #b3d395;
+  --season-autumn-sky-top: #c4b6d4;
+  --season-autumn-sky-bottom: #f5d9bd;
+  --season-autumn-far: #ae979d;
+  --season-autumn-hill: #cf9f6e;
+  --season-autumn-ground: #d8b984;
+  /* Trees by month (components/shop-front/scenery.ts). */
+  --trunk: #6e5a4c;
+  --snow: #fbfcfd;
+  --leaf-blossom: #f3c1cf;
+  --leaf-fresh: #b8d88f;
+  --leaf-summer: #93c27c;
+  --leaf-deep: #86b673;
+  --leaf-turning: #b8b763;
+  --leaf-autumn: #e0874f;
+  --leaf-rust: #c9794e;
 }
 
 * {

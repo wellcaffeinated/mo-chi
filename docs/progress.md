@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case` (99 web tests); next: 3 shop front and scenery |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); next: tune the shop front with Jasper, then the weather |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -179,3 +179,9 @@ How to run workers, merge their branches and avoid this machine's process limits
   (gold and baby blue trims tried first; the bench keeps lacquer and gold to compare);
   sign threads are a hay colour; the year ruler sits straight on the plinth with no box.
   Jasper: "good for now". Next: component 3, shop front and scenery.
+- 2026-11-28: the -5 colour is a soft grey (#948f99) instead of charcoal, so very sad mochi
+  keep the dark face (Jasper). Component 3 built at `/workbench/shop-front`: four windows
+  a year (Jasper), mostly square with a 2 px radius, a thin dark wooden frame with two
+  sliding panes and a transom bar (a sparse lattice is one switch away), the landscape
+  behind at its own speeds, the year's noren swinging in the wind, frost in winter, and the
+  case in front. Next: tune it with Jasper, then the falling weather.

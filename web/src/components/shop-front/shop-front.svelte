@@ -1,0 +1,381 @@
+<script lang="ts" module>
+  export type ShopLayer = 'sky' | 'mountains' | 'hills' | 'land' | 'wall' | 'frames' | 'noren' | 'frost' | 'reflections'
+
+  export interface WindowRow {
+    perYear: number
+    /** The windows' top and bottom, in pixels from the top of the shop front. */
+    top: number
+    bottom: number
+    width: number
+  }
+
+  export const DEFAULT_PARALLAX = { mountains: 0.15, hills: 0.4 }
+</script>
+
+<script lang="ts">
+  // The shop front and the scenery behind it (design brief, "The world" and "Windows and the
+  // landscape"): you walk along inside the shop, so the wall and its windows pass by with the
+  // counter, while the land outside moves more slowly the further away it is. Back to front:
+  // the sky, far mountains, hills, then the ground and trees (with the counter), then the
+  // wall with its windows. The sky, mountains, hills and frost follow the season in the middle
+  // of the screen; the ground and trees are coloured by their own date.
+  import { untrack } from 'svelte'
+  import { coast } from '../../lib/glide.ts'
+  import { fractionOfYear, frostAt, sceneColoursAt } from '../../lib/seasons.ts'
+  import type { TimeTrack } from '../../lib/time-track.ts'
+  import { groundGradient, plantTrees } from './scenery.ts'
+  import ShopWindow, { type Transom } from './shop-window.svelte'
+  import { slotsBetween, slotWidthOf, windowedStretch } from './shop-windows.ts'
+
+  interface Props {
+    track: TimeTrack
+    /** The track x at the left edge of the screen. */
+    offset: number
+    windows: WindowRow
+    panes?: 1 | 2
+    transom?: Transom
+    /** Where the ground meets the sky, in pixels from the top. */
+    horizon: number
+    /** How fast each distant layer moves, as a share of the counter's speed. */
+    parallax?: { mountains: number; hills: number }
+    treeScale?: number
+    /** How hard moving through time blows the noren (1 is normal). */
+    wind?: number
+    layers?: Partial<Record<ShopLayer, boolean>>
+    reduceMotion?: boolean
+  }
+
+  let {
+    track,
+    offset = $bindable(),
+    windows,
+    panes = 2,
+    transom = 'bar',
+    horizon,
+    parallax = DEFAULT_PARALLAX,
+    treeScale = 0.8,
+    wind = 1,
+    layers = {},
+    reduceMotion = false,
+  }: Props = $props()
+
+  const DRAW_MARGIN_PX = 120
+  const TREE = { step: 52, skipChance: 0.3, seed: 7 }
+  const TIME_DECAY_PER_FRAME = 0.94
+  const FLICK_STALE_MS = 90
+  // Moving through time is wind on the noren: it leans against the movement, then settles.
+  const NOREN_SWAY = { degreesPerPx: 0.35, mostDegrees: 9, settlePerFrame: 0.86, stillBelow: 0.05 }
+  // The far mountains' and hills' outlines, as tiles repeated along the horizon.
+  const MOUNTAINS_TILE = {
+    width: 520,
+    height: 240,
+    path: 'M0 240 L0 150 Q60 90 110 118 Q170 36 240 108 Q300 70 350 128 Q420 58 470 118 Q500 140 520 150 L520 240 Z',
+  }
+  const HILLS_TILE = { width: 380, height: 170, path: 'M0 170 L0 92 Q95 38 190 78 Q285 122 380 92 L380 170 Z' }
+
+  let viewWidth = $state(390)
+  const shows = (layer: ShopLayer) => layers[layer] ?? true
+  const maxOffset = $derived(Math.max(0, track.width - viewWidth))
+  const middleYear = $derived(
+    Math.min(track.yearAt(track.todayX), Math.max(track.firstYear, track.yearAt(offset + viewWidth / 2))),
+  )
+  const colours = $derived(sceneColoursAt(fractionOfYear(middleYear)))
+  const frost = $derived(shows('frost') ? frostAt(fractionOfYear(middleYear)) : 0)
+  const ground = $derived(groundGradient(track))
+  const trees = $derived(plantTrees({ track, ...TREE, scale: treeScale }))
+  const visibleTrees = $derived(
+    trees.filter((tree) => tree.x > offset - DRAW_MARGIN_PX && tree.x < offset + viewWidth + DRAW_MARGIN_PX),
+  )
+  const slotWidth = $derived(slotWidthOf(track, windows.perYear))
+  const stretch = $derived(windowedStretch(track))
+  const slots = $derived(
+    slotsBetween({ track, windowsPerYear: windows.perYear, from: offset - DRAW_MARGIN_PX, to: offset + viewWidth + DRAW_MARGIN_PX }),
+  )
+  const windowLook = $derived({
+    panes,
+    transom,
+    wall: shows('wall'),
+    frame: shows('frames'),
+    reflections: shows('reflections'),
+  })
+
+  // ---- wind on the noren ----
+
+  let sway = $state(0)
+  let swayFrame = 0
+  let lastOffset: number | null = null
+
+  $effect(() => {
+    const now = offset
+    untrack(() => {
+      if (lastOffset !== null) blowNoren(now - lastOffset)
+      lastOffset = now
+    })
+  })
+  $effect(() => () => cancelAnimationFrame(swayFrame))
+
+  function blowNoren(moved: number) {
+    if (reduceMotion || moved === 0) return
+    const { degreesPerPx, mostDegrees } = NOREN_SWAY
+    sway = Math.max(-mostDegrees, Math.min(mostDegrees, sway - moved * degreesPerPx * wind))
+    if (!swayFrame) swayFrame = requestAnimationFrame(settleNoren)
+  }
+
+  function settleNoren() {
+    sway *= NOREN_SWAY.settlePerFrame
+    if (Math.abs(sway) < NOREN_SWAY.stillBelow) {
+      sway = 0
+      swayFrame = 0
+      return
+    }
+    swayFrame = requestAnimationFrame(settleNoren)
+  }
+
+  // ---- dragging through time on the scenery ----
+
+  let drag: { x: number; time: number; speed: number } | null = null
+  let stopCoast: () => void = () => {}
+
+  function moveTimeTo(target: number) {
+    offset = Math.min(maxOffset, Math.max(0, target))
+    return offset === target
+  }
+
+  function onpointerdown(event: PointerEvent & { currentTarget: HTMLElement }) {
+    stopCoast()
+    drag = { x: event.clientX, time: event.timeStamp, speed: 0 }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function onpointermove(event: PointerEvent) {
+    if (!drag) return
+    const moved = event.clientX - drag.x
+    const elapsed = Math.max(1, event.timeStamp - drag.time)
+    drag = { x: event.clientX, time: event.timeStamp, speed: moved / elapsed }
+    moveTimeTo(offset - moved)
+  }
+
+  function onpointerup(event: PointerEvent) {
+    if (!drag) return
+    const isFlick = event.timeStamp - drag.time < FLICK_STALE_MS
+    const speed = isFlick && !reduceMotion ? -drag.speed : 0
+    drag = null
+    if (speed === 0) return
+    stopCoast = coast({ speed, decayPerFrame: TIME_DECAY_PER_FRAME, move: (distance) => moveTimeTo(offset + distance) })
+  }
+
+  function onwheel(event: WheelEvent) {
+    event.preventDefault()
+    stopCoast()
+    moveTimeTo(offset + (event.deltaX || event.deltaY))
+  }
+
+  function maskImage(tile: typeof MOUNTAINS_TILE) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tile.width}" height="${tile.height}"><path d="${tile.path}"/></svg>`
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+  }
+
+  let rootElement: HTMLElement | undefined = $state()
+  $effect(() => {
+    const element = rootElement
+    if (!element) return
+    element.addEventListener('wheel', onwheel, { passive: false })
+    return () => element.removeEventListener('wheel', onwheel)
+  })
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="shop-front"
+  aria-hidden="true"
+  bind:this={rootElement}
+  bind:clientWidth={viewWidth}
+  style:--horizon={`${horizon}px`}
+  style:--sky-top={colours['sky-top']}
+  style:--sky-bottom={colours['sky-bottom']}
+  style:--far={colours.far}
+  style:--hill={colours.hill}
+  style:--frost={frost}
+  {onpointerdown}
+  {onpointermove}
+  {onpointerup}
+  onpointercancel={() => (drag = null)}
+>
+  {#if shows('sky')}<div class="sky"></div>{/if}
+  {#if shows('mountains')}
+    <div class="mountains" style:mask-image={maskImage(MOUNTAINS_TILE)} style:mask-position={`${-offset * parallax.mountains}px 0`}></div>
+  {/if}
+  {#if shows('hills')}
+    <div class="hills" style:mask-image={maskImage(HILLS_TILE)} style:mask-position={`${-offset * parallax.hills}px 0`}></div>
+  {/if}
+
+  {#if shows('land')}
+    <div class="strip" style:width={`${track.width}px`} style:translate={`${-offset}px 0`}>
+      <div class="ground" style:background={ground}></div>
+      {#each visibleTrees as tree (tree.x)}
+        <svg
+          class="tree"
+          viewBox="0 0 60 80"
+          style:left={`${tree.x - tree.width / 2}px`}
+          style:top={`calc(var(--horizon) + ${tree.sink - tree.height}px)`}
+          style:width={`${tree.width}px`}
+          style:height={`${tree.height}px`}
+          style:--leaf={tree.leaf}
+          style:--snowy={tree.snowy ?? 0}
+        >
+          {#if tree.shape === 'leafy'}
+            <path d="M30 80 L30 44 M30 56 L22 46 M30 52 L38 42" class="trunk" stroke-width="3" />
+            <circle cx="21" cy="38" r="14" class="leaves" />
+            <circle cx="39" cy="36" r="15" class="leaves" />
+            <circle cx="30" cy="22" r="16" class="leaves" />
+            <circle cx="25" cy="18" r="6" class="glint" />
+          {:else}
+            <path
+              d="M30 80 L30 30 M30 58 L17 40 L12 30 M17 40 L20 28 M30 48 L43 32 L47 22 M43 32 L50 30 M30 36 L24 18 M30 30 L35 14"
+              class="trunk"
+              stroke-width="2.2"
+            />
+            <g class="snow">
+              <ellipse cx="15" cy="34" rx="5" ry="2" />
+              <ellipse cx="45" cy="27" rx="5" ry="2" />
+              <ellipse cx="25" cy="21" rx="4" ry="1.8" />
+              <ellipse cx="34" cy="17" rx="3.5" ry="1.6" />
+            </g>
+          {/if}
+        </svg>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="strip wall-strip" style:width={`${track.width}px`} style:translate={`${-offset}px 0`}>
+    {#if shows('wall')}
+      <div class="plain-wall" style:left="0" style:width={`${stretch.start}px`}></div>
+      <div class="plain-wall" style:left={`${stretch.end}px`} style:width={`${track.width - stretch.end}px`}></div>
+    {/if}
+    {#each slots as slot (slot.x)}
+      <div class="slot" style:left={`${slot.x}px`} style:width={`${slotWidth + 1}px`}>
+        <div class="slot-window" style:left={`${(slotWidth - windows.width) / 2}px`} style:top={`${windows.top}px`}>
+          <ShopWindow
+            width={windows.width}
+            height={windows.bottom - windows.top}
+            look={windowLook}
+            norenYear={slot.isFirstOfYear && shows('noren') ? slot.year : null}
+            {sway}
+          />
+        </div>
+      </div>
+    {/each}
+  </div>
+  {#if shows('wall')}<div class="ceiling"></div>{/if}
+</div>
+
+<style>
+  .shop-front {
+    --mountains-rise: 150px;
+    --hills-rise: 92px;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--sky-top), var(--sky-bottom) 70%);
+  }
+
+  .mountains,
+  .hills {
+    position: absolute;
+    left: 0;
+    right: 0;
+    mask-repeat: repeat-x;
+    pointer-events: none;
+  }
+
+  .mountains {
+    mask-size: 520px 240px;
+    top: calc(var(--horizon) - var(--mountains-rise));
+    height: 240px;
+    background: var(--far);
+  }
+
+  .hills {
+    mask-size: 380px 170px;
+    top: calc(var(--horizon) - var(--hills-rise));
+    height: 170px;
+    background: var(--hill);
+  }
+
+  .strip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    will-change: translate;
+  }
+
+  .ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--horizon);
+    bottom: 0;
+  }
+
+  .tree {
+    position: absolute;
+    overflow: visible;
+  }
+
+  .tree .trunk {
+    fill: none;
+    stroke: var(--trunk);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tree .leaves {
+    fill: var(--leaf);
+  }
+
+  .tree .glint {
+    fill: rgb(255 255 255 / 22%);
+  }
+
+  .tree .snow {
+    fill: var(--snow);
+    opacity: var(--snowy, 0);
+  }
+
+  .plain-wall {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--shop-wall);
+  }
+
+  /* A slot is a piece of wall with one window in it; its window's wall shadow stops at its edges. */
+  .slot {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+  }
+
+  .slot-window {
+    position: absolute;
+  }
+
+  .ceiling {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 90px;
+    background: linear-gradient(var(--shop-ceiling-shade), transparent);
+    pointer-events: none;
+  }
+</style>
