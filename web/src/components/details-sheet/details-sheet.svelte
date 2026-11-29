@@ -10,19 +10,20 @@
 
   /** How far the sign swings; the bench tunes these, the tokens give the defaults. */
   export interface SheetSwing {
-    /** How far its bottom swings out from the wall when it lands, in degrees. */
+    /** How far out from the wall its bottom is as it falls, in degrees. */
     fallTilt: number
-    /** How far its bottom is knocked back when another mochi is tapped, in degrees. */
-    bumpTilt: number
+    /** How far it swings side to side when another mochi is tapped, in degrees. */
+    bumpSwing: number
   }
 </script>
 
 <script lang="ts">
   // The sheet that opens when a mochi is tapped (design brief, "Journey interactions"): the
   // moment's details on a big hanging sign, paper with a steel edge, pinned over the sky just
-  // under the wall controls, never over the case. It falls onto its pin as it opens and is
-  // bumped when another mochi is tapped (sign-swing.ts). It is a dialog but not a modal one: the case behind stays usable,
-  // and tapping another mochi swaps what the sheet shows.
+  // under the wall controls, never over the case. It falls onto its pin as it opens, is bumped
+  // when another mochi is tapped and retracts like a blind when it closes (sign-swing.ts). It
+  // is a dialog but not a modal one: the case behind stays usable, and tapping another mochi
+  // swaps what the sheet shows.
   import { tick } from 'svelte'
   import { fade } from 'svelte/transition'
   import { readFeeling } from '../../lib/feeling.ts'
@@ -75,6 +76,7 @@
   let sheet: HTMLElement | undefined = $state()
   let hanger: HTMLElement | undefined = $state()
   let swinging: Animation | null = null
+  let bumpDirection: 1 | -1 = 1
   let expanded = $state(false)
   let opener: Element | null = null
 
@@ -145,18 +147,22 @@
   function fall(node: HTMLElement) {
     const keyframes = fallKeyframes({
       dropPx: cssNumber('--details-fall-drop', 36),
-      tiltDegrees: swing.fallTilt ?? cssNumber('--details-fall-tilt', 9),
+      tiltDegrees: swing.fallTilt ?? cssNumber('--details-fall-tilt', 14),
       perspectivePx: FALL_PERSPECTIVE_PX,
     })
     swinging = node.animate(keyframes, { duration: cssNumber('--details-fall-ms', 620) })
   }
 
   function bump(node: HTMLElement) {
+    bumpDirection = bumpDirection === 1 ? -1 : 1
     const keyframes = bumpKeyframes({
-      tiltDegrees: swing.bumpTilt ?? cssNumber('--details-bump-tilt', 14),
-      perspectivePx: FALL_PERSPECTIVE_PX,
+      degrees: swing.bumpSwing ?? cssNumber('--details-bump-swing', 2.5),
+      direction: bumpDirection,
     })
-    swinging = node.animate(keyframes, { duration: cssNumber('--details-bump-ms', 420) })
+    swinging = node.animate(keyframes, {
+      duration: cssNumber('--details-bump-ms', 560),
+      easing: 'ease-in-out',
+    })
   }
 
   // With full motion the sign's fall is its way in; with reduced motion it only fades.
@@ -165,7 +171,8 @@
     return { duration: REDUCED_FADE_MS, css: (progress: number) => `opacity: ${progress}` }
   }
 
-  // Closing, the sign retracts like a roller blind: pulled down a little, then let go.
+  // Closing, the sign retracts straight up like a roller blind: pulled down a little, then
+  // let go.
   function retract(_node: Element) {
     if (reduceMotion) {
       return { duration: REDUCED_FADE_MS, css: (progress: number) => `opacity: ${progress}` }
@@ -173,11 +180,10 @@
     swinging?.cancel()
     const motion = {
       pullPx: cssNumber('--details-retract-pull', 10),
-      risePx: cssNumber('--details-retract-rise', 40),
-      perspectivePx: FALL_PERSPECTIVE_PX,
+      risePx: cssNumber('--details-retract-rise', 120),
     }
     return {
-      duration: cssNumber('--details-retract-ms', 460),
+      duration: cssNumber('--details-retract-ms', 420),
       css: (_shown: number, gone: number) => retractStyle(gone, motion),
     }
   }

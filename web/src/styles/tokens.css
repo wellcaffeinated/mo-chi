@@ -219,17 +219,17 @@
   --details-font-title: var(--font-plaque);
   --details-font-date: var(--font-hand);
   --details-font-body: "Zen Maru Gothic", var(--font-body);
-  /* Opening, it falls onto its pin and its bottom swings out from the wall once; tapping
-     another mochi knocks its bottom back once; closing, it retracts like a roller blind
-     (components/details-sheet/sign-swing.ts). */
-  --details-fall-ms: 620ms;
+  /* Opening, it falls onto its pin with its bottom out from the wall, and the bottom swings
+     back and knocks against the wall; tapping another mochi bumps it side to side; closing,
+     it retracts straight up like a roller blind (components/details-sheet/sign-swing.ts). */
+  --details-fall-ms: 650ms;
   --details-fall-drop: 36px;
-  --details-fall-tilt: 9deg;
-  --details-bump-ms: 420ms;
-  --details-bump-tilt: 14deg;
-  --details-retract-ms: 460ms;
+  --details-fall-tilt: 14deg;
+  --details-bump-ms: 560ms;
+  --details-bump-swing: 2.5deg;
+  --details-retract-ms: 420ms;
   --details-retract-pull: 10px;
-  --details-retract-rise: 40px;
+  --details-retract-rise: 120px;
   --details-fade-ms: 180ms;
 
   /* The add-a-mochi slip (components/add-mochi): a paper order slip in an ivory mat with a
