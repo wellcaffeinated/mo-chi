@@ -99,7 +99,7 @@
   {#if activeFilters(filters).length}
     <div class="active-filters" data-testid="active-filters">
       {#each activeFilters(filters) as filter (`${filter.kind}:${filter.name}`)}
-        <Chip href={toggleFilterPath(url, filter)}>{filter.name} ✕</Chip>
+        <Chip href={toggleFilterPath(url, filter, { path: '/timeline' })}>{filter.name} ✕</Chip>
       {/each}
     </div>
   {/if}

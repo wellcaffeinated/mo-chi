@@ -50,7 +50,7 @@
       history.back()
       return
     }
-    navigate('/')
+    navigate('/timeline')
   }
 
   function trackPhoto(event: Event) {

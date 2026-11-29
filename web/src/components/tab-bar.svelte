@@ -2,7 +2,7 @@
   import { currentUrl } from '../lib/router.svelte.ts'
 
   const TABS = [
-    { href: '/', label: 'Timeline', matches: (path: string) => path === '/' },
+    { href: '/timeline', label: 'Timeline', matches: (path: string) => path === '/timeline' },
     { href: '/people', label: 'People', matches: (path: string) => path.startsWith('/people') },
   ]
 

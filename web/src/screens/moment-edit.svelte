@@ -111,7 +111,7 @@
     if (!confirm(`Delete "${original.title}"? This cannot be undone.`)) return
     try {
       await api.deleteMoment(original.id)
-      navigate('/')
+      navigate('/timeline')
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught)
     }
