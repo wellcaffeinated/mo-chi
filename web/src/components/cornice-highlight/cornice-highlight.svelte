@@ -108,6 +108,9 @@
     --highlight-picked-edge: var(--case-trim-dark);
     --highlight-label-most: 11em;
     --highlight-row-inset: 12px;
+    /* The serif's first stroke sits a little in from its box, so the kinds' words are
+       pulled left to line up by eye with the plaques' left border (Jasper, 2026-11-29). */
+    --highlight-kind-nudge: -1px;
     --highlight-plaque-height: 20px;
     --highlight-plaque-padding: 9px;
     --highlight-plaque-border: 1px;
@@ -132,6 +135,7 @@
 
   .kinds button {
     padding: 0 0 1px;
+    text-indent: var(--highlight-kind-nudge);
     border: none;
     border-bottom: 1.5px solid transparent;
     background: none;
