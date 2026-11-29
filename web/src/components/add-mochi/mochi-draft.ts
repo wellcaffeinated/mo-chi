@@ -3,9 +3,9 @@
 import type { NewMomentInput } from '../../../../src/contracts.ts'
 import type { DatePrecision } from '../../../../src/services/dates.ts'
 import { parsePartialDate } from '../../../../src/services/dates.ts'
+import type { DemoMoment } from '../../lib/demo-life.ts'
 import type { FeltMood } from '../../lib/feeling.ts'
 import { localToday, toFullDate, trimDate } from '../../lib/moment-form.ts'
-import type { DemoMoment } from '../../lib/demo-life.ts'
 
 /**
  * A photo on the slip. It is being prepared (shrunk in the browser) until it is ready to be

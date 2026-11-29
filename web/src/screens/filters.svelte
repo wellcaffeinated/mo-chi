@@ -73,7 +73,7 @@
   }
 
   const showLabel = $derived(total === null ? 'Show mochi' : `Show ${total} mochi`)
-  const timelinePath = $derived(`/${url.search}`)
+  const timelinePath = $derived(`/timeline${url.search}`)
 </script>
 
 <TopBar title="Filter">
