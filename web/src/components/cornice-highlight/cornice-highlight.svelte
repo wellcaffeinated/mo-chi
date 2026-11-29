@@ -82,7 +82,7 @@
           onclick={() => pickValue(null)}
           {@attach highlight.key === null ? showWhenPicked : undefined}
         >
-          none
+          <span class="label">none</span>
         </button>
         {#each values as value (value.key)}
           {@const swatch = swatchOf(highlight.kind, value.key)}
@@ -112,7 +112,8 @@
        together, set by eye (Jasper, 2026-11-29). */
     --highlight-kind-nudge: 1px;
     --highlight-plaque-height: 20px;
-    /* The serif sits low in its line, so the plaques' words are lifted to look centred. */
+    /* The serif sits low in its line, so the plaques' words (not their swatches or counts)
+       are lifted to look centred. */
     --highlight-plaque-lift: 1.5px;
     --highlight-plaque-padding: 9px;
     --highlight-plaque-border: 1px;
@@ -179,7 +180,7 @@
     align-items: center;
     gap: 5px;
     height: var(--highlight-plaque-height);
-    padding: 0 var(--highlight-plaque-padding) calc(2 * var(--highlight-plaque-lift));
+    padding: 0 var(--highlight-plaque-padding);
     border: var(--highlight-plaque-border) solid var(--highlight-plaque-edge);
     border-radius: 4px;
     background: var(--highlight-plaque);
@@ -215,6 +216,7 @@
   }
 
   .label {
+    translate: 0 calc(-1 * var(--highlight-plaque-lift));
     max-width: var(--highlight-label-most);
     overflow: hidden;
     text-overflow: ellipsis;
