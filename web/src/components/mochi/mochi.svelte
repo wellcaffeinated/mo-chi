@@ -11,6 +11,7 @@
 <script lang="ts">
   // One moment as a mochi: its moods' valences set the face, shape, colour and temperament
   // (design brief, "The mochi"). Parents trigger motions through `play` and `playIdle`.
+  import { untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { type FeltMood, readFeeling } from '../../lib/feeling.ts'
   import { createIdleScheduler, type IdleScheduler } from '../../lib/idle-scheduler.ts'
@@ -55,6 +56,11 @@
     tapPlays?: 'tap' | 'idle'
     /** Told when this mochi glances at a neighbour, so the neighbour can glance back. */
     onglance?: (direction: Direction) => void
+    /**
+     * How long after its pose changes (a highlight picked or let go) this mochi follows, so
+     * a change can ripple along a shelf. Taken when the pose changes; a tap is never late.
+     */
+    poseDelayMs?: number
   }
 
   let {
@@ -73,6 +79,7 @@
     onselect,
     tapPlays = 'tap',
     onglance,
+    poseDelayMs = 0,
   }: Props = $props()
 
   const FLOAT_SETTLE_MS = 280
@@ -174,16 +181,21 @@
     return clock.stop
   }
 
-  // Letting go of a float: settle back down, then land with a squash.
+  // Letting go of a float: settle back down, then land with a squash. Rising, settling and
+  // dimming all wait `poseDelay`, taken when the pose changes.
   let previousPose: MochiPose = 'resting'
+  let poseDelay = $state(0)
   $effect(() => {
     const wasFloating = previousPose === 'floating'
+    if (previousPose !== pose) poseDelay = pose === 'selected' || reduced ? 0 : untrack(() => poseDelayMs)
     previousPose = pose
     if (!wasFloating || pose === 'floating' || reduced || !floatElement) return
     const height = getComputedStyle(floatElement).getPropertyValue('--mochi-float-height')
     const settle = floatElement.animate([{ translate: `0 calc(-1 * ${height})` }, { translate: '0 0' }], {
       duration: FLOAT_SETTLE_MS,
+      delay: untrack(() => poseDelay),
       easing: 'ease-in',
+      fill: 'backwards',
     })
     settle.onfinish = () => play('land')
   })
@@ -228,6 +240,7 @@
   data-reduced={reduced || undefined}
   aria-label={label ?? `a mochi: ${faceLabel(feeling.face)}`}
   aria-pressed={pose === 'selected'}
+  style:--mochi-pose-delay={`${poseDelay}ms`}
   style:--size={`${size}px`}
   style:--squat={squatFor(feeling.average)}
   style:--tint={tint}
@@ -258,8 +271,8 @@
     background: none;
     cursor: pointer;
     transition:
-      opacity 0.4s,
-      filter 0.4s;
+      opacity 0.4s var(--mochi-pose-delay, 0s),
+      filter 0.4s var(--mochi-pose-delay, 0s);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -335,7 +348,7 @@
     border-radius: 50%;
     background: radial-gradient(closest-side, var(--mochi-shadow), transparent);
     opacity: 0;
-    transition: opacity 0.4s;
+    transition: opacity 0.4s var(--mochi-pose-delay, 0s);
   }
 
   [data-pose='dimmed'] {
@@ -355,13 +368,13 @@
   [data-pose='floating'] .float {
     filter: drop-shadow(0 0 5px var(--mochi-float-glow));
     animation:
-      rise 0.5s ease-out both,
-      levitate 2.6s ease-in-out 0.5s infinite;
+      rise 0.5s ease-out var(--mochi-pose-delay, 0s) both,
+      levitate 2.6s ease-in-out calc(0.5s + var(--mochi-pose-delay, 0s)) infinite;
   }
 
   [data-pose='floating'] .shade {
     opacity: 1;
-    animation: shade-breathe 2.6s ease-in-out 0.5s infinite;
+    animation: shade-breathe 2.6s ease-in-out calc(0.5s + var(--mochi-pose-delay, 0s)) infinite;
   }
 
   [data-pose='floating'][data-reduced] .float,

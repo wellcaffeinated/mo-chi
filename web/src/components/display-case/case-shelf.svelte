@@ -42,7 +42,7 @@
   import HangingSign from '../hanging-sign.svelte'
   import Mochi from '../mochi/mochi.svelte'
   import { type Direction, type MotionTuning, oppositeOf } from '../mochi/motions.ts'
-  import { spotsInView } from './shelf-spots.ts'
+  import { rippleDelay, spotsInView } from './shelf-spots.ts'
 
   interface Props {
     shelf: CaseShelfData
@@ -61,6 +61,8 @@
   const DRAW_MARGIN_PX = 160
   const ACKNOWLEDGE_AFTER_MS = 450
 
+  // A highlight picked or let go ripples out from the middle of the screen over this long.
+  const POSE_RIPPLE_MS = 320
   const shown = $derived(spotsInView(shelf.spots, { from: offset, to: offset + viewWidth, margin: DRAW_MARGIN_PX }))
   const instances: Record<string, ReturnType<typeof Mochi> | undefined> = $state({})
 
@@ -107,6 +109,7 @@
           tuning={mochi.tuning}
           onselect={() => mochi.onselect?.(spot.item.id)}
           onglance={(direction) => acknowledgeLater(index, direction)}
+          poseDelayMs={rippleDelay(spot.x, { middle: offset + viewWidth / 2, reach: viewWidth / 2, mostMs: POSE_RIPPLE_MS })}
         />
       </div>
     {/each}

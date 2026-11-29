@@ -353,7 +353,7 @@
           }}
         >
           {#snippet cornice()}
-            <CorniceHighlight moments={DEMO_MOMENTS} shelvesBy={grouping} bind:highlight />
+            <CorniceHighlight moments={DEMO_MOMENTS} shelvesBy={grouping} bind:highlight {reduceMotion} />
           {/snippet}
           {#snippet plinth()}
             <PlinthRuler
@@ -364,6 +364,7 @@
               matches={floating}
               glideTo={(target) => displayCase?.glideTo(target, RULER_GLIDE_MS)}
               onstep={rollToMochi}
+              {reduceMotion}
             />
           {/snippet}
           {#snippet counter()}

@@ -2,8 +2,11 @@
   // The highlight controls in the case's cornice (design brief, "Cornice"): two rows, what
   // to highlight by (moods, people, places, tags, never the shelves' own kind), then which
   // one, each with its count. "none" lets the mochi settle back down. The values scroll
-  // sideways when they don't fit.
+  // sideways when they don't fit; a new kind's values slide in.
+  import { cubicOut } from 'svelte/easing'
+  import { prefersReducedMotion } from 'svelte/motion'
   import type { Attachment } from 'svelte/attachments'
+  import { fly } from 'svelte/transition'
   import type { GroupKind, Groupable } from '../../lib/groups.ts'
   import { type Highlight, highlightKinds, highlightValues, settleHighlight } from './highlight.ts'
 
@@ -14,9 +17,14 @@
     highlight: Highlight
     /** A colour swatch beside a value, such as a mood's colour; null for none. */
     swatchOf?: (kind: GroupKind, key: string) => string | null
+    /** Overrides the system's reduced-motion setting. */
+    reduceMotion?: boolean
   }
 
-  let { moments, shelvesBy, highlight = $bindable(), swatchOf = () => null }: Props = $props()
+  let { moments, shelvesBy, highlight = $bindable(), swatchOf = () => null, reduceMotion }: Props = $props()
+
+  const VALUES_SLIDE = { x: 16, durationMs: 260 }
+  const reduced = $derived(reduceMotion ?? prefersReducedMotion.current)
 
   const kinds = $derived(highlightKinds(shelvesBy))
   const values = $derived(highlightValues(highlight.kind, moments))
@@ -58,24 +66,35 @@
   }
 </script>
 
-<div class="cornice-highlight">
+<div class="cornice-highlight" data-reduced={reduced || undefined}>
   <div class="kinds" role="group" aria-label="Highlight by">
-    <span class="caption">highlight</span>
     {#each kinds as kind (kind)}
       <button type="button" aria-pressed={kind === highlight.kind} onclick={() => pickKind(kind)}>{kind}</button>
     {/each}
   </div>
   <div class="values" role="group" aria-label={`Highlight one of the ${highlight.kind}`} {@attach scrollSideways}>
-    <button type="button" class="plaque" aria-pressed={highlight.key === null} onclick={() => pickValue(null)}>none</button>
-    {#each values as value (value.key)}
-      {@const swatch = swatchOf(highlight.kind, value.key)}
-      {@const picked = value.key === highlight.key}
-      <button type="button" class="plaque" aria-pressed={picked} onclick={() => pickValue(value.key)} {@attach picked ? showWhenPicked : undefined}>
-        {#if swatch}<span class="swatch" style:background={swatch}></span>{/if}
-        <span class="label">{value.label}</span>
-        <small>{value.count}</small>
-      </button>
-    {/each}
+    {#key highlight.kind}
+      <div class="value-list" in:fly={{ x: VALUES_SLIDE.x, duration: reduced ? 0 : VALUES_SLIDE.durationMs, easing: cubicOut }}>
+        <button
+          type="button"
+          class="plaque"
+          aria-pressed={highlight.key === null}
+          onclick={() => pickValue(null)}
+          {@attach highlight.key === null ? showWhenPicked : undefined}
+        >
+          none
+        </button>
+        {#each values as value (value.key)}
+          {@const swatch = swatchOf(highlight.kind, value.key)}
+          {@const picked = value.key === highlight.key}
+          <button type="button" class="plaque" aria-pressed={picked} onclick={() => pickValue(value.key)} {@attach picked ? showWhenPicked : undefined}>
+            {#if swatch}<span class="swatch" style:background={swatch}></span>{/if}
+            <span class="label">{value.label}</span>
+            <small>{value.count}</small>
+          </button>
+        {/each}
+      </div>
+    {/key}
   </div>
 </div>
 
@@ -103,11 +122,6 @@
     text-shadow: 0 0 3px var(--highlight-halo), 0 0 2px var(--highlight-halo);
   }
 
-  .caption {
-    font-size: 10.5px;
-    opacity: 0.6;
-  }
-
   .kinds button {
     padding: 0 0 1px;
     border: none;
@@ -119,6 +133,9 @@
     color: inherit;
     opacity: 0.7;
     cursor: pointer;
+    transition:
+      opacity 0.25s,
+      border-bottom-color 0.25s;
   }
 
   .kinds button[aria-pressed='true'] {
@@ -129,12 +146,17 @@
   .values {
     display: flex;
     align-items: center;
-    gap: 7px;
     padding: 0 12px;
     overflow-x: auto;
     scrollbar-width: none;
     touch-action: pan-x;
     overscroll-behavior-x: contain;
+  }
+
+  .value-list {
+    display: flex;
+    align-items: center;
+    gap: 7px;
   }
 
   .plaque {
@@ -153,6 +175,15 @@
     color: inherit;
     cursor: pointer;
     box-shadow: 0 1px 2px rgb(40 40 50 / 12%);
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+
+  [data-reduced] .plaque,
+  [data-reduced] .kinds button {
+    transition: none;
   }
 
   .plaque[aria-pressed='true'] {

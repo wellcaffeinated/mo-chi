@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeAlongShelf, spotsInView } from './shelf-spots.ts'
+import { placeAlongShelf, rippleDelay, spotsInView } from './shelf-spots.ts'
 
 const OPTIONS = { xOf: (x: number) => x, nudgeWithin: 26, nudgeBy: 24 }
 
@@ -21,5 +21,19 @@ describe('spotsInView', () => {
     expect(spotsInView(spots, { from: 400, to: 800, margin: 120 }).map((spot) => spot.x)).toEqual([
       500, 900,
     ])
+  })
+})
+
+describe('rippleDelay', () => {
+  const OptionsRipple = { middle: 500, reach: 200, mostMs: 300 }
+
+  it('is none in the middle and grows toward the edges of the screen', () => {
+    expect(rippleDelay(500, OptionsRipple)).toBe(0)
+    expect(rippleDelay(400, OptionsRipple)).toBe(150)
+    expect(rippleDelay(600, OptionsRipple)).toBe(150)
+  })
+
+  it('waits no longer than the most, off screen too', () => {
+    expect(rippleDelay(2000, OptionsRipple)).toBe(300)
   })
 })

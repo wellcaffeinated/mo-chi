@@ -190,7 +190,7 @@
           mochi={{ size: CASE.mochiSize, reduceMotion, idle: null, floating: matches, selectedId: null }}
         >
           {#snippet cornice()}
-            <CorniceHighlight {moments} shelvesBy="tags" bind:highlight />
+            <CorniceHighlight {moments} shelvesBy="tags" bind:highlight {reduceMotion} />
           {/snippet}
           {#snippet plinth()}
             <PlinthRuler
@@ -202,6 +202,7 @@
               look={{ minLabelGap, padding, minFrameWidth, showDots, colourDots }}
               glideTo={(target) => displayCase?.glideTo(target, STEP_GLIDE_MS)}
               onstep={rollToMochi}
+              {reduceMotion}
             />
           {/snippet}
         </DisplayCase>

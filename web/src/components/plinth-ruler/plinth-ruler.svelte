@@ -37,6 +37,7 @@
   // only the matches, with ‹ › to
   // step from one to the next. Dragging along it jumps through the years; as a slider it
   // also works from the keyboard.
+  import { prefersReducedMotion } from 'svelte/motion'
   import { seasonLine } from '../../lib/seasons.ts'
   import type { TimeTrack } from '../../lib/time-track.ts'
   import { createRulerScale, nextMark, offsetForYear, screenFrame, yearTicks } from './ruler-scale.ts'
@@ -55,6 +56,8 @@
     glideTo?: (offset: number) => void
     /** After ‹ or ›, with the mochi stepped to, so its shelf can be rolled into view. */
     onstep?: (id: string) => void
+    /** Overrides the system's reduced-motion setting. */
+    reduceMotion?: boolean
   }
 
   let {
@@ -66,7 +69,10 @@
     look = DEFAULT_RULER_LOOK,
     glideTo = (target) => (offset = target),
     onstep,
+    reduceMotion,
   }: Props = $props()
+
+  const reduced = $derived(reduceMotion ?? prefersReducedMotion.current)
 
   const MONTHS_PER_YEAR = 12
   // A step lands a mochi in the middle; this close counts as already there.
@@ -137,12 +143,21 @@
   }
 </script>
 
-{#if matches !== null}
-  <button type="button" class="step" aria-label="The one before" disabled={!previous} onclick={() => stepTo(previous)}>‹</button>
-{/if}
+<!-- The steps are always there, so the ruler eases to its new width as they grow in. -->
+<button
+  type="button"
+  class="step before"
+  class:shown={matches !== null}
+  class:reduced
+  inert={matches === null}
+  aria-label="The one before"
+  disabled={!previous}
+  onclick={() => stepTo(previous)}>‹</button
+>
 <div
   class="ruler"
   class:highlighting={matches !== null}
+  class:reduced
   class:coloured={look.colourDots}
   bind:this={rulerElement}
   bind:clientWidth={rulerWidth}
@@ -171,9 +186,16 @@
   {/if}
   <span class="frame" style:left={`${frame.left}px`} style:width={`${frame.width}px`}></span>
 </div>
-{#if matches !== null}
-  <button type="button" class="step" aria-label="The next one" disabled={!next} onclick={() => stepTo(next)}>›</button>
-{/if}
+<button
+  type="button"
+  class="step after"
+  class:shown={matches !== null}
+  class:reduced
+  inert={matches === null}
+  aria-label="The next one"
+  disabled={!next}
+  onclick={() => stepTo(next)}>›</button
+>
 
 <style>
   .ruler {
@@ -246,6 +268,16 @@
     translate: -50% -100%;
     background: var(--dot-colour, var(--ruler-dot));
     opacity: 0.35;
+    transition:
+      opacity 0.4s,
+      width 0.3s,
+      height 0.3s,
+      background-color 0.4s,
+      box-shadow 0.3s;
+  }
+
+  .reduced .dot {
+    transition: none;
   }
 
   .coloured .dot {
@@ -275,9 +307,14 @@
     pointer-events: none;
   }
 
+  /* Hidden, a step takes no room, its margin cancelling the plinth's gap beside it. */
   .step {
+    --ruler-step-width: 30px;
+    --ruler-step-gap: 6px;
     flex: none;
-    width: 30px;
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
     padding: 0;
     border: none;
     background: none;
@@ -286,9 +323,31 @@
     line-height: 1;
     color: var(--case-ink);
     cursor: pointer;
+    transition:
+      width 0.3s,
+      margin 0.3s,
+      opacity 0.3s;
   }
 
-  .step:disabled {
+  .step.before {
+    margin-right: calc(-1 * var(--ruler-step-gap));
+  }
+
+  .step.after {
+    margin-left: calc(-1 * var(--ruler-step-gap));
+  }
+
+  .step.shown {
+    width: var(--ruler-step-width);
+    margin: 0;
+    opacity: 1;
+  }
+
+  .step.reduced {
+    transition: none;
+  }
+
+  .step.shown:disabled {
     opacity: 0.25;
     cursor: default;
   }

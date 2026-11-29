@@ -32,3 +32,16 @@ export function spotsInView<Item>(
   const high = options.to + options.margin
   return spots.filter((spot) => spot.x >= low && spot.x <= high)
 }
+
+/**
+ * How long a mochi at `x` waits before following a highlight: none in the middle of the
+ * screen, `mostMs` at its edges and beyond, so a change ripples outward along the shelves.
+ */
+export function rippleDelay(
+  x: number,
+  options: { middle: number; reach: number; mostMs: number },
+): number {
+  const { middle, reach, mostMs } = options
+  if (reach <= 0) return 0
+  return Math.min(1, Math.abs(x - middle) / reach) * mostMs
+}
