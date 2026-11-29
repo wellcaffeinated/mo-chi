@@ -164,12 +164,33 @@
   --leaf-turning: #b8b763;
   --leaf-autumn: #e0874f;
   --leaf-rust: #c9794e;
+  /* Understated weather outside the windows (components/shop-front/weather.ts). */
+  --weather-snow: rgb(255 255 255 / 92%);
+  /* A faint edge, so snow still shows against a pale winter sky and snowy ground. */
+  --weather-snow-edge: rgb(120 138 165 / 40%);
+  --weather-rain: rgb(105 135 175 / 50%);
+  --sunbeam: rgb(255 243 205 / 70%);
+  --sunbeam-strength: 0.45;
   /* The river and the path in the foreground (components/shop-front). */
   --water: #7fa9c9;
   --water-ice: #dde9f1;
   --water-glint: rgb(255 255 255 / 55%);
   --path: #e2cfa6;
   --path-pebble: rgb(140 115 85 / 45%);
+
+  /* The baskets view (components/basket): woven bamboo baskets with paper price tags on
+     lacquer shelves. Drafts, from sketch X. */
+  --basket-bamboo: #d6b77f;
+  --basket-bamboo-dark: #a8854d;
+  --basket-rim: #b99358;
+  --basket-weave-shadow: rgb(120 85 40 / 22%);
+  --basket-weave-light: rgb(255 255 255 / 22%);
+  --basket-shade: rgb(90 60 30 / 25%);
+  --basket-shadow: rgb(60 40 20 / 20%);
+  --price-tag-paper: #fbfaf6;
+  --price-tag-string: #b8433f;
+  --basket-wall: #e3e7e1;
+  --basket-wall-fibre: rgb(255 255 255 / 45%);
 }
 
 * {

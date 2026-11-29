@@ -65,8 +65,11 @@ There are two views of the same shop, switched at the top: **journey** and **bas
    bare and snowy in winter; in spring they bud (little dark green buds on bare branches),
    and about one in five has pink cherry blossoms on its bare branches instead; in summer
    they are green; in autumn each has one of three autumn colours. Each window has faint reflections and
-   frost in its corners in winter; the snow,
-   petals, seeds and leaves fall only behind the glass.
+   frost in its corners in winter. The weather is outside, behind the glass, and always
+   understated (Jasper, 2026-11-28): a light snowfall in winter, a fine sunshower in
+   spring, soft sunbeams that slowly brighten and fade in summer, and a few leaves
+   fluttering slowly down in autumn. It follows the season like the rest of the scene;
+   flakes from a season that has passed fade out within a second, so none linger.
 3. **Counter top.** Empty while the case has shelves. In "all" mode every mochi sits here.
 4. **Cornice (the case's top rail).** Ivory with steel (was black lacquer with gold). It holds the highlight
    controls in two rows: what to highlight by (moods, people, places, tags), then which
@@ -256,7 +259,8 @@ These came out of many rounds of feedback (sketches L to X in
 - **Imprecise dates** ("2019", "March 2019") sit at mid-year or mid-month.
 - **Gestures pick an axis** after a few pixels of movement, so a diagonal swipe does one
   thing, not both.
-- **Scrolling is wind.** It blows the falling weather.
+- **The weather passes with the land.** A scroll carries the falling weather past at the
+  land's speed, and leans the rain a little.
 - **A breeze now and then.** Every so often (about every 9 seconds), as if a door opened,
   a gentle breeze lifts the noren and they swing and settle, each panel a moment after the
   last. They don't react to scrolling (Jasper, 2026-11-28).
@@ -274,7 +278,7 @@ These came out of many rounds of feedback (sketches L to X in
   indigo noren, a pale paper wall, pastel seasons outside. All are drafts.
 - Type: Yomogi (handwritten) for the season line and price tags, Shippori Mincho for the
   gold plaques, noren and year labels, Zen Maru Gothic for body text.
-- Reduced motion turns off the weather and every mochi motion (idle and tap motions,
+- Reduced motion turns off the falling weather (the sunbeams stay, still) and every mochi motion (idle and tap motions,
   blinks, glances, drops); highlighted mochi then sit raised without bobbing.
 
 ## Open questions and known gaps
@@ -320,7 +324,8 @@ every motion as data in `motions.ts`), with shared logic in `web/src/lib/` (`fee
 The shop front and scenery are built: `web/src/components/shop-front/` (the layers, a window,
 the window slots, trees and ground), with the season colours in `web/src/lib/seasons.ts`.
 Try it at `/workbench/shop-front`. Its colours are the `--shop-*`, `--window-*`, `--noren*`,
-`--season-*` and `--leaf-*` tokens. The falling weather is not built yet.
+`--season-*`, `--leaf-*`, `--weather-*` and `--sunbeam*` tokens. The weather is
+`shop-front/weather.ts` (what falls, how much, fading) and `weather-layer.svelte` (the canvas).
 
 The display case and shelves are built: `web/src/components/display-case/` (the case, a
 shelf, the pulley roll in `shelf-roll.ts`, mochi placement in `shelf-spots.ts`), with

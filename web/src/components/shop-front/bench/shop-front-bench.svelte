@@ -25,6 +25,7 @@
     DEFAULT_PARALLAX,
     DEFAULT_SEASONS,
     DEFAULT_TREES,
+    DEFAULT_WEATHER,
     type ShopLayer,
   } from '../shop-front.svelte'
   import type { Transom } from '../shop-window.svelte'
@@ -52,6 +53,7 @@
     land: 'ground and trees',
     water: 'river',
     path: 'path',
+    weather: 'weather',
     wall: 'shop wall',
     frames: 'window frames',
     noren: 'noren',
@@ -65,6 +67,7 @@
     'land',
     'water',
     'path',
+    'weather',
     'wall',
     'frames',
     'noren',
@@ -129,6 +132,8 @@
     catchUpSeconds: DEFAULT_SEASONS.catchUpSeconds,
     changeDays: DEFAULT_SEASONS.changeDays,
     blossomShare: DEFAULT_SEASONS.blossomShare,
+    weatherAmount: DEFAULT_WEATHER.amount,
+    weatherPace: DEFAULT_WEATHER.pace,
     breezeEvery: DEFAULT_BREEZE.everySeconds,
     breezeDegrees: DEFAULT_BREEZE.degrees,
   }
@@ -161,6 +166,8 @@
   let breezeEvery = $state(DEFAULTS.breezeEvery)
   let breezeDegrees = $state(DEFAULTS.breezeDegrees)
   let shopFront: ReturnType<typeof ShopFront> | undefined = $state()
+  let weatherAmount = $state(DEFAULTS.weatherAmount)
+  let weatherPace = $state(DEFAULTS.weatherPace)
   let catchUpSeconds = $state(DEFAULTS.catchUpSeconds)
   let changeDays = $state(DEFAULTS.changeDays)
   let blossomShare = $state(DEFAULTS.blossomShare)
@@ -171,6 +178,7 @@
     land: true,
     water: true,
     path: true,
+    weather: true,
     wall: true,
     frames: true,
     noren: true,
@@ -274,6 +282,8 @@
       catchUpSeconds,
       changeDays,
       blossomShare,
+      weatherAmount,
+      weatherPace,
       breezeEvery,
       breezeDegrees,
     }
@@ -341,6 +351,12 @@
       <RangeField label="scenery catches up over (0: at once)" bind:value={catchUpSeconds} min={0} max={3} step={0.1} unit="s" />
       <RangeField label="a change of season takes" bind:value={changeDays} min={0} max={60} unit=" days" />
       <RangeField label="trees that blossom pink in spring" bind:value={blossomShare} min={0} max={1} step={0.05} />
+    </BenchGroup>
+
+    <BenchGroup title="Weather">
+      <p class="reading">Light snow in winter, a fine sunshower in spring, soft sunbeams in summer, a few leaves in autumn. Off with reduced motion (the sunbeams stay, still).</p>
+      <RangeField label="how much" bind:value={weatherAmount} min={0} max={3} step={0.1} unit="×" />
+      <RangeField label="how fast it falls" bind:value={weatherPace} min={0.2} max={3} step={0.1} unit="×" />
       <div class="buttons">
         {#each SEASON_KEYS as key (key.name)}
           <button type="button" onclick={() => glideToMiddle(Math.floor(middleYear) + key.at)}>{key.name}</button>
@@ -388,6 +404,7 @@
         {layers}
         {reduceMotion}
         seasons={{ catchUpSeconds, changeDays, blossomShare }}
+        weather={{ amount: weatherAmount, pace: weatherPace }}
       />
       <p class="season-line">{seasonLine(middleYear)}</p>
       {#if showCase}

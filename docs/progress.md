@@ -205,3 +205,6 @@ How to run workers, merge their branches and avoid this machine's process limits
 - 2026-11-28: Jasper promoted the seasons-by-scroll experiment to the shop front: the whole
   scene shows one season at a time with a short crossfade between. The dated ground and
   trees, the gradual sky blend and the experiment page are gone.
+- 2026-11-28: understated weather outside the windows (Jasper): light snow, a fine sunshower,
+  soft summer sunbeams, a few leaves fluttering down; it follows the season, passes with the
+  land when scrolling, and flakes of a past season fade out so none linger.

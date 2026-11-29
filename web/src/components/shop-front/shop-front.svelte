@@ -6,6 +6,7 @@
     | 'land'
     | 'water'
     | 'path'
+    | 'weather'
     | 'wall'
     | 'frames'
     | 'noren'
@@ -31,6 +32,8 @@
    * takes, and the share of trees that blossom pink in spring.
    */
   export const DEFAULT_SEASONS = { catchUpSeconds: 0.5, changeDays: 14, blossomShare: 0.2 }
+  /** How much weather falls (a share of each kind's usual count) and how fast. */
+  export const DEFAULT_WEATHER = { amount: 1, pace: 1 }
   export const DEFAULT_BREEZE = { everySeconds: 9, degrees: 7 }
 </script>
 
@@ -54,6 +57,8 @@
   import { slotsBetween, slotWidthOf, windowedStretch } from './shop-windows.ts'
   import SeasonalTree from './seasonal-tree.svelte'
   import { seasonalTreeLook, treeNature } from './tree-seasons.ts'
+  import { sunbeamShare } from './weather.ts'
+  import WeatherLayer from './weather-layer.svelte'
 
   interface Props {
     track: TimeTrack
@@ -73,6 +78,7 @@
     layers?: Partial<Record<ShopLayer, boolean>>
     reduceMotion?: boolean
     seasons?: { catchUpSeconds: number; changeDays: number; blossomShare: number }
+    weather?: { amount: number; pace: number }
   }
 
   let {
@@ -89,6 +95,7 @@
     layers = {},
     reduceMotion = false,
     seasons = DEFAULT_SEASONS,
+    weather = DEFAULT_WEATHER,
   }: Props = $props()
 
   const DRAW_MARGIN_PX = 120
@@ -313,6 +320,24 @@
   {#if shows('water')}{@render band('water', foreground.riverBelow, parallax.water, RIVER_TILE)}{/if}
   {#if shows('path')}{@render band('path', foreground.pathBelow, parallax.path, PATH_TILE)}{/if}
 
+  <!-- Understated weather, behind the wall so it only shows through the windows: soft sunbeams
+       in summer (the sun is far off, so they stay put), and snow, a sunshower or leaves. -->
+  {#if shows('weather')}
+    <div class="sunbeams" data-reduced={reduceMotion || undefined} style:opacity={sunbeamShare(sceneStep)}>
+      <div class="beams"></div>
+    </div>
+    <div class="weather-band" style:top={`${windows.top}px`} style:height={`${windows.bottom - windows.top}px`}>
+      <WeatherLayer
+        step={sceneStep}
+        {offset}
+        speed={parallax.land}
+        amount={weather.amount}
+        pace={weather.pace}
+        {reduceMotion}
+      />
+    </div>
+  {/if}
+
   <div class="strip wall-strip" style:width={`${track.width}px`} style:translate={`${-offset}px 0`}>
     {#if shows('wall')}
       <div class="plain-wall" style:left="0" style:width={`${stretch.start}px`}></div>
@@ -423,6 +448,44 @@
       radial-gradient(circle, var(--path-pebble) 0 1.4px, transparent 1.6px) var(--shift) 40% / 37px 9px repeat-x,
       radial-gradient(circle, var(--path-pebble) 0 1px, transparent 1.2px) calc(var(--shift) + 19px) 75% / 53px 8px repeat-x,
       color-mix(in oklab, var(--snow) calc(var(--frost) * 90%), var(--path));
+  }
+
+  /* The weather falls only where the windows are, so all of it can be seen. */
+  .weather-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+
+  .sunbeams {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .beams {
+    position: absolute;
+    inset: 0;
+    opacity: var(--sunbeam-strength);
+    background:
+      linear-gradient(118deg, transparent 14%, var(--sunbeam) 19%, transparent 25%),
+      linear-gradient(118deg, transparent 31%, var(--sunbeam) 34%, transparent 38%),
+      linear-gradient(118deg, transparent 47%, var(--sunbeam) 53%, transparent 60%);
+    mask-image: radial-gradient(ellipse 130% 95% at 0% 0%, #000 15%, transparent 78%);
+    mix-blend-mode: screen;
+    animation: sunbeams-breathe 11s ease-in-out infinite;
+  }
+
+  .sunbeams[data-reduced] .beams {
+    animation: none;
+  }
+
+  /* The beams brighten and soften slowly, as thin cloud passes the sun. */
+  @keyframes sunbeams-breathe {
+    50% {
+      opacity: calc(var(--sunbeam-strength) * 0.5);
+    }
   }
 
   .plain-wall {
