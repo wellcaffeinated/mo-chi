@@ -112,6 +112,8 @@
        together, set by eye (Jasper, 2026-11-29). */
     --highlight-kind-nudge: 1px;
     --highlight-plaque-height: 20px;
+    /* The serif sits low in its line, so the plaques' words are lifted to look centred. */
+    --highlight-plaque-lift: 1.5px;
     --highlight-plaque-padding: 9px;
     --highlight-plaque-border: 1px;
     /* The two rows, centred in the cornice. */
@@ -177,7 +179,7 @@
     align-items: center;
     gap: 5px;
     height: var(--highlight-plaque-height);
-    padding: 0 var(--highlight-plaque-padding);
+    padding: 0 var(--highlight-plaque-padding) calc(2 * var(--highlight-plaque-lift));
     border: var(--highlight-plaque-border) solid var(--highlight-plaque-edge);
     border-radius: 4px;
     background: var(--highlight-plaque);
