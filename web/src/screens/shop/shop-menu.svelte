@@ -10,8 +10,10 @@
   let { onclose }: Props = $props()
 
   const LINKS = [
-    { href: '/timeline', label: 'Timeline' },
-    { href: '/people', label: 'People' },
+    { href: '/names/people', label: 'People' },
+    { href: '/names/places', label: 'Places' },
+    { href: '/names/tags', label: 'Tags' },
+    { href: '/names/moods', label: 'Moods' },
     { href: '/workbench', label: 'Workbench' },
   ] as const
 

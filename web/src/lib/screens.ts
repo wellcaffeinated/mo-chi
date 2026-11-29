@@ -22,6 +22,9 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
   { pattern: '/moments/:id/edit', load: () => import('../screens/moment-edit.svelte') },
   { pattern: '/people', load: () => import('../screens/people.svelte') },
   { pattern: '/stories/:kind/:key', load: () => import('../screens/story.svelte') },
+  // Editing the names moments are grouped by: :kind is people, places, tags or moods.
+  { pattern: '/names/:kind', load: () => import('../screens/names/name-list.svelte') },
+  { pattern: '/names/:kind/:key', load: () => import('../screens/names/name-edit.svelte') },
   // The component workbench (docs/component-workbench.md): prototypes with debug controls.
   { pattern: '/workbench', load: () => import('../workbench/workbench-index.svelte') },
   {
