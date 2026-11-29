@@ -69,6 +69,7 @@
     padding: DEFAULT_RULER_LOOK.padding,
     minFrameWidth: DEFAULT_RULER_LOOK.minFrameWidth,
     showDots: DEFAULT_RULER_LOOK.showDots,
+    colourDots: DEFAULT_RULER_LOOK.colourDots,
   }
 
   let years = $state(DEFAULTS.years)
@@ -76,6 +77,7 @@
   let padding = $state(DEFAULTS.padding)
   let minFrameWidth = $state(DEFAULTS.minFrameWidth)
   let showDots = $state(DEFAULTS.showDots)
+  let colourDots = $state(DEFAULTS.colourDots)
   let highlight: Highlight = $state('none')
   let sceneWidth: SceneWidth = $state('phone')
   let motionPreference: MotionPreference = $state('system')
@@ -141,7 +143,7 @@
   }
 
   async function copySettings() {
-    const now = { years, minLabelGap, padding, minFrameWidth, showDots }
+    const now = { years, minLabelGap, padding, minFrameWidth, showDots, colourDots }
     const changed = Object.fromEntries(
       Object.entries(now).filter(([name, value]) => DEFAULTS[name as keyof typeof DEFAULTS] !== value),
     )
@@ -167,6 +169,7 @@
       <RangeField label="room at each end" bind:value={padding} min={0} max={40} unit="px" />
       <RangeField label="narrowest frame" bind:value={minFrameWidth} min={2} max={30} unit="px" />
       <ToggleField label="a dot for every mochi" bind:checked={showDots} />
+      <ToggleField label="dots in their feeling's colour" bind:checked={colourDots} />
       <p class="reading">Drag along the ruler to jump through the years. Click it, then: ← → a month, Page Up and Down a year, Home and End the first year and today.</p>
     </BenchGroup>
 
@@ -212,7 +215,7 @@
               viewWidth={sceneClientWidth}
               mochi={rulerMochi}
               {matches}
-              look={{ minLabelGap, padding, minFrameWidth, showDots }}
+              look={{ minLabelGap, padding, minFrameWidth, showDots, colourDots }}
               glideTo={(target) => displayCase?.glideTo(target, STEP_GLIDE_MS)}
               onstep={rollToMochi}
             />

@@ -7,13 +7,21 @@
     padding: number
     /** The frame for what is on screen is never narrower than this, in pixels. */
     minFrameWidth: number
-    /** A dot for every mochi along the bottom of the ruler. */
+    /** A dot for every mochi, sitting on the ruler's line like mochi on the counter. */
     showDots: boolean
+    /** Every dot in its feeling's colour; off: plain, with only highlighted matches coloured. */
+    colourDots: boolean
   }
 
-  export const DEFAULT_RULER_LOOK: RulerLook = { minLabelGap: 34, padding: 12, minFrameWidth: 6, showDots: true }
+  export const DEFAULT_RULER_LOOK: RulerLook = {
+    minLabelGap: 34,
+    padding: 12,
+    minFrameWidth: 6,
+    showDots: true,
+    colourDots: true,
+  }
 
-  /** A mochi as the ruler shows it: a dot on its date, in its feeling's colour when it matches. */
+  /** A mochi as the ruler shows it: a dot on its date, in its feeling's colour. */
   export interface RulerMochi {
     id: string
     year: number
@@ -24,7 +32,9 @@
 <script lang="ts">
   // The year ruler in the case's plinth (design brief, "Plinth"): every year drawn straight on
   // the plinth with no box around it (Jasper, 2026-11-28), a frame for the stretch on screen,
-  // a dot for every mochi, and, while something is highlighted, only the matches, with ‹ › to
+  // and a dot for every mochi sitting on its line, with the years hanging below, so it reads
+  // as an abstract counter top (Jasper, 2026-11-28). While something is highlighted it shows
+  // only the matches, with ‹ › to
   // step from one to the next. Dragging along it jumps through the years; as a slider it
   // also works from the keyboard.
   import { seasonLine } from '../../lib/seasons.ts'
@@ -133,6 +143,7 @@
 <div
   class="ruler"
   class:highlighting={matches !== null}
+  class:coloured={look.colourDots}
   bind:this={rulerElement}
   bind:clientWidth={rulerWidth}
   role="slider"
@@ -146,6 +157,7 @@
   {onpointermove}
   {onkeydown}
 >
+  <span class="line" style:left={`${scale.xOf(scale.from)}px`} style:width={`${scale.xOf(scale.to) - scale.xOf(scale.from)}px`}></span>
   {#each ticks as tick (tick.year)}
     <span class="tick" class:labelled={tick.labelled} style:left={`${tick.x}px`}>
       {#if tick.labelled}<b>{tick.year}</b>{/if}
@@ -154,7 +166,7 @@
   {#if look.showDots}
     {#each mochi as item (item.id)}
       {@const match = matches?.has(item.id) ?? false}
-      <span class="dot" class:match style:left={`${scale.xOf(item.year)}px`} style:--dot-colour={match ? item.colour : null}></span>
+      <span class="dot" class:match style:left={`${scale.xOf(item.year)}px`} style:--dot-colour={match || look.colourDots ? item.colour : null}></span>
     {/each}
   {/if}
   <span class="frame" style:left={`${frame.left}px`} style:width={`${frame.width}px`}></span>
@@ -171,7 +183,8 @@
     --ruler-frame: var(--metal-dark);
     --ruler-frame-glow: color-mix(in srgb, var(--metal-light) 60%, transparent);
     --ruler-dot: var(--metal-dark);
-    --ruler-dot-size: 3px;
+    --ruler-dot-size: 4px;
+    --ruler-line-top: 16px;
     --ruler-match-size: 6px;
     position: relative;
     flex: 1;
@@ -186,24 +199,32 @@
     box-shadow: 0 0 0 2px var(--metal-light);
   }
 
+  /* The counter top: the dots sit on this line, and the years hang below it. */
+  .line {
+    position: absolute;
+    top: var(--ruler-line-top);
+    height: 1px;
+    background: var(--ruler-tick);
+  }
+
   .tick {
     position: absolute;
-    bottom: 10px;
+    top: var(--ruler-line-top);
     width: 1px;
-    height: 6px;
+    height: 5px;
     translate: -50% 0;
     background: var(--ruler-tick);
     opacity: 0.55;
   }
 
   .tick.labelled {
-    height: 10px;
+    height: 9px;
     opacity: 1;
   }
 
   .tick b {
     position: absolute;
-    bottom: 13px;
+    top: 11px;
     left: 0;
     translate: -50% 0;
     font-family: var(--font-plaque);
@@ -215,33 +236,36 @@
 
   .dot {
     position: absolute;
-    bottom: 3px;
+    top: var(--ruler-line-top);
     width: var(--ruler-dot-size);
     height: var(--ruler-dot-size);
     border-radius: 50%;
-    translate: -50% 50%;
-    background: var(--ruler-dot);
+    translate: -50% -100%;
+    background: var(--dot-colour, var(--ruler-dot));
     opacity: 0.35;
   }
 
-  /* While something is highlighted the ruler shows only the matches, in their colours. */
+  .coloured .dot {
+    opacity: 0.9;
+  }
+
+  /* While something is highlighted the ruler shows only the matches. */
   .highlighting .dot {
-    opacity: 0.1;
+    opacity: 0.12;
   }
 
   .highlighting .dot.match {
     z-index: 1;
     width: var(--ruler-match-size);
     height: var(--ruler-match-size);
-    background: var(--dot-colour, var(--ruler-dot));
     box-shadow: 0 0 0 1px var(--case-body-light);
     opacity: 1;
   }
 
   .frame {
     position: absolute;
-    top: 2px;
-    bottom: 0;
+    top: 0;
+    bottom: 2px;
     border: 1.5px solid var(--ruler-frame);
     border-radius: 3px;
     box-shadow: 0 0 8px var(--ruler-frame-glow);
