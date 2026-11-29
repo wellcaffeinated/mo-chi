@@ -308,7 +308,7 @@
     box-shadow: 0 0 0 8px var(--color-ink), var(--shadow-soft);
   }
 
-  /* A lacquer shelf with a gold edge, two baskets to a shelf. */
+  /* An ivory shelf with a steel edge, like the display case, two baskets to a shelf. */
   .shelf {
     position: relative;
     display: flex;
@@ -325,8 +325,8 @@
     right: 0;
     bottom: -14px;
     height: 14px;
-    border-top: 2px solid var(--gold);
-    background: linear-gradient(var(--lacquer-light), var(--lacquer));
+    border-top: 2px solid var(--metal);
+    background: linear-gradient(var(--case-body-light), var(--case-body) 40%);
     box-shadow: 0 6px 10px var(--basket-shadow);
   }
 </style>

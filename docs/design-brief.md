@@ -115,7 +115,7 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 
 ## Baskets view
 
-The shop wall with lacquer shelves. One woven basket per group, grouped by moods, tags,
+The shop wall with ivory shelves edged in steel, like the display case (Jasper, 2026-11-28; the sketch's were lacquer). One woven basket per group, grouped by moods, tags,
 people or places, two to a shelf, scrolled vertically. Each basket has a paper price tag
 with the group's name and count ("sad, 2 mochi"), hung on the front of the basket. The
 mochi are heaped on top of the basket's rim (never inside it, where they would be hidden),

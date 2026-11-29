@@ -21,7 +21,7 @@
 </script>
 
 <script lang="ts">
-  // The baskets view's wall (design brief, "Baskets view"): the shop wall with lacquer
+  // The baskets view's wall (design brief, "Baskets view"): the shop wall with ivory
   // shelves, a basket per group, a few to a shelf, scrolled up and down. Every change in
   // the scroll speed jolts the mochi in the baskets on screen, so they wiggle; baskets off
   // screen are skipped, and their mochi have no idle motions.
@@ -144,7 +144,11 @@
 <style>
   .basket-wall {
     --wall-plank-height: 14px;
-    --wall-plank-shadow: 18px;
+    /* The shelves match the display case: ivory with a steel edge (Jasper, 2026-11-28). */
+    --wall-plank: var(--case-body);
+    --wall-plank-light: var(--case-body-light);
+    --wall-plank-edge: var(--metal);
+    --wall-plank-edge-dark: var(--metal-dark);
     height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -154,35 +158,34 @@
       var(--basket-wall);
   }
 
-  /* A lacquer shelf with a gold edge, the baskets standing on it in columns, so a short
-     last shelf keeps them where they would be. Shelves off screen skip rendering; that
-     clips each shelf to its box, so the plank and its shadow sit inside it. */
+  /* An ivory shelf with a steel edge, the baskets standing on it in columns, so a short
+     last shelf keeps them where they would be. Nothing clips a shelf, so a mochi jumping
+     off the top of its heap stays in sight. */
   .shelf {
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--wall-per-shelf), minmax(0, 1fr));
     align-items: end;
     justify-items: center;
-    margin: 0 -8px;
-    padding: 0 8px calc(var(--wall-plank-height) + var(--wall-plank-shadow));
-    content-visibility: auto;
-    contain-intrinsic-size: auto 260px;
+    padding-bottom: var(--wall-plank-height);
   }
 
   .shelf + .shelf {
-    margin-top: calc(var(--wall-shelf-gap) - var(--wall-plank-shadow));
+    margin-top: var(--wall-shelf-gap);
   }
 
   .shelf::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: var(--wall-plank-shadow);
+    left: -8px;
+    right: -8px;
+    bottom: 0;
     height: var(--wall-plank-height);
-    border-top: 2px solid var(--gold);
-    background: linear-gradient(var(--lacquer-light), var(--lacquer));
-    box-shadow: 0 6px 10px var(--basket-shadow);
+    border-top: 2px solid var(--wall-plank-edge);
+    background: linear-gradient(var(--wall-plank-light), var(--wall-plank) 40%);
+    box-shadow:
+      inset 0 3px 0 -1px var(--wall-plank-edge-dark),
+      0 6px 10px var(--basket-shadow);
   }
 
   .slot {

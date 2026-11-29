@@ -1,6 +1,6 @@
 <script lang="ts">
   // The basket wall on its own (docs/component-workbench.md, component 9): every group of the
-  // demo life in a basket, on lacquer shelves up a phone-sized wall that scrolls.
+  // demo life in a basket, on ivory shelves up a phone-sized wall that scrolls.
   import { prefersReducedMotion } from 'svelte/motion'
   import { type GroupKind, groupMoments } from '../../../lib/groups.ts'
   import { createIdleScheduler } from '../../../lib/idle-scheduler.ts'
