@@ -53,7 +53,8 @@ async function addMoment(page: Page, context: SmokeContext) {
   await page.locator('#names-place').fill(SMOKE_PLACE)
   await page.locator('#names-place').press('Enter')
   await page.locator('#names-person').fill('Maya')
-  await page.getByRole('button', { name: SMOKE_PERSON, exact: true }).click()
+  // The names fields are Ark UI comboboxes: suggestions are options, not buttons.
+  await page.getByRole('option', { name: SMOKE_PERSON, exact: true }).click()
   await page.locator('#names-tag').fill(SMOKE_TAG)
   await page.locator('#names-tag').press('Enter')
   await page.locator('input[type=file]').setInputFiles(context.photoPath)
@@ -108,7 +109,7 @@ async function runSteps(page: Page, context: SmokeContext, consoleErrors: string
     try {
       await step.run(page, context)
     } catch (caught) {
-      const reason = caught instanceof Error ? caught.message.split('\n')[0] : String(caught)
+      const reason = caught instanceof Error ? caught.message : String(caught)
       throw new SmokeFailure(`step ${label}: ${reason}`)
     }
     check(

@@ -47,7 +47,6 @@
   --form-list-height: 240px;
 
   --bar-height: 56px;
-  --tab-height: 64px;
 
   /* Feeling colours by valence (design brief, "The mochi"): soft grey, blue, white, light
      red, yellow. lib/mood-colours.ts blends between these stops. Drafts. */

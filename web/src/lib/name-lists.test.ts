@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { person, tag } from '../../../test/names.ts'
 import type { MomentView } from './api.ts'
-import { orderMoments, rankByCount, storyPath, storyPathOf } from './name-lists.ts'
+import { orderMoments, rankByCount, storyPath } from './name-lists.ts'
 
 const counted = (name: string, momentCount: number) => ({ name, momentCount })
 const moment = (id: string) => ({ id }) as MomentView
@@ -30,11 +29,9 @@ describe('orderMoments', () => {
 })
 
 describe('storyPath', () => {
-  it('links a person by slug and a tag by its text', () => {
-    expect(storyPathOf({ kind: 'person', item: person('Maya Chen') })).toBe(
-      '/stories/person/maya-chen',
-    )
-    expect(storyPathOf({ kind: 'tag', item: tag('road trip') })).toBe('/stories/tag/road%20trip')
+  it('links a name by its key, encoded', () => {
+    expect(storyPath('person', 'maya-chen')).toBe('/stories/person/maya-chen')
+    expect(storyPath('tag', 'road trip')).toBe('/stories/tag/road%20trip')
     expect(storyPath('place', 'gym')).toBe('/stories/place/gym')
   })
 })

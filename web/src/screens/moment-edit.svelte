@@ -70,9 +70,11 @@
     }
   }
 
-  // New moments from the timeline go back to it; opened directly, the moment's page is next.
+  // An edit goes back to where it was opened from (the moment's page). A new moment goes to its
+  // own page: the old timeline it came from is gone, and "back" from a page opened directly
+  // would leave the app.
   function leave(id: string) {
-    if (history.length > 1) {
+    if (original && history.length > 1) {
       history.back()
       return
     }

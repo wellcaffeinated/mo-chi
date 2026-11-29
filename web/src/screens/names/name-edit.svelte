@@ -287,6 +287,11 @@
 {/if}
 
 <style>
+  /* The app's pink rather than the browser's own blue. */
+  input[type='range'] {
+    accent-color: var(--color-sakura-deep);
+  }
+
   main {
     max-width: 640px;
     margin: 0 auto;

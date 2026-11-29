@@ -421,6 +421,15 @@ like MyLife: same structure, mochi personality.
 
 ### Screens (must ship)
 
+**Superseded in part (Jasper, 2026-11-29).** The mochi shop (sketch X,
+[design-brief.md](design-brief.md)) is the home at `/`: its journey view is the timeline, its
+baskets cover much of filtering and the stories, and its slip adds a mochi. Screens 1
+(Timeline), 2 (Filters) and 6 (People list) and the bottom tab bar are retired. People, places,
+tags and moods are edited on minimal pages at `/names/:kind` and `/names/:kind/:key` (rename,
+emoji, description, coordinates, valence, merge), reached from the shop's menu. Screens 3
+(add/edit, `/moments/new` and `/moments/:id/edit`), 4 (moment detail) and 5 (the story page,
+`/stories/:kind/:key`) remain for now.
+
 1. **Timeline** (home). Sticky year header with the count of moments that year. Left
    column: big day number, small month; a dot on the vertical line; a rounded card per
    moment with title, place, people avatars (initials or emoji), first photo, tag chips

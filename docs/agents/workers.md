@@ -78,12 +78,13 @@ Orca workers; the commands below assume the agent container.
 
 - The web app is a Svelte 5 single-page app in `web/` (runes: `$props`, `$state`,
   `$derived`, `$effect`, snippets; no SvelteKit). Read these first and copy their patterns:
-  `web/src/screens/timeline.svelte` (data loading, `untrack` in the load effect, layout),
+  `web/src/screens/story.svelte` (data loading, `untrack` in the load effect, layout),
+  `web/src/screens/shop/` (the home screen, built from the workbench components),
   `web/src/components/*.svelte`, `web/src/lib/api.ts` (typed client; types come from
   `src/contracts.ts` and `src/model.ts`), `web/src/lib/router.svelte.ts` (`currentUrl()`,
   `navigate()`; same-origin `<a href>` links already route without reload),
-  `web/src/lib/filters.ts`, `web/src/lib/moment-dates.ts`, `web/src/styles/tokens.css`.
-- The URL is the single source of truth for navigation and filters. Use CSS variables from
+  `web/src/lib/moment-dates.ts`, `web/src/styles/tokens.css`.
+- The URL is the single source of truth for navigation and the shop's view and groupings. Use CSS variables from
   `tokens.css` only (no new colours); mobile-first, 390 px wide phone first, safe-area
   insets as the timeline does. The mochi theme comes later (Phase 4): keep styling simple
   and token-based, but laid out properly.
