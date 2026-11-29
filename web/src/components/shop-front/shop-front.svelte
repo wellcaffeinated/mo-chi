@@ -26,7 +26,9 @@
   export const DEFAULT_FOREGROUND = { riverBelow: 80, pathBelow: 190 }
   /** Trees about every `spacing` pixels on screen, with this share left out at random. */
   export const DEFAULT_TREES = { spacing: 44, gaps: 0.15, scale: 0.8 }
-  export const DEFAULT_SCROLL_SEASONS = { catchUpSeconds: 0.5, treeDays: 10, changeDays: 14, blossomShare: 0.2 }
+  // Every tree changes season with the rest of the scene (treeDays 0): trees changing early
+  // or late left orange and wintery trees side by side, an in-between state (Jasper, 2026-11-28).
+  export const DEFAULT_SCROLL_SEASONS = { catchUpSeconds: 0.5, treeDays: 0, changeDays: 14, blossomShare: 0.2 }
   export const DEFAULT_BREEZE = { everySeconds: 9, degrees: 7 }
 </script>
 

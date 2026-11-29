@@ -194,6 +194,6 @@ How to run workers, merge their branches and avoid this machine's process limits
   15% gaps). Then a solid paper back to the case, darker buds, and an experiment at
   `/workbench/shop-front/scroll-seasons`: the whole scene follows the middle of the screen,
   each season holds one look and changes straight to the next (Jasper: no pink season, no
-  in-between states; a few pink trees in spring are fine), trees each a few days early or
-  late, the scenery catches up with the scroll over 0.5 s. Open: keep it or the dated ground and trees. Next: more tuning with
+  in-between states; a few pink trees in spring are fine), every tree changing with the
+  scene at once (no per-tree early or late start), the scenery catches up with the scroll over 0.5 s. Open: keep it or the dated ground and trees. Next: more tuning with
   Jasper, then the falling weather.
