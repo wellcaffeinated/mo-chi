@@ -310,6 +310,42 @@
   /* The + button the slip comes from, until the app bar has its own. */
   --add-plus-size: 44px;
   --add-plus-bg: var(--ivory-light);
+
+  /* The wall controls at the top of the journey screen (components/wall-controls): the app
+     bar, the season line and group by, on the shop wall with no box of their own. Drafts. */
+  --wall-ink: var(--color-ink);
+  --wall-ink-soft: var(--color-ink-soft);
+  --wall-font-body: "Zen Maru Gothic", var(--font-body);
+  --wall-font-season: var(--font-hand);
+  --wall-focus: var(--focus-ring);
+  --wall-pad-top: 12px;
+  --wall-pad-side: 14px;
+  --wall-pad-bottom: 8px;
+  --wall-gap: 2px;
+  /* The segmented controls: a pale pill, the chosen one in the case's pink. */
+  --wall-seg-bg: color-mix(in srgb, var(--ivory-light) 65%, transparent);
+  --wall-seg-ink: var(--ivory-ink);
+  --wall-seg-on-bg: var(--case-trim);
+  --wall-seg-on-ink: var(--ivory-ink);
+  --wall-view-font-size: 12.5px;
+  --wall-view-padding: 5px 12px;
+  --wall-group-font-size: 11.5px;
+  --wall-group-padding: 3px 8px;
+  --wall-group-label-size: 10.5px;
+  /* The menu and add buttons: ivory discs, the add one with the case's pink edge. */
+  --wall-button-size: 40px;
+  --wall-button-bg: var(--ivory-light);
+  --wall-button-ink: var(--ivory-ink);
+  --wall-button-edge: transparent;
+  --wall-button-shadow: var(--shadow-soft);
+  --wall-add-bg: var(--add-plus-bg);
+  --wall-add-ink: var(--ivory-ink);
+  --wall-add-edge: var(--case-trim-dark);
+  /* The season line and how long ago it is. Fixed heights keep the controls from moving. */
+  --wall-title-size: 19px;
+  --wall-title-height: 26px;
+  --wall-detail-size: 11.5px;
+  --wall-detail-height: 16px;
 }
 
 * {
