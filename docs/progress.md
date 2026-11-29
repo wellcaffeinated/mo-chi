@@ -201,3 +201,4 @@ How to run workers, merge their branches and avoid this machine's process limits
   now 1800 px wide (150 px a month, room for three mochi; the demo life has at most two in
   a month on a shelf) and the shop front has six windows a year, two months each, whose
   joins meet every other support.
+  Then tiny month names along the counter's front edge, between the supports (Jasper).

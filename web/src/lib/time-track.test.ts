@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTimeTrack, decimalYear } from './time-track.ts'
+import { createTimeTrack, decimalYear, monthMarksBetween } from './time-track.ts'
 
 describe('decimalYear', () => {
   it('puts a year-only date in the middle of the year', () => {
@@ -49,5 +49,35 @@ describe('createTimeTrack', () => {
   it('has a post for every year up to this one', () => {
     expect(track.yearPosts.map((post) => post.year)).toEqual([2020, 2021, 2022])
     expect(track.yearPosts[0]?.x).toBe(170)
+  })
+})
+
+describe('monthMarksBetween', () => {
+  // 2020 to the middle of 2021, 1200 px a year (100 px a month), starting 100 px along.
+  const track = createTimeTrack({
+    firstYear: 2020,
+    today: 2021.5,
+    yearWidth: 1200,
+    leadIn: 100,
+    stillToCome: 300,
+  })
+
+  it('puts each month in the middle of its stretch', () => {
+    expect(monthMarksBetween(track, { from: 100, to: 400 })).toEqual([
+      { key: '2020-01', label: 'Jan', x: 150 },
+      { key: '2020-02', label: 'Feb', x: 250 },
+      { key: '2020-03', label: 'Mar', x: 350 },
+    ])
+  })
+
+  it('carries on into the next year', () => {
+    const marks = monthMarksBetween(track, { from: 1180, to: 1360 })
+    expect(marks.map((mark) => mark.key)).toEqual(['2020-12', '2021-01'])
+  })
+
+  it('has none before the first year or after today', () => {
+    expect(monthMarksBetween(track, { from: 0, to: 120 })).toEqual([])
+    const last = monthMarksBetween(track, { from: 1500, to: 9000 }).at(-1)
+    expect(last?.key).toBe('2021-06')
   })
 })

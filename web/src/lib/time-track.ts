@@ -58,3 +58,54 @@ export function createTimeTrack(options: {
   })
   return { xOf, yearAt, firstYear, todayX, width: todayX + stillToCome, yearPosts }
 }
+
+const MONTH_LABELS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const
+
+export interface MonthMark {
+  /** "2026-03", unique along the track. */
+  key: string
+  label: string
+  /** The middle of the month along the track. */
+  x: number
+}
+
+/** The months whose middles lie between `from` and `to` along the track, up to today. */
+export function monthMarksBetween(
+  track: TimeTrack,
+  options: { from: number; to: number },
+): MonthMark[] {
+  const { from, to } = options
+  const yearWidth = track.xOf(track.firstYear + 1) - track.xOf(track.firstYear)
+  const monthWidth = yearWidth / MONTHS_PER_YEAR
+  const firstIndex = Math.max(
+    0,
+    Math.ceil((from - track.xOf(track.firstYear)) / monthWidth - MIDDLE),
+  )
+  const lastIndex = Math.floor(
+    (Math.min(to, track.todayX) - track.xOf(track.firstYear)) / monthWidth - MIDDLE,
+  )
+  const count = Math.max(0, lastIndex - firstIndex + 1)
+  return Array.from({ length: count }, (_month, offset) => {
+    const index = firstIndex + offset
+    const year = track.firstYear + Math.floor(index / MONTHS_PER_YEAR)
+    const month = index % MONTHS_PER_YEAR
+    return {
+      key: `${year}-${String(month + 1).padStart(2, '0')}`,
+      label: MONTH_LABELS[month] ?? '',
+      x: track.xOf(track.firstYear) + (index + MIDDLE) * monthWidth,
+    }
+  })
+}

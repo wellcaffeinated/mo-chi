@@ -21,7 +21,7 @@
   // shelves (`roll`); a drag picks one axis after a few pixels.
   import type { Snippet } from 'svelte'
   import { coast, glide } from '../../lib/glide.ts'
-  import type { TimeTrack } from '../../lib/time-track.ts'
+  import { monthMarksBetween, type TimeTrack } from '../../lib/time-track.ts'
   import HangingSign from '../hanging-sign.svelte'
   import CaseShelf, { type CaseMochiSettings, type CaseShelfData } from './case-shelf.svelte'
   import { dragRoll, isInGlass, maxRoll, shelfPose, snapTarget } from './shelf-roll.ts'
@@ -116,6 +116,11 @@
     track.yearPosts
       .filter((post) => post.x > offset - POST_DRAW_MARGIN_PX && post.x < offset + viewWidth + POST_DRAW_MARGIN_PX)
       .map((post) => ({ ...post, labelOpacity: labelOpacityAt(post.x - offset) })),
+  )
+
+  // Tiny month names along the front of the counter, each between two shelf supports.
+  const months = $derived(
+    monthMarksBetween(track, { from: offset - POST_DRAW_MARGIN_PX, to: offset + viewWidth + POST_DRAW_MARGIN_PX }),
   )
 
   const shelfInstances: Record<string, ReturnType<typeof CaseShelf> | undefined> = $state({})
@@ -353,6 +358,11 @@
 >
   <div class="counter">
     <div class="counter-strip" style:width={`${track.width}px`}>
+      <div class="months" aria-hidden="true">
+        {#each months as month (month.key)}
+          <span style:left={`${month.x}px`}>{month.label}</span>
+        {/each}
+      </div>
       {@render counter?.()}
     </div>
   </div>
@@ -426,6 +436,8 @@
     --case-cornice-height: 64px;
     --case-plinth-height: 82px;
     --case-counter-height: 150px;
+    --case-month-label-size: 9px;
+    --case-month-label-lift: 3px;
     --case-post-width: 3px;
     position: relative;
     overflow: visible;
@@ -452,6 +464,24 @@
 
   .counter-strip > :global(*) {
     pointer-events: auto;
+  }
+
+  /* The month names sit on the counter's front edge, under any mochi on the counter. */
+  .counter-strip > .months {
+    pointer-events: none;
+  }
+
+  .months span {
+    position: absolute;
+    bottom: var(--case-month-label-lift);
+    translate: -50% 0;
+    font-family: var(--font-plaque);
+    font-size: var(--case-month-label-size);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--case-month-label);
+    text-shadow: 0 0 3px var(--case-month-label-halo);
+    white-space: nowrap;
   }
 
   /* The cornice: the case's body with a wave pattern, and trim (mouldings and a scalloped

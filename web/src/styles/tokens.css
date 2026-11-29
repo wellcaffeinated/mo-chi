@@ -89,6 +89,9 @@
   --glass: rgb(255 255 255 / 16%);
   /* The case's back panel, behind the shelves: soft paper, a little shaded at the top. */
   --case-back: #ece4d6;
+  /* The tiny month names along the counter's front edge. */
+  --case-month-label: rgb(77 69 82 / 70%);
+  --case-month-label-halo: rgb(255 252 244 / 85%);
   --case-back-shade: rgb(90 60 50 / 10%);
   --glass-shelf: rgb(255 255 255 / 55%);
   --glass-shine: rgb(255 255 255 / 15%);

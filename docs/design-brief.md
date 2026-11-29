@@ -72,6 +72,8 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 5. **Glass case with shelves.** One shelf per group, four in view, 70 px high, a year 1800 px wide (Jasper, 2026-11-28; the sketch had three, 80 px and 900 px, then 1200 px). Year posts run
    through the case, and the small supports under each shelf mark the start of every
    month, so a month is the stretch between two supports (150 px, room for three mochi).
+   Tiny month names ("Jan", "Feb") sit along the counter's front edge, each between its
+   two supports, and move with the case (Jasper, 2026-11-28).
 6. **Plinth (the base), flush with the bottom of the screen.** A ruler of all the years,
    drawn straight on the plinth with no border or box around it (Jasper, 2026-11-28; the
    sketch boxed it), with a frame showing the stretch on screen, and ‹ › buttons to step
