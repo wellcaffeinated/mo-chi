@@ -1,12 +1,11 @@
 <script lang="ts">
-  import DOMPurify from 'dompurify'
   import { untrack } from 'svelte'
   import Avatar from '../components/avatar.svelte'
   import Chip from '../components/chip.svelte'
   import MoodMochi from '../components/mood-mochi.svelte'
   import { type MomentView, photoUrl } from '../lib/api.ts'
-  import { createMarkdownRenderer } from '../lib/markdown.ts'
   import { displayDate, yearsAgo } from '../lib/moment-dates.ts'
+  import { renderNote } from '../lib/render-note.ts'
   import { authorName } from '../lib/moment-facts.ts'
   import { faceLabel, moodFace } from '../lib/moods.ts'
   import { storyPath } from '../lib/name-lists.ts'
@@ -14,8 +13,6 @@
   import type { ScreenProps } from '../lib/screens.ts'
 
   let { api, params }: ScreenProps = $props()
-
-  const renderNote = createMarkdownRenderer({ sanitize: (html) => DOMPurify.sanitize(html) })
 
   let moment = $state<MomentView | null>(null)
   let error = $state<string | null>(null)

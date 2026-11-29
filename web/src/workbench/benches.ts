@@ -46,4 +46,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       "The year ruler in the case's base: drag to jump through the years, ‹ › between highlighted mochi.",
   },
+  {
+    path: '/workbench/details-sheet',
+    name: 'Moment details sheet',
+    summary:
+      'The paper sheet that opens when a mochi is tapped, from the case or the baskets, over the sky.',
+  },
 ]

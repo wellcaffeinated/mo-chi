@@ -8,6 +8,9 @@ export interface DemoMoment extends Groupable {
   title: string
   date: string
   moods: (FeltMood & { name: string })[]
+  note: string
+  photos: { caption: string }[]
+  highlight: boolean
 }
 
 // The starter moods' valences (migrations/0001_init.sql), which the fixture leaves out,
@@ -35,5 +38,8 @@ export const DEMO_MOMENTS: readonly DemoMoment[] = demoLife.moments.map((moment,
   moods: (moment.moods ?? []).map((name) => ({ name, valence: VALENCE_OF.get(name) ?? null })),
   tags: moment.tags ?? [],
   people: moment.people ?? [],
+  note: moment.note ?? '',
+  photos: (moment.photos ?? []).map((photo) => ({ caption: photo.caption ?? '' })),
+  highlight: 'highlight' in moment && moment.highlight === true,
   place: 'place' in moment && typeof moment.place === 'string' ? moment.place : null,
 }))

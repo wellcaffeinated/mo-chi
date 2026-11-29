@@ -194,6 +194,30 @@
   --price-tag-string: #b8433f;
   --basket-wall: #e3e7e1;
   --basket-wall-fibre: rgb(255 255 255 / 45%);
+
+  /* The details sheet (components/details-sheet): paper with a steel edge, like the case and
+     the price tags, over the sky. Drafts. */
+  --details-paper: var(--sign-paper);
+  --details-ink: var(--ivory-ink);
+  --details-ink-soft: color-mix(in srgb, var(--ivory-ink) 70%, transparent);
+  --details-edge: var(--steel);
+  --details-edge-dark: var(--steel-dark);
+  --details-shadow: 0 12px 28px rgb(40 50 70 / 22%);
+  --details-chip-paper: var(--ivory);
+  --details-accent: var(--case-trim-dark);
+  --details-radius: 14px;
+  --details-top: 56px;
+  --details-inset: 12px;
+  --details-max-height: 300px;
+  --details-note-lines: 4;
+  --details-photo-size: 76px;
+  --details-photo-chroma: 0.05;
+  --details-photo-lightness: 86%;
+  --details-font-title: var(--font-plaque);
+  --details-font-date: var(--font-hand);
+  --details-font-body: "Zen Maru Gothic", var(--font-body);
+  --details-settle-ms: 260ms;
+  --details-fade-ms: 180ms;
 }
 
 * {
