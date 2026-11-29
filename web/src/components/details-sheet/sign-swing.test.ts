@@ -20,7 +20,13 @@ describe('fallKeyframes', () => {
   })
 
   it('falls with its bottom out, swings it back against the wall and bounces off a little', () => {
-    expect(frames.map((frame) => tiltOf(frame.transform))).toEqual([10, 10, 0, 1.6, 0])
+    const tilts = frames.filter((frame) => frame.transform).map((frame) => tiltOf(frame.transform))
+    expect(tilts).toEqual([10, 10, 0, 1.2, 0])
+  })
+
+  it('is fully in sight almost at once', () => {
+    const seen = frames.find((frame) => frame.opacity === 1)
+    expect(seen?.offset).toBeLessThan(0.1)
   })
 })
 

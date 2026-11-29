@@ -1,7 +1,7 @@
 // The details sheet hangs on the wall like the shelves' name tags (Jasper, 2026-11-29):
-// - Opening, it falls onto its pin with its bottom out from the wall; once it lands, the
-//   bottom swings back and knocks against the wall, then settles. That swing is a turn about
-//   its top edge, seen in perspective.
+// - Opening, it flashes into sight and falls onto its pin lying nearly flat, its bottom far
+//   out from the wall; once it lands, the bottom swings down and back and knocks against the
+//   wall, then settles. That swing is a turn about its top edge, seen in perspective.
 // - Tapping another mochi while it is open bumps it: it swings side to side about its pin.
 // - Closing, it retracts straight up like a roller blind: pulled down a little, then let go.
 
@@ -28,13 +28,15 @@ export interface SignRetract {
   risePx: number
 }
 
-// The fall is quick and speeds up. Once the sign lands on its pin, its bottom keeps falling
-// back towards the wall, faster and faster, hits it, bounces off a little and comes to rest.
+// The sign is fully in sight almost at once. The fall is quick and speeds up. Once the sign
+// lands on its pin, its bottom keeps falling back towards the wall, faster and faster, hits
+// it, bounces off a little and comes to rest.
 const FALL = {
-  landedAt: 0.34,
-  hitWallAt: 0.62,
-  bouncedAt: 0.78,
-  bounceShare: 0.16,
+  seenAt: 0.06,
+  landedAt: 0.2,
+  hitWallAt: 0.58,
+  bouncedAt: 0.74,
+  bounceShare: 0.12,
   easing: {
     falling: 'cubic-bezier(0.5, 0, 1, 0.6)',
     swingingBack: 'ease-in',
@@ -63,6 +65,7 @@ export function fallKeyframes(fall: SignFall): Keyframe[] {
   const out = fall.tiltDegrees
   return [
     { offset: 0, opacity: 0, transform: at(-fall.dropPx, out), easing: FALL.easing.falling },
+    { offset: FALL.seenAt, opacity: 1 },
     { offset: FALL.landedAt, opacity: 1, transform: at(0, out), easing: FALL.easing.swingingBack },
     { offset: FALL.hitWallAt, opacity: 1, transform: at(0, 0), easing: FALL.easing.bouncingOff },
     {

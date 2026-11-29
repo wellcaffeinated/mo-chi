@@ -219,12 +219,12 @@
   --details-font-title: var(--font-plaque);
   --details-font-date: var(--font-hand);
   --details-font-body: "Zen Maru Gothic", var(--font-body);
-  /* Opening, it falls onto its pin with its bottom out from the wall, and the bottom swings
-     back and knocks against the wall; tapping another mochi bumps it side to side; closing,
+  /* Opening, it falls onto its pin lying nearly flat, and the bottom swings down and back
+     and knocks against the wall; tapping another mochi bumps it side to side; closing,
      it retracts straight up like a roller blind (components/details-sheet/sign-swing.ts). */
-  --details-fall-ms: 650ms;
+  --details-fall-ms: 900ms;
   --details-fall-drop: 36px;
-  --details-fall-tilt: 14deg;
+  --details-fall-tilt: 80deg;
   --details-bump-ms: 560ms;
   --details-bump-swing: 2.5deg;
   --details-retract-ms: 420ms;

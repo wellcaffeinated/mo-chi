@@ -69,7 +69,8 @@
   }: Props = $props()
 
   const MOCHI_SIZE = 52
-  const FALL_PERSPECTIVE_PX = 700
+  // Deep enough that a tall sheet lying nearly flat stays behind the viewer's eye.
+  const FALL_PERSPECTIVE_PX = 1100
   const REDUCED_FADE_MS = 120
   const MORE_LABEL = { collapsed: 'more', expanded: 'less' } as const
 
@@ -147,10 +148,10 @@
   function fall(node: HTMLElement) {
     const keyframes = fallKeyframes({
       dropPx: cssNumber('--details-fall-drop', 36),
-      tiltDegrees: swing.fallTilt ?? cssNumber('--details-fall-tilt', 14),
+      tiltDegrees: swing.fallTilt ?? cssNumber('--details-fall-tilt', 80),
       perspectivePx: FALL_PERSPECTIVE_PX,
     })
-    swinging = node.animate(keyframes, { duration: cssNumber('--details-fall-ms', 620) })
+    swinging = node.animate(keyframes, { duration: cssNumber('--details-fall-ms', 900) })
   }
 
   function bump(node: HTMLElement) {

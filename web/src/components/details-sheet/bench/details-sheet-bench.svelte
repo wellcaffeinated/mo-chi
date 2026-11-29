@@ -73,7 +73,7 @@
     inset: 12,
     maxHeight: CASE_TOP - SHEET_PIN_TOP - SHEET_THREAD_HEIGHT - SHEET_GAP_ABOVE_CASE,
     radius: 6,
-    fallTilt: 14,
+    fallTilt: 80,
     bumpSwing: 2.5,
   }
 
@@ -254,7 +254,7 @@
     </BenchGroup>
 
     <BenchGroup title="The swing">
-      <RangeField label="bottom out from the wall as it falls" bind:value={fallTilt} min={0} max={30} step={0.5} unit="°" />
+      <RangeField label="bottom out from the wall as it falls" bind:value={fallTilt} min={0} max={89} step={1} unit="°" />
       <RangeField label="swing when bumped" bind:value={bumpSwing} min={0} max={10} step={0.5} unit="°" />
       <div class="buttons">
         <button type="button" onclick={replayFall}>drop it again</button>
