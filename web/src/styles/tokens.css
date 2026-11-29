@@ -344,6 +344,8 @@
   --wall-grouping-space: 8px;
   /* The menu and add buttons: ivory discs, the add one with the case's pink edge. */
   --wall-button-size: 40px;
+  --wall-icon-size: 20px;
+  --wall-icon-stroke: 1.8;
   --wall-button-bg: var(--ivory-light);
   --wall-button-ink: var(--ivory-ink);
   --wall-button-edge: transparent;

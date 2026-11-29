@@ -46,11 +46,16 @@
 
 <div class="wall-controls">
   <div class="bar">
-    <button type="button" class="round" aria-label="Menu" onclick={() => onmenu?.()}>☰</button>
+    <!-- Drawn icons, not text: a glyph sits where its font puts it, never quite in the middle. -->
+    <button type="button" class="round" aria-label="Menu" onclick={() => onmenu?.()}>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+    </button>
     <div class="view">
       <SegmentedControl label="View" options={VIEW_CHOICES} value={view} onpick={(next) => (view = next)} />
     </div>
-    <button type="button" class="round add" aria-label="Add a mochi" onclick={() => onadd?.()}>+</button>
+    <button type="button" class="round add" aria-label="Add a mochi" onclick={() => onadd?.()}>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" /></svg>
+    </button>
   </div>
 
   <div class="readout">
@@ -111,9 +116,6 @@
     border-radius: 50%;
     background: var(--wall-button-bg);
     color: var(--wall-button-ink);
-    font: inherit;
-    font-size: 16px;
-    line-height: 1;
     box-shadow: var(--wall-button-shadow);
     cursor: pointer;
   }
@@ -122,8 +124,15 @@
     border-color: var(--wall-add-edge);
     background: var(--wall-add-bg);
     color: var(--wall-add-ink);
-    font-family: var(--wall-font-season);
-    font-size: 26px;
+  }
+
+  .icon {
+    width: var(--wall-icon-size);
+    height: var(--wall-icon-size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--wall-icon-stroke);
+    stroke-linecap: round;
   }
 
   .round:focus-visible {
