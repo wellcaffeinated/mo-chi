@@ -75,6 +75,8 @@
   const MORE_LABEL = { collapsed: 'more', expanded: 'less' } as const
 
   let sheet: HTMLElement | undefined = $state()
+  // Focus goes to the part that scrolls, so the arrow keys scroll the details.
+  let scroller: HTMLElement | undefined = $state()
   let hanger: HTMLElement | undefined = $state()
   let swinging: Animation | null = null
   let bumpDirection: 1 | -1 = 1
@@ -121,7 +123,7 @@
     wasOpen = isOpen
     if (isOpen) {
       opener = document.activeElement
-      tick().then(() => sheet?.focus({ preventScroll: true }))
+      tick().then(() => scroller?.focus({ preventScroll: true }))
       return
     }
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
@@ -215,8 +217,8 @@
     bind:this={sheet}
     role="dialog"
     aria-label={`Details: ${moment.title}`}
-    tabindex="-1"
   >
+    <div class="scroll" bind:this={scroller} tabindex="-1">
     <button class="close" type="button" aria-label="Close details" onclick={() => onclose?.()}>×</button>
     {#key moment.id}
       <div class="content" in:fade={{ duration: reduceMotion ? REDUCED_FADE_MS : fadeMs() }}>
@@ -283,6 +285,7 @@
         {/if}
       </div>
     {/key}
+    </div>
   </div>
   </HangingSign>
   </div>
@@ -302,13 +305,16 @@
     transform-origin: 50% 0;
   }
 
+  /* The sheet is the frame: its steel edge stays put and the details scroll inside it, so
+     they never run over the edge. */
   .sheet {
+    --frame: 4px;
     flex: 1;
+    display: flex;
     min-width: 0;
     max-height: var(--details-max-height);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--space-3) var(--space-4) var(--space-4);
+    padding: var(--frame);
+    overflow: hidden;
     background: var(--details-paper);
     color: var(--details-ink);
     font-family: var(--details-font-body);
@@ -322,7 +328,21 @@
       inset 0 0 0 4px var(--details-edge-dark);
   }
 
-  .sheet:focus-visible {
+  .scroll {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(var(--space-3) - var(--frame)) calc(var(--space-4) - var(--frame))
+      calc(var(--space-4) - var(--frame));
+    border-radius: max(0px, calc(var(--details-radius) - var(--frame)));
+  }
+
+  .scroll:focus {
+    outline: none;
+  }
+
+  .sheet:has(.scroll:focus-visible) {
     outline: 2px solid var(--details-accent);
     outline-offset: 2px;
   }
