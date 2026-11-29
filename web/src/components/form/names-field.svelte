@@ -190,8 +190,12 @@
     opacity: 0.7;
   }
 
+  /* Every matching name is listed, so the list scrolls to browse them. */
   .names :global(.suggestions) {
     z-index: 5;
+    max-height: min(var(--form-list-height), var(--available-height, 100vh));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
     padding: var(--space-1);
     border: 1px solid var(--form-rule);

@@ -1,6 +1,4 @@
-const MAX_SUGGESTIONS = 6
-
-/** Known names containing what was typed, minus the ones already chosen. */
+/** Known names containing what was typed, minus the ones already chosen, in their order. */
 export function matchingNames(options: {
   query: string
   known: string[]
@@ -11,5 +9,4 @@ export function matchingNames(options: {
   return options.known
     .filter((name) => !chosen.has(name.toLowerCase()))
     .filter((name) => name.toLowerCase().includes(needle))
-    .slice(0, MAX_SUGGESTIONS)
 }

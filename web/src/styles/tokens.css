@@ -43,6 +43,8 @@
   --form-chosen-bg: var(--color-sakura);
   --form-chosen-edge: var(--color-sakura-deep);
   --form-new-bg: var(--color-sakura);
+  /* How tall the list of suggested names grows before it scrolls. */
+  --form-list-height: 240px;
 
   --bar-height: 56px;
   --tab-height: 64px;

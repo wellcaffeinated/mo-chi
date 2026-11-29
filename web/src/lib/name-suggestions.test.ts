@@ -8,7 +8,8 @@ describe('matchingNames', () => {
     expect(matchingNames({ query: 'MAY', known, chosen: ['mayumi'] })).toEqual(['Maya'])
   })
 
-  it('offers the first few names for an empty query', () => {
-    expect(matchingNames({ query: ' ', known, chosen: [] })).toEqual(known)
+  it('offers every known name for an empty query, to browse', () => {
+    const many = Array.from({ length: 20 }, (_, index) => `Person ${index}`)
+    expect(matchingNames({ query: ' ', known: many, chosen: [] })).toEqual(many)
   })
 })
