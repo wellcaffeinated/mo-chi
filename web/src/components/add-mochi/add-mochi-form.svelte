@@ -469,12 +469,12 @@
   }
 
   /* The note sits on ruled paper: each line's baseline rests on a rule (the way riff-css sets
-     text on a baseline grid). A line box centres the capitals in it, so the baseline is
-     (line - cap height) / 2 above the line's bottom, where the rule is. Pushing the text down
-     by that gap, less the rule's own 1 px, puts the letters' feet on top of the rule. */
+     text on a baseline grid). A line box puts the baseline (line - (ascent - descent)) / 2
+     above its bottom, where the rule is. Pushing the text down by that gap, less the rule's
+     own 1 px, puts the letters' feet on top of the rule. */
   textarea.write {
     --note-rule-width: 1px;
-    --note-shift: calc((1lh - var(--add-note-cap-ratio) * 1em) / 2 - var(--note-rule-width));
+    --note-shift: calc((1lh - var(--add-note-ascent-minus-descent) * 1em) / 2 - var(--note-rule-width));
     resize: vertical;
     line-height: 1.5;
     padding-block: var(--note-shift) 0;

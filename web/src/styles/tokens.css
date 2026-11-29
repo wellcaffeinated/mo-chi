@@ -301,11 +301,12 @@
   --add-submit-ink: var(--ivory-ink);
   --add-error: var(--color-sakura-deep);
   --add-font-input: "Zen Maru Gothic", var(--font-body);
-  /* How tall the input font's capitals stand, as a fraction of its size, as the ruled note
-     sees it: it puts the baseline 7 px above the bottom of a 24 px line. Zen Maru Gothic's
-     real capitals are 0.65, but its ascent and descent are uneven, so 0.625 is what lands the
-     baseline. Re-measure it if the font changes. */
-  --add-note-cap-ratio: 0.625;
+  /* The ruled note rests its text's baseline on the rules. A line box puts the baseline
+     (line - (ascent - descent)) / 2 above its bottom, where the rule is, so the note needs the
+     input font's ascent minus its descent, as a fraction of its size. Zen Maru Gothic: 1.160 -
+     0.288 = 0.872 (hhea table). Riff-css uses the capital height here, which only works for
+     fonts that centre their capitals. Re-measure it if the font changes. */
+  --add-note-ascent-minus-descent: 0.872;
   /* The + button the slip comes from, until the app bar has its own. */
   --add-plus-size: 44px;
   --add-plus-bg: var(--ivory-light);
