@@ -222,8 +222,10 @@
     opacity: 1;
   }
 
+  /* The year labels sit above the frame, so the frame never hides them. */
   .tick b {
     position: absolute;
+    z-index: 2;
     top: 11px;
     left: 0;
     translate: -50% 0;
@@ -231,6 +233,7 @@
     font-size: var(--ruler-label-size);
     font-weight: 500;
     color: var(--ruler-label);
+    text-shadow: 0 0 3px var(--case-body-light), 0 0 2px var(--case-body-light);
     white-space: nowrap;
   }
 
