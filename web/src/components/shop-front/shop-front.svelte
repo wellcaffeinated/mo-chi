@@ -26,7 +26,7 @@
   export const DEFAULT_FOREGROUND = { riverBelow: 80, pathBelow: 190 }
   /** Trees about every `spacing` pixels on screen, with this share left out at random. */
   export const DEFAULT_TREES = { spacing: 44, gaps: 0.15, scale: 0.8 }
-  export const DEFAULT_SCROLL_SEASONS = { catchUpSeconds: 0.5, treeDays: 10 }
+  export const DEFAULT_SCROLL_SEASONS = { catchUpSeconds: 0.5, treeDays: 10, changeDays: 14, blossomShare: 0.2 }
   export const DEFAULT_BREEZE = { everySeconds: 9, degrees: 7 }
 </script>
 
@@ -49,7 +49,15 @@
   import ShopWindow, { type Transom } from './shop-window.svelte'
   import { slotsBetween, slotWidthOf, windowedStretch } from './shop-windows.ts'
   import SeasonalTree from './seasonal-tree.svelte'
-  import { catchUp, seasonalTreeLook, treeLead } from './scroll-seasons.ts'
+  import {
+    catchUp,
+    seasonalTreeLook,
+    seasonStepAt,
+    stepColours,
+    stepFrost,
+    treeLead,
+    treeNature,
+  } from './scroll-seasons.ts'
 
   interface Props {
     track: TimeTrack
@@ -73,8 +81,11 @@
      * of the screen too, instead of keeping their own dates.
      */
     seasons?: 'place' | 'scroll'
-    /** With seasons by scroll: how long the scenery takes to catch up, and how many days trees differ by. */
-    scrollSeasons?: { catchUpSeconds: number; treeDays: number }
+    /**
+     * With seasons by scroll: how long the scenery takes to catch up, how many days trees
+     * differ by, how many days a change of season takes, and the share of trees that blossom.
+     */
+    scrollSeasons?: { catchUpSeconds: number; treeDays: number; changeDays: number; blossomShare: number }
   }
 
   let {
@@ -159,8 +170,13 @@
     catchUpFrame = requestAnimationFrame(stepCatchUp)
   }
 
-  const colours = $derived(sceneColoursAt(fractionOfYear(sceneYear)))
-  const frost = $derived(shows('frost') ? frostAt(fractionOfYear(sceneYear)) : 0)
+  const DAYS_PER_YEAR = 365
+  const changeYears = $derived(scrollSeasons.changeDays / DAYS_PER_YEAR)
+  // With seasons by scroll, each season holds one look and changes straight to the next.
+  const sceneStep = $derived(seasons === 'scroll' ? seasonStepAt(fractionOfYear(sceneYear), { changeYears }) : null)
+  const colours = $derived(sceneStep ? stepColours(sceneStep) : sceneColoursAt(fractionOfYear(sceneYear)))
+  const winterShare = $derived(sceneStep ? stepFrost(sceneStep) : frostAt(fractionOfYear(sceneYear)))
+  const frost = $derived(shows('frost') ? winterShare : 0)
   // The land layer reaches a screen's width past either end, as it slides less than the track.
   const landPad = $derived(viewWidth)
   const landShift = $derived(layerShift({ offset, viewWidth, speed: parallax.land }))
@@ -317,7 +333,8 @@
           style:--snowy={tree.snowy ?? 0}
         >
           {#if seasons === 'scroll'}
-            <SeasonalTree look={seasonalTreeLook(fractionOfYear(sceneYear + treeLead(tree.x, { mostDays: scrollSeasons.treeDays })))} />
+            {@const step = seasonStepAt(fractionOfYear(sceneYear + treeLead(tree.x, { mostDays: scrollSeasons.treeDays })), { changeYears })}
+            <SeasonalTree look={seasonalTreeLook(step, treeNature(tree.x, { blossomShare: scrollSeasons.blossomShare }))} />
           {:else if tree.shape === 'leafy'}
             <path d="M30 80 L30 44 M30 56 L22 46 M30 52 L38 42" class="trunk" stroke-width="3" />
             <circle cx="21" cy="38" r="14" class="leaves" />

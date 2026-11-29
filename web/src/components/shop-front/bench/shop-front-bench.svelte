@@ -160,6 +160,8 @@
   let shopFront: ReturnType<typeof ShopFront> | undefined = $state()
   let catchUpSeconds = $state(DEFAULT_SCROLL_SEASONS.catchUpSeconds)
   let treeDays = $state(DEFAULT_SCROLL_SEASONS.treeDays)
+  let changeDays = $state(DEFAULT_SCROLL_SEASONS.changeDays)
+  let blossomShare = $state(DEFAULT_SCROLL_SEASONS.blossomShare)
   let layers: Record<ShopLayer, boolean> = $state({
     sky: true,
     mountains: true,
@@ -288,9 +290,11 @@
   {#snippet controls()}
     {#if seasons === 'scroll'}
       <BenchGroup title="Seasons by scroll">
-        <p class="reading">The whole scene outside follows the date in the middle of the screen; nothing keeps its own date.</p>
+        <p class="reading">The whole scene outside follows the date in the middle of the screen. Each season holds one look, then changes straight to the next.</p>
         <RangeField label="scenery catches up over (0: at once)" bind:value={catchUpSeconds} min={0} max={3} step={0.1} unit="s" />
         <RangeField label="trees turn early or late by up to" bind:value={treeDays} min={0} max={40} unit=" days" />
+        <RangeField label="a change of season takes" bind:value={changeDays} min={0} max={60} unit=" days" />
+        <RangeField label="trees that blossom pink in spring" bind:value={blossomShare} min={0} max={1} step={0.05} />
       </BenchGroup>
     {/if}
     <BenchGroup title="Windows">
@@ -385,7 +389,7 @@
         {layers}
         {reduceMotion}
         {seasons}
-        scrollSeasons={{ catchUpSeconds, treeDays }}
+        scrollSeasons={{ catchUpSeconds, treeDays, changeDays, blossomShare }}
       />
       <p class="season-line">{seasonLine(middleYear)}</p>
       {#if showCase}
