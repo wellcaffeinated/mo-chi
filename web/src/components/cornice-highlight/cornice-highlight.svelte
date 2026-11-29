@@ -108,9 +108,9 @@
     --highlight-picked-edge: var(--case-trim-dark);
     --highlight-label-most: 11em;
     --highlight-row-inset: 12px;
-    /* The serif's first stroke sits a little in from its box, so the kinds' words are
-       pulled left to line up by eye with the plaques' left border (Jasper, 2026-11-29). */
-    --highlight-kind-nudge: -1px;
+    /* The kinds' words sit a little right of their box, set by eye against the plaques'
+       left border (Jasper, 2026-11-29). */
+    --highlight-kind-nudge: 1px;
     --highlight-plaque-height: 20px;
     --highlight-plaque-padding: 9px;
     --highlight-plaque-border: 1px;
