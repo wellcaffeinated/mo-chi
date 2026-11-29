@@ -28,17 +28,18 @@ export interface WigglePhysics {
   mostLag: number
 }
 
+// Damping and the timing spread tuned with Jasper, 2026-11-28.
 export const DEFAULT_WIGGLE: WigglePhysics = {
   squashKick: 0.002,
   swayKick: 0.12,
   mostJolt: 25,
   stiffness: 0.14,
-  damping: 0.16,
+  damping: 0.1,
   mostSquash: 0.1,
   mostSway: 4,
   perRow: 0.15,
-  springSpread: 0.3,
-  mostLag: 8,
+  springSpread: 0.6,
+  mostLag: 24,
 }
 
 export interface Wobble {
