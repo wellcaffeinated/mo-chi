@@ -11,7 +11,7 @@
   import BenchLayout from '../../../workbench/controls/bench-layout.svelte'
   import RangeField from '../../../workbench/controls/range-field.svelte'
   import SelectField from '../../../workbench/controls/select-field.svelte'
-  import { DEMO_MOMENTS, type DemoMoment } from '../../display-case/bench/demo-moments.ts'
+  import { DEMO_MOMENTS, type DemoMoment } from '../../../lib/demo-life.ts'
   import MochiPile, { type PileMochi } from '../mochi-pile.svelte'
   import { DEFAULT_PILE, type PileSettings } from '../pile-spots.ts'
 

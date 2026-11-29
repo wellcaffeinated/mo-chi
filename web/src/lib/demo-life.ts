@@ -1,8 +1,8 @@
-// The demo life (fixtures/demo-life.json) as the case needs it, so the bench shows a real
-// spread of moments across the years without the API.
-import demoLife from '../../../../../fixtures/demo-life.json'
-import type { FeltMood } from '../../../lib/feeling.ts'
-import type { Groupable } from '../../../lib/groups.ts'
+// The demo life (fixtures/demo-life.json) with the starter moods' valences: the workbench and the
+// shop show a real spread of moments across the years without the API.
+import demoLife from '../../../fixtures/demo-life.json'
+import type { FeltMood } from './feeling.ts'
+import type { Groupable } from './groups.ts'
 
 export interface DemoMoment extends Groupable {
   title: string

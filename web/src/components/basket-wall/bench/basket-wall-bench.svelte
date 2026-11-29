@@ -11,7 +11,7 @@
   import SelectField from '../../../workbench/controls/select-field.svelte'
   import ToggleField from '../../../workbench/controls/toggle-field.svelte'
   import { DEFAULT_BASKET_WIDTH, DEFAULT_HEAP } from '../../basket/basket.svelte'
-  import { DEMO_MOMENTS, type DemoMoment } from '../../display-case/bench/demo-moments.ts'
+  import { DEMO_MOMENTS, type DemoMoment } from '../../../lib/demo-life.ts'
   import BasketWall, { DEFAULT_WALL_LAYOUT, type WallBasket } from '../basket-wall.svelte'
 
   // Screens are given the api and the route's params; the workbench needs neither.

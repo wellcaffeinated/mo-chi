@@ -17,7 +17,7 @@
   import DisplayCase, { DEFAULT_SNAP } from '../display-case.svelte'
   import { maxRoll } from '../shelf-roll.ts'
   import { placeAlongShelf } from '../shelf-spots.ts'
-  import { DEMO_MOMENTS, type DemoMoment } from './demo-moments.ts'
+  import { DEMO_MOMENTS, type DemoMoment } from '../../../lib/demo-life.ts'
   import CorniceHighlight from '../../cornice-highlight/cornice-highlight.svelte'
   import { type Highlight, highlightMatches } from '../../cornice-highlight/highlight.ts'
   import PlinthRuler, { type RulerMochi } from '../../plinth-ruler/plinth-ruler.svelte'

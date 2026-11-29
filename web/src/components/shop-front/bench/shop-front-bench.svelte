@@ -15,7 +15,7 @@
   import RangeField from '../../../workbench/controls/range-field.svelte'
   import SelectField from '../../../workbench/controls/select-field.svelte'
   import ToggleField from '../../../workbench/controls/toggle-field.svelte'
-  import { DEMO_MOMENTS } from '../../display-case/bench/demo-moments.ts'
+  import { DEMO_MOMENTS } from '../../../lib/demo-life.ts'
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
   import DisplayCase, { CORNICE_HEIGHT, LOWERED_CORNICE_HEIGHT } from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
