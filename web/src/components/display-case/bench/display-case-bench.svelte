@@ -113,7 +113,7 @@
     // default, or they are hard to notice. How often: Jasper's choice, 2026-11-28.
     glanceSeconds: 7,
     glanceAmount: 2.5,
-    curtain: '#f9e086',
+    curtain: '#c7ebe8',
   }
 
   let grouping = $state(DEFAULTS.grouping)

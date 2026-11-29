@@ -120,9 +120,10 @@
   --glass-shelf: rgb(255 255 255 / 55%);
   --glass-shine: rgb(255 255 255 / 15%);
   --glass-back-shade: rgb(35 26 32 / 30%);
-  /* The curtain past today; the case darkens and lightens it for the folds. Butter yellow
-     (Jasper, 2026-11-29; it was indigo, #2f4470). */
-  --curtain: #f9e086;
+  /* The curtain past today; the case darkens and lightens it for the folds. Pale aqua
+     (Jasper, 2026-11-29; it was butter yellow, #f9e086, and indigo, #2f4470 before that). The
+     windows' noren are the same cloth. */
+  --curtain: #c7ebe8;
   --curtain-fold-shade: 24%;
   --curtain-fold-light: 10%;
   --sign-paper: #fbfaf6;
@@ -152,9 +153,11 @@
   --window-lattice-width: 1px;
   --window-shine: rgb(255 255 255 / 9%);
   --window-frost: rgb(255 255 255 / 80%);
-  --noren: #2f4470;
-  --noren-dark: #233457;
-  --noren-mark: #f4f1ea;
+  /* The same cloth as the case's curtain (Jasper, 2026-11-29), with the year in a deep shade
+     of it so it reads on a pale cloth. */
+  --noren: var(--curtain);
+  --noren-dark: color-mix(in srgb, var(--noren), black 15%);
+  --noren-mark: color-mix(in srgb, var(--noren), black 62%);
   --noren-height: 38px;
   --noren-width-share: 62%;
 
