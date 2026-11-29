@@ -55,6 +55,9 @@
     value: [],
     allowCustomValue: true,
     selectionBehavior: 'clear',
+    // The known names show as soon as the box is tapped, and stay while several are picked.
+    openOnClick: true,
+    closeOnSelect: single,
     onInputValueChange: ({ inputValue }) => {
       query = inputValue
     },
@@ -63,9 +66,16 @@
       if (picked) tags().addValue(picked)
     },
   }))
+
+  // Tabbing into the box shows the known names too, as tapping it does.
+  function showKnownOnFocus(event: FocusEvent) {
+    if (!(event.target instanceof HTMLInputElement)) return
+    if (collection.items.length === 0) return
+    combobox().setOpen(true)
+  }
 </script>
 
-<div class="names">
+<div class="names" onfocusin={showKnownOnFocus}>
   <Combobox.RootProvider value={combobox}>
     <TagsInput.RootProvider value={tags}>
       <TagsInput.Label>{label}</TagsInput.Label>
