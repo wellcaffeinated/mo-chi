@@ -168,7 +168,8 @@
   --weather-snow: rgb(255 255 255 / 92%);
   /* A faint edge, so snow still shows against a pale winter sky and snowy ground. */
   --weather-snow-edge: rgb(120 138 165 / 40%);
-  --weather-rain: rgb(105 135 175 / 50%);
+  /* Very light and barely tinted (Jasper, 2026-11-28). */
+  --weather-rain: rgb(236 239 243 / 75%);
   --sunbeam: rgb(255 243 205 / 70%);
   --sunbeam-strength: 0.45;
   /* The river and the path in the foreground (components/shop-front). */

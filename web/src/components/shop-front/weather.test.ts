@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createSeededRandom } from '../../lib/seeded-random.ts'
 import {
+  arrivalsPerFrame,
+  countInSeason,
   fadeFlakeSelf,
   flakeCountAt,
   isGone,
@@ -101,5 +103,43 @@ describe('fading', () => {
       'leaf',
       'snow',
     ])
+  })
+})
+
+describe('arrivalsPerFrame', () => {
+  it('fills the air in about the time one flake takes to fall through the window', () => {
+    const height = 400
+    const rate = arrivalsPerFrame(
+      { from: 'spring', to: 'spring', amount: 0 },
+      { amount: 1, height },
+    )
+    const meanFall = (WEATHER_KINDS.rain.fall[0] + WEATHER_KINDS.rain.fall[1]) / 2
+    expect(rate * (height / meanFall)).toBeCloseTo(WEATHER_KINDS.rain.count)
+  })
+
+  it('brings nothing in summer', () => {
+    expect(arrivalsPerFrame(SUMMER, { amount: 1, height: 400 })).toBe(0)
+  })
+})
+
+describe('arrivals', () => {
+  it('start right at the top edge of the window', () => {
+    const flake = spawnFlake('snow', {
+      width: 300,
+      height: 200,
+      random: createSeededRandom(7),
+      anywhere: false,
+    })
+    expect(flake.y).toBeLessThanOrEqual(0)
+    expect(flake.y).toBeGreaterThanOrEqual(-WEATHER_KINDS.snow.size[1])
+  })
+})
+
+describe('countInSeason', () => {
+  it('leaves out flakes fading after their season, so new weather is not held back', () => {
+    const spawn = (kind: 'snow' | 'rain') =>
+      spawnFlake(kind, { width: 300, height: 200, random: createSeededRandom(3), anywhere: false })
+    const flakes = [spawn('snow'), spawn('snow'), spawn('rain')]
+    expect(countInSeason(flakes, new Set(['rain']))).toBe(1)
   })
 })

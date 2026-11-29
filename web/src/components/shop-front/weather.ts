@@ -20,7 +20,8 @@ interface KindSettings {
 
 export const WEATHER_KINDS = {
   snow: { count: 34, fall: [0.25, 0.55], sway: 0.25, size: [1.2, 2.4] },
-  rain: { count: 30, fall: [3.2, 4.2], sway: 0, size: [6, 10] },
+  // Rain falls fast and thin, in a very light grey (Jasper, 2026-11-28).
+  rain: { count: 30, fall: [7.5, 9.5], sway: 0, size: [8, 13] },
   leaf: { count: 9, fall: [0.28, 0.5], sway: 0.6, size: [3, 4.4] },
 } as const satisfies Record<WeatherKind, KindSettings>
 
@@ -77,6 +78,33 @@ export function flakeCountAt(step: SeasonStep, options: { amount: number }): num
   return Math.round(blended * options.amount)
 }
 
+/**
+ * How many new flakes to bring in each frame so the air fills to the season's count in one
+ * steady stream from the top (one window's fall), rather than all at once in a clump.
+ */
+export function arrivalsPerFrame(
+  step: SeasonStep,
+  options: { amount: number; height: number },
+): number {
+  const { amount, height } = options
+  const rateOf = (season: SeasonName) => {
+    const kind = WEATHER_OF_SEASON[season]
+    if (!kind) return 0
+    const { count, fall } = WEATHER_KINDS[kind]
+    const meanFall = (fall[0] + fall[1]) / 2
+    return (count * amount) / Math.max(1, height / meanFall)
+  }
+  return rateOf(step.from) * (1 - step.amount) + rateOf(step.to) * step.amount
+}
+
+/**
+ * How many flakes are of the weather now. Flakes fading out after their season has gone
+ * do not count, so the new season's weather comes in at once instead of waiting for them.
+ */
+export function countInSeason(flakes: readonly Flake[], kinds: ReadonlySet<WeatherKind>): number {
+  return flakes.filter((flake) => kinds.has(flake.kind)).length
+}
+
 /** How much of the scene is summer, for the sunbeams. */
 export function sunbeamShare(step: SeasonStep): number {
   const fromSummer = step.from === 'summer' ? 1 - step.amount : 0
@@ -84,7 +112,7 @@ export function sunbeamShare(step: SeasonStep): number {
   return fromSummer + toSummer
 }
 
-/** A new flake: anywhere in the window (when the weather starts), or somewhere above it. */
+/** A new flake: anywhere in the window (when the weather first starts), or at the top edge. */
 export function spawnFlake(
   kind: WeatherKind,
   options: { width: number; height: number; random: () => number; anywhere: boolean },
@@ -95,8 +123,8 @@ export function spawnFlake(
   return {
     kind,
     x: random() * width,
-    // Arrivals start somewhere above the window, so they come in a steady trickle, not a clump.
-    y: anywhere ? random() * height : -OFF_SCREEN_PX - random() * height,
+    // Arrivals start right at the top edge, so new weather shows at once.
+    y: anywhere ? random() * height : -WEATHER_KINDS[kind].size[1],
     fall: between(settings.fall),
     size: between(settings.size),
     phase: random() * Math.PI * 2,

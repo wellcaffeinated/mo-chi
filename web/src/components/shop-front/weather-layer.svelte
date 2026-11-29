@@ -5,6 +5,8 @@
   import { untrack } from 'svelte'
   import type { SeasonStep } from '../../lib/seasons.ts'
   import {
+    arrivalsPerFrame,
+    countInSeason,
     type Flake,
     fadeFlakeSelf,
     flakeCountAt,
@@ -41,6 +43,8 @@
   let height = $state(0)
   let flakes: Flake[] = []
   let pendingShift = 0
+  let pendingArrivals = 0
+  let started = false
   let lean = 0
   let colours = { snow: '#fff', snowEdge: '#889', rain: '#fff', leaves: ['#e0874f', '#c9794e', '#b8b763'] }
   let lastOffset = untrack(() => offset)
@@ -79,17 +83,18 @@
     readColours(element)
     const area = { width, height }
     flakes = []
+    started = false
     let last = performance.now()
     let frame = requestAnimationFrame(draw)
 
     function draw(time: number) {
       const frames = (Math.min(LONGEST_FRAME_MS, time - last) / FRAME_MS) * pace
       last = time
-      refill(area)
+      const kinds = weatherKindsOf(step)
+      refill(area, { frames, kinds })
       const shift = pendingShift
       pendingShift = 0
-      const kinds = weatherKindsOf(step)
-      flakes = flakes.filter((flake) => !isGone(flake, area) || replace(flake, area))
+      flakes = flakes.filter((flake) => !isGone(flake, area) || replace(flake, { area, kinds }))
       context?.clearRect(0, 0, area.width, area.height)
       for (const flake of flakes) {
         moveFlakeSelf(flake, { frames, shift })
@@ -107,22 +112,40 @@
   })
 
   /** Tops the air up (or lets it thin out) toward the season's count. */
-  function refill(area: { width: number; height: number }) {
+  function refill(
+    area: { width: number; height: number },
+    options: { frames: number; kinds: ReadonlySet<WeatherKind> },
+  ) {
+    const { frames, kinds } = options
     const target = flakeCountAt(step, { amount })
-    const missing = target - flakes.length
-    if (missing <= 0) return
-    // The first fill scatters flakes through the window; later ones arrive from the top.
-    const anywhere = flakes.length === 0
-    const arrivals = anywhere ? missing : 1
-    for (const _flake of Array.from({ length: arrivals })) {
+    if (target <= countInSeason(flakes, kinds)) {
+      pendingArrivals = 0
+      return
+    }
+    // When the page opens the weather is already falling: scattered through the window.
+    if (!started) {
+      started = true
+      flakes = Array.from({ length: target }, () => weatherKindAt(step, Math.random))
+        .filter((kind) => kind !== null)
+        .map((kind) => spawnFlake(kind, { ...area, random: Math.random, anywhere: true }))
+      return
+    }
+    // After that, new weather comes in at the top edge at once, in a steady stream.
+    pendingArrivals += arrivalsPerFrame(step, { amount, height: area.height }) * frames
+    while (pendingArrivals >= 1 && countInSeason(flakes, kinds) < target) {
+      pendingArrivals -= 1
       const kind = weatherKindAt(step, Math.random)
-      if (kind) flakes.push(spawnFlake(kind, { ...area, random: Math.random, anywhere }))
+      if (kind) flakes.push(spawnFlake(kind, { ...area, random: Math.random, anywhere: false }))
     }
   }
 
   /** A flake that left the window comes back from the top as the weather now, or not at all. */
-  function replace(flake: Flake, area: { width: number; height: number }): boolean {
-    if (flakes.length > flakeCountAt(step, { amount })) return false
+  function replace(
+    flake: Flake,
+    options: { area: { width: number; height: number }; kinds: ReadonlySet<WeatherKind> },
+  ): boolean {
+    const { area, kinds } = options
+    if (countInSeason(flakes, kinds) > flakeCountAt(step, { amount })) return false
     const kind: WeatherKind | null = weatherKindAt(step, Math.random)
     if (!kind) return false
     Object.assign(flake, spawnFlake(kind, { ...area, random: Math.random, anywhere: false }))
@@ -144,7 +167,7 @@
     }
     if (flake.kind === 'rain') {
       context.strokeStyle = colours.rain
-      context.lineWidth = 1.2
+      context.lineWidth = 0.7
       context.beginPath()
       context.moveTo(flake.x, flake.y)
       context.lineTo(flake.x - lean * flake.size, flake.y + flake.size)
