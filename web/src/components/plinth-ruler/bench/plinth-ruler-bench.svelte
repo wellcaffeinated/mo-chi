@@ -16,29 +16,13 @@
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
   import DisplayCase from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
+  import CorniceHighlight from '../../cornice-highlight/cornice-highlight.svelte'
+  import { type Highlight, highlightMatches } from '../../cornice-highlight/highlight.ts'
   import PlinthRuler, { DEFAULT_RULER_LOOK, type RulerMochi } from '../plinth-ruler.svelte'
 
   // Screens are given the api and the route's params; the workbench needs neither.
   let _screen: Partial<ScreenProps> = $props()
 
-  // Stand-ins for the cornice's highlight controls (component 5).
-  type Highlight = 'none' | 'person' | 'tag' | 'sad' | 'happy' | 'nothing-matches'
-  const HIGHLIGHT_OPTIONS = [
-    { value: 'none', label: 'nothing' },
-    { value: 'person', label: 'Sam Rivera' },
-    { value: 'tag', label: '#family' },
-    { value: 'sad', label: 'sad days (valence below 0)' },
-    { value: 'happy', label: 'happy days (valence 3 or more)' },
-    { value: 'nothing-matches', label: 'something with no matches' },
-  ] as const satisfies readonly { value: Highlight; label: string }[]
-  const HIGHLIGHT_MATCHES = {
-    none: () => false,
-    person: (moment: DemoMoment) => moment.people.includes('Sam Rivera'),
-    tag: (moment: DemoMoment) => moment.tags.includes('family'),
-    sad: (moment: DemoMoment) => moment.moods.some((mood) => mood.valence !== null && mood.valence < 0),
-    happy: (moment: DemoMoment) => moment.moods.some((mood) => mood.valence !== null && mood.valence >= 3),
-    'nothing-matches': () => false,
-  } as const satisfies Record<Highlight, (moment: DemoMoment) => boolean>
   type SceneWidth = 'phone' | 'small-phone' | 'wide'
   const SCENE_OPTIONS = [
     { value: 'phone', label: 'phone (390 px)' },
@@ -78,7 +62,7 @@
   let minFrameWidth = $state(DEFAULTS.minFrameWidth)
   let showDots = $state(DEFAULTS.showDots)
   let colourDots = $state(DEFAULTS.colourDots)
-  let highlight: Highlight = $state('none')
+  let highlight: Highlight = $state({ kind: 'moods', key: null })
   let sceneWidth: SceneWidth = $state('phone')
   let motionPreference: MotionPreference = $state('system')
   let lastStep = $state('')
@@ -115,9 +99,7 @@
       colour: moment.moods[0] ? moodColour(moment.moods[0]) : NO_VALENCE_COLOUR,
     })),
   )
-  const matches = $derived(
-    highlight === 'none' ? null : new Set(moments.filter(HIGHLIGHT_MATCHES[highlight]).map((moment) => moment.id)),
-  )
+  const matches = $derived(highlightMatches(highlight, moments))
 
   let offset = $state(0)
   let roll = $state(0)
@@ -174,8 +156,7 @@
     </BenchGroup>
 
     <BenchGroup title="Highlight">
-      <SelectField label="highlight" bind:value={highlight} options={HIGHLIGHT_OPTIONS} />
-      <p class="reading">A stand-in for the cornice controls (component 5). While something is highlighted the ruler shows only the matches, and ‹ › step to the one before or after the middle, rolling its shelf into view.</p>
+      <p class="reading">Pick in the case's cornice. While something is highlighted the ruler shows only the matches, and ‹ › step to the one before or after the middle, rolling its shelf into view.</p>
       {#if matches}<p class="reading">{matches.size} match{matches.size === 1 ? '' : 'es'}.</p>{/if}
       {#if lastStep}<p class="reading">Stepped to: {lastStep}</p>{/if}
     </BenchGroup>
@@ -208,6 +189,9 @@
           {reduceMotion}
           mochi={{ size: CASE.mochiSize, reduceMotion, idle: null, floating: matches, selectedId: null }}
         >
+          {#snippet cornice()}
+            <CorniceHighlight {moments} shelvesBy="tags" bind:highlight />
+          {/snippet}
           {#snippet plinth()}
             <PlinthRuler
               {track}

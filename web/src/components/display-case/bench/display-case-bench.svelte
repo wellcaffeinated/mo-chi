@@ -17,6 +17,10 @@
   import { maxRoll } from '../shelf-roll.ts'
   import { placeAlongShelf } from '../shelf-spots.ts'
   import { DEMO_MOMENTS, type DemoMoment } from './demo-moments.ts'
+  import CorniceHighlight from '../../cornice-highlight/cornice-highlight.svelte'
+  import { type Highlight, highlightMatches } from '../../cornice-highlight/highlight.ts'
+  import PlinthRuler, { type RulerMochi } from '../../plinth-ruler/plinth-ruler.svelte'
+  import { moodColour, NO_VALENCE_COLOUR } from '../../../lib/mood-colours.ts'
 
   // Screens are given the api and the route's params; the workbench needs neither.
   let _screen: Partial<ScreenProps> = $props()
@@ -28,21 +32,6 @@
     { value: 'people', label: 'people' },
     { value: 'places', label: 'places' },
   ] as const satisfies readonly { value: Grouping; label: string }[]
-  type Highlight = 'none' | 'person' | 'tag' | 'sad' | 'happy'
-  const HIGHLIGHT_OPTIONS = [
-    { value: 'none', label: 'nothing' },
-    { value: 'person', label: 'Sam Rivera' },
-    { value: 'tag', label: '#family' },
-    { value: 'sad', label: 'sad days (valence below 0)' },
-    { value: 'happy', label: 'happy days (valence 3 or more)' },
-  ] as const satisfies readonly { value: Highlight; label: string }[]
-  const HIGHLIGHT_MATCHES = {
-    none: () => false,
-    person: (moment: DemoMoment) => moment.people.includes('Sam Rivera'),
-    tag: (moment: DemoMoment) => moment.tags.includes('family'),
-    sad: (moment: DemoMoment) => moment.moods.some((mood) => mood.valence !== null && mood.valence < 0),
-    happy: (moment: DemoMoment) => moment.moods.some((mood) => mood.valence !== null && mood.valence >= 3),
-  } as const satisfies Record<Highlight, (moment: DemoMoment) => boolean>
   // The case's finish: its body and its metal fittings, as overrides of the design tokens.
   type Finish = 'ivory-steel' | 'ivory-gold' | 'lacquer-gold' | 'lacquer-steel'
   const FINISH_OPTIONS = [
@@ -147,7 +136,7 @@
     'glance-left': { speed: 1, amount: glanceAmount },
     'glance-right': { speed: 1, amount: glanceAmount },
   })
-  let highlight: Highlight = $state('none')
+  let highlight: Highlight = $state({ kind: 'moods', key: null })
   let sceneWidth: SceneWidth = $state('phone')
   let finish: Finish = $state('ivory-steel')
   const finishStyle = $derived(
@@ -191,9 +180,12 @@
         })
       : [],
   )
-  const floating = $derived(
-    highlight === 'none' ? null : new Set(DEMO_MOMENTS.filter(HIGHLIGHT_MATCHES[highlight]).map((moment) => moment.id)),
-  )
+  const floating = $derived(highlightMatches(highlight, DEMO_MOMENTS))
+  const rulerMochi: RulerMochi[] = DEMO_MOMENTS.map((moment) => ({
+    id: moment.id,
+    year: decimalYear(moment.date),
+    colour: moment.moods[0] ? moodColour(moment.moods[0]) : NO_VALENCE_COLOUR,
+  }))
 
   // One scheduler for the case, as there will be one for the whole shop.
   const scheduler = $derived(
@@ -218,6 +210,15 @@
     placed = true
     offset = Math.max(0, track.todayX - TODAY_FROM_LEFT)
   })
+
+  const RULER_GLIDE_MS = 700
+
+  function rollToMochi(id: string) {
+    const shelf = shelves.findIndex((candidate) => candidate.spots.some((spot) => spot.item.id === id))
+    const top = Math.round(roll)
+    const inView = shelf >= top && shelf < top + visibleShelves
+    if (shelf >= 0 && !inView) displayCase?.rollToShelf(shelf)
+  }
 
   function toCaseMochi(moment: DemoMoment) {
     return { id: moment.id, moods: moment.moods, label: `a mochi: ${moment.title}` }
@@ -297,8 +298,7 @@
     </BenchGroup>
 
     <BenchGroup title="Mochi">
-      <SelectField label="highlight" bind:value={highlight} options={HIGHLIGHT_OPTIONS} />
-      <p class="reading">A stand-in for the cornice controls (component 5), to see floating mochi on shelves going round the pulley.</p>
+      <p class="reading">Highlight in the case's cornice to see floating mochi on shelves going round the pulley.</p>
       <ToggleField label="idle motions at random times" bind:checked={randomIdle} />
       <RangeField label="one mochi every" bind:value={idleSeconds} min={0.3} max={10} step={0.1} unit="s" disabled={!randomIdle} />
       <ToggleField label="idle motion on passing the middle" bind:checked={wakeAtMiddle} />
@@ -353,10 +353,18 @@
           }}
         >
           {#snippet cornice()}
-            <span class="placeholder">highlight controls go here (component 5)</span>
+            <CorniceHighlight moments={DEMO_MOMENTS} shelvesBy={grouping} bind:highlight />
           {/snippet}
           {#snippet plinth()}
-            <span class="placeholder ruler">year ruler goes here (component 6)</span>
+            <PlinthRuler
+              {track}
+              bind:offset
+              viewWidth={sceneClientWidth}
+              mochi={rulerMochi}
+              matches={floating}
+              glideTo={(target) => displayCase?.glideTo(target, RULER_GLIDE_MS)}
+              onstep={rollToMochi}
+            />
           {/snippet}
           {#snippet counter()}
             {#each counterSpots as spot (spot.item.id)}
@@ -457,20 +465,5 @@
     position: absolute;
     bottom: 0;
     translate: -50% 0;
-  }
-
-  .placeholder {
-    display: block;
-    padding: 22px 12px 0;
-    font-family: var(--font-plaque);
-    font-size: 11px;
-    color: var(--case-ink);
-    opacity: 0.5;
-  }
-
-  /* The ruler sits straight on the plinth, with no box around it (Jasper, 2026-11-28). */
-  .placeholder.ruler {
-    flex: 1;
-    padding: 12px;
   }
 </style>

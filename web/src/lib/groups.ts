@@ -44,13 +44,18 @@ const LABEL_OF = {
 
 const NONE_KEY = ''
 
+/** The groups of a kind a moment belongs to: its tags, people, place or mood names. */
+export function groupKeysOf(kind: GroupKind, moment: Groupable): readonly string[] {
+  return KEYS_OF[kind](moment)
+}
+
 export function groupMoments<Moment extends Groupable>(
   kind: GroupKind,
   moments: readonly Moment[],
 ): Group<Moment>[] {
   const byKey = new Map<string, Moment[]>()
   for (const moment of moments) {
-    const keys = KEYS_OF[kind](moment)
+    const keys = groupKeysOf(kind, moment)
     for (const key of keys.length > 0 ? keys : [NONE_KEY]) {
       byKey.set(key, [...(byKey.get(key) ?? []), moment])
     }

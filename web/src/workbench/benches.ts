@@ -35,6 +35,12 @@ export const BENCHES: readonly Bench[] = [
     summary: 'Lacquer shelves of baskets, a basket per group, wiggling as the wall scrolls.',
   },
   {
+    path: '/workbench/cornice-highlight',
+    name: 'Cornice highlight controls',
+    summary:
+      "Highlight by mood, person, place or tag in the case's top: matches float, the rest dim.",
+  },
+  {
     path: '/workbench/plinth-ruler',
     name: 'Plinth ruler',
     summary:
