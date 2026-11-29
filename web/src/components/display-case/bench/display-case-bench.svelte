@@ -109,7 +109,8 @@
     visibleShelves: 4,
     shelfHeight: 70,
     mochiSize: 38,
-    yearWidth: 1200,
+    // A month (between two shelf supports) holds three mochi comfortably (Jasper, 2026-11-28).
+    yearWidth: 1800,
     snapEnabled: DEFAULT_SNAP.enabled,
     flick: DEFAULT_SNAP.flick,
     snapMs: DEFAULT_SNAP.durationMs,

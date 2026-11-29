@@ -88,7 +88,7 @@
 
   // The scene and the case as the display case bench has them (Jasper's tuning, 2026-11-28).
   const SCENE_HEIGHT = 720
-  const CASE = { cornice: 64, plinth: 82, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1200 }
+  const CASE = { cornice: 64, plinth: 82, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
   const LEAD_IN = 170
   const STILL_TO_COME = 360
   const TODAY_FROM_LEFT = 160
@@ -97,7 +97,8 @@
   const IDLE_EVERY_MS = 1500
 
   const DEFAULTS = {
-    windowsPerYear: 4,
+    // Six windows a year, each two months wide, so window edges meet every other shelf support.
+    windowsPerYear: 6,
     // Wide windows with only a little wall between them, for as much scenery as possible
     // (Jasper, 2026-11-28).
     wallBetween: 10,

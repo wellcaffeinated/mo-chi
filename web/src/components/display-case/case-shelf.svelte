@@ -126,7 +126,6 @@
     --shelf-tag-max-width: 62%;
     --shelf-bracket-height: 7px;
     --shelf-bracket-width: 5px;
-    --shelf-bracket-spacing: 120px;
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
@@ -145,7 +144,8 @@
       0 4px 8px rgb(0 0 0 / 10%);
   }
 
-  /* Little metal brackets under the plate, spaced along the case. */
+  /* Little metal brackets under the plate, one at the start of every month, so the
+     supports mark the months along the shelf (Jasper, 2026-11-28). */
   .brackets {
     position: absolute;
     left: 0;
@@ -159,7 +159,8 @@
           var(--metal-dark) var(--shelf-bracket-width),
           transparent var(--shelf-bracket-width)
         )
-        calc(-1 * var(--case-offset)) 0 / var(--shelf-bracket-spacing) 100% repeat-x;
+        calc(var(--case-months-start) - var(--case-offset) - var(--shelf-bracket-width) / 2) 0 /
+        var(--case-month-width) 100% repeat-x;
   }
 
   .strip {

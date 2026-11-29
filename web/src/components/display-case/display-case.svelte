@@ -99,6 +99,9 @@
   const maxOffset = $derived(Math.max(0, track.width - viewWidth))
   const glassHeight = $derived(lowered ? 0 : visibleShelves * shelfHeight)
   const leadIn = $derived(track.xOf(track.firstYear))
+  // The shelves' supports mark the start of every month (Jasper, 2026-11-28).
+  const MONTHS_PER_YEAR = 12
+  const monthWidth = $derived((track.xOf(track.firstYear + 1) - leadIn) / MONTHS_PER_YEAR)
   const stillToCome = $derived(track.width - track.todayX)
 
   const rolled = $derived(
@@ -341,6 +344,8 @@
   style:--case-offset={`${offset}px`}
   style:--case-shelf-height={`${shelfHeight}px`}
   style:--case-glass-height={`${glassHeight}px`}
+  style:--case-month-width={`${monthWidth}px`}
+  style:--case-months-start={`${leadIn}px`}
   {onpointerdown}
   {onpointermove}
   {onpointerup}

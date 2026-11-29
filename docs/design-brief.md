@@ -48,8 +48,9 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 1. **Shop wall with the controls.** App bar (menu, journey/baskets switch, add). Below it,
    the season and year in the middle of the screen ("Late autumn, 2026", "3 years ago")
    and the **group by** control: all, tags, people, places.
-2. **Windows and the landscape.** A row of windows in the wall, four per year (Jasper,
-   2026-11-28; the sketch had three), so every year starts with a window. They are wide,
+2. **Windows and the landscape.** A row of windows in the wall, six per year, each two
+   months wide (Jasper, 2026-11-28; the sketch had three, then four), so every year starts
+   with a window and the joins between windows meet every other shelf support. They are wide,
    with only a thin strip of wall between them, so as much scenery shows as possible, and
    barely rounded corners (Jasper, 2026-11-28). They end a little above the counter of the
    lowered case, so they are the same in both modes; with the shelves up the case hides
@@ -68,8 +69,9 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 4. **Cornice (the case's top rail).** Ivory with steel (was black lacquer with gold). It holds the highlight
    controls in two rows: what to highlight by (moods, people, places, tags), then which
    one ("sad", "Sam"), each with a count.
-5. **Glass case with shelves.** One shelf per group, four in view, 70 px high, a year 1200 px wide (Jasper, 2026-11-28; the sketch had three, 80 px and 900 px). Gold year posts run
-   through the case.
+5. **Glass case with shelves.** One shelf per group, four in view, 70 px high, a year 1800 px wide (Jasper, 2026-11-28; the sketch had three, 80 px and 900 px, then 1200 px). Year posts run
+   through the case, and the small supports under each shelf mark the start of every
+   month, so a month is the stretch between two supports (150 px, room for three mochi).
 6. **Plinth (the base), flush with the bottom of the screen.** A ruler of all the years,
    drawn straight on the plinth with no border or box around it (Jasper, 2026-11-28; the
    sketch boxed it), with a frame showing the stretch on screen, and ‹ › buttons to step
