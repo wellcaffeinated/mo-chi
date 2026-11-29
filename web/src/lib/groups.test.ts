@@ -3,6 +3,7 @@ import { type Groupable, groupMoments } from './groups.ts'
 
 const moment = (id: string, fields: Partial<Groupable> = {}): Groupable => ({
   id,
+  moods: [],
   tags: [],
   people: [],
   place: null,
@@ -35,6 +36,21 @@ describe('groupMoments', () => {
       ['Dev', ['b']],
       ['just me', ['c', 'd']],
     ])
+  })
+
+  it('groups by mood name', () => {
+    const felt = [
+      moment('a', { moods: [{ name: 'happy' }, { name: 'tired' }] }),
+      moment('b', { moods: [{ name: 'happy' }] }),
+      moment('c'),
+    ]
+    expect(groupMoments('moods', felt).map((group) => [group.label, group.moments.length])).toEqual(
+      [
+        ['happy', 2],
+        ['tired', 1],
+        ['no mood', 1],
+      ],
+    )
   })
 
   it('groups by the one place', () => {

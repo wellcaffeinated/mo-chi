@@ -40,6 +40,10 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
     load: () => import('../components/basket/bench/basket-bench.svelte'),
   },
   {
+    pattern: '/workbench/basket-wall',
+    load: () => import('../components/basket-wall/bench/basket-wall-bench.svelte'),
+  },
+  {
     pattern: '/workbench/plinth-ruler',
     load: () => import('../components/plinth-ruler/bench/plinth-ruler-bench.svelte'),
   },

@@ -7,7 +7,7 @@ import type { Groupable } from '../../../lib/groups.ts'
 export interface DemoMoment extends Groupable {
   title: string
   date: string
-  moods: FeltMood[]
+  moods: (FeltMood & { name: string })[]
 }
 
 // The starter moods' valences (migrations/0001_init.sql), which the fixture leaves out,
@@ -32,7 +32,7 @@ export const DEMO_MOMENTS: readonly DemoMoment[] = demoLife.moments.map((moment,
   id: `demo-${index}`,
   title: moment.title,
   date: moment.date,
-  moods: (moment.moods ?? []).map((name) => ({ valence: VALENCE_OF.get(name) ?? null })),
+  moods: (moment.moods ?? []).map((name) => ({ name, valence: VALENCE_OF.get(name) ?? null })),
   tags: moment.tags ?? [],
   people: moment.people ?? [],
   place: 'place' in moment && typeof moment.place === 'string' ? moment.place : null,

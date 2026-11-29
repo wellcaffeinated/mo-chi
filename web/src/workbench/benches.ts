@@ -30,6 +30,11 @@ export const BENCHES: readonly Bench[] = [
       'A woven basket with its price tag, mochi heaped on the rim, wiggling as the wall scrolls.',
   },
   {
+    path: '/workbench/basket-wall',
+    name: 'Basket wall',
+    summary: 'Lacquer shelves of baskets, a basket per group, wiggling as the wall scrolls.',
+  },
+  {
     path: '/workbench/plinth-ruler',
     name: 'Plinth ruler',
     summary:
