@@ -26,6 +26,7 @@
   export const DEFAULT_FOREGROUND = { riverBelow: 80, pathBelow: 190 }
   /** Trees about every `spacing` pixels on screen, with this share left out at random. */
   export const DEFAULT_TREES = { spacing: 44, gaps: 0.15, scale: 0.8 }
+  export const DEFAULT_SCROLL_SEASONS = { catchUpSeconds: 0.5, treeDays: 10 }
   export const DEFAULT_BREEZE = { everySeconds: 9, degrees: 7 }
 </script>
 
@@ -38,6 +39,7 @@
   // for "all" and the windows show more ground (Jasper, 2026-11-28).
   // Now and then a breeze swings the noren. The sky, mountains, hills and frost follow the season in the middle
   // of the screen; the ground and trees are coloured by their own date.
+  import { untrack } from 'svelte'
   import { coast } from '../../lib/glide.ts'
   import { createIdleScheduler } from '../../lib/idle-scheduler.ts'
   import { fractionOfYear, frostAt, sceneColoursAt } from '../../lib/seasons.ts'
@@ -46,6 +48,8 @@
   import { groundGradient, layerShift, plantTrees } from './scenery.ts'
   import ShopWindow, { type Transom } from './shop-window.svelte'
   import { slotsBetween, slotWidthOf, windowedStretch } from './shop-windows.ts'
+  import SeasonalTree from './seasonal-tree.svelte'
+  import { catchUp, seasonalTreeLook, treeLead } from './scroll-seasons.ts'
 
   interface Props {
     track: TimeTrack
@@ -64,6 +68,13 @@
     breeze?: { everySeconds: number; degrees: number }
     layers?: Partial<Record<ShopLayer, boolean>>
     reduceMotion?: boolean
+    /**
+     * EXPERIMENT (scroll-seasons.ts): 'scroll' makes the ground and trees follow the middle
+     * of the screen too, instead of keeping their own dates.
+     */
+    seasons?: 'place' | 'scroll'
+    /** With seasons by scroll: how long the scenery takes to catch up, and how many days trees differ by. */
+    scrollSeasons?: { catchUpSeconds: number; treeDays: number }
   }
 
   let {
@@ -79,6 +90,8 @@
     breeze = DEFAULT_BREEZE,
     layers = {},
     reduceMotion = false,
+    seasons = 'place',
+    scrollSeasons = DEFAULT_SCROLL_SEASONS,
   }: Props = $props()
 
   const DRAW_MARGIN_PX = 120
@@ -117,12 +130,43 @@
   const middleYear = $derived(
     Math.min(track.yearAt(track.todayX), Math.max(track.firstYear, track.yearAt(offset + viewWidth / 2))),
   )
-  const colours = $derived(sceneColoursAt(fractionOfYear(middleYear)))
-  const frost = $derived(shows('frost') ? frostAt(fractionOfYear(middleYear)) : 0)
+  // The scenery's date: the middle of the screen, or with seasons by scroll, catching up
+  // with it a moment later so a fast flick doesn't strobe through the seasons.
+  let sceneYear = $state(untrack(() => middleYear))
+  let catchUpFrame = 0
+  let lastFrameTime = 0
+  const SCENE_SETTLED_YEARS = 0.0005
+  $effect(() => {
+    const target = middleYear
+    if (seasons !== 'scroll' || reduceMotion || scrollSeasons.catchUpSeconds <= 0) {
+      sceneYear = target
+      return
+    }
+    if (catchUpFrame) return
+    lastFrameTime = performance.now()
+    catchUpFrame = requestAnimationFrame(stepCatchUp)
+  })
+  $effect(() => () => cancelAnimationFrame(catchUpFrame))
+
+  function stepCatchUp(time: number) {
+    sceneYear = catchUp({ from: sceneYear, to: middleYear, elapsedMs: time - lastFrameTime, seconds: scrollSeasons.catchUpSeconds })
+    lastFrameTime = time
+    if (Math.abs(sceneYear - middleYear) < SCENE_SETTLED_YEARS) {
+      sceneYear = middleYear
+      catchUpFrame = 0
+      return
+    }
+    catchUpFrame = requestAnimationFrame(stepCatchUp)
+  }
+
+  const colours = $derived(sceneColoursAt(fractionOfYear(sceneYear)))
+  const frost = $derived(shows('frost') ? frostAt(fractionOfYear(sceneYear)) : 0)
   // The land layer reaches a screen's width past either end, as it slides less than the track.
   const landPad = $derived(viewWidth)
   const landShift = $derived(layerShift({ offset, viewWidth, speed: parallax.land }))
-  const ground = $derived(groundGradient(track, { speed: parallax.land, pad: landPad }))
+  const ground = $derived(
+    seasons === 'scroll' ? colours.ground : groundGradient(track, { speed: parallax.land, pad: landPad }),
+  )
   const trees = $derived(
     plantTrees({
       track,
@@ -272,7 +316,9 @@
           style:--leaf={tree.leaf}
           style:--snowy={tree.snowy ?? 0}
         >
-          {#if tree.shape === 'leafy'}
+          {#if seasons === 'scroll'}
+            <SeasonalTree look={seasonalTreeLook(fractionOfYear(sceneYear + treeLead(tree.x, { mostDays: scrollSeasons.treeDays })))} />
+          {:else if tree.shape === 'leafy'}
             <path d="M30 80 L30 44 M30 56 L22 46 M30 52 L38 42" class="trunk" stroke-width="3" />
             <circle cx="21" cy="38" r="14" class="leaves" />
             <circle cx="39" cy="36" r="15" class="leaves" />

@@ -191,4 +191,8 @@ How to run workers, merge their branches and avoid this machine's process limits
   the case; the windows end 20 px above the lowered counter in both modes; a river and a
   path in the foreground (0.8 and 0.95 of the counter's speed) for the lowered view;
   spring trees bud from late February to mid April; trees a little denser (every 44 px,
-  15% gaps). Next: more tuning with Jasper, then the falling weather.
+  15% gaps). Then a solid paper back to the case, darker buds, and an experiment at
+  `/workbench/shop-front/scroll-seasons`: the whole scene follows the middle of the screen,
+  trees change smoothly (each a few days early or late), the scenery catches up with the
+  scroll over 0.5 s. Open: keep it or the dated ground and trees. Next: more tuning with
+  Jasper, then the falling weather.

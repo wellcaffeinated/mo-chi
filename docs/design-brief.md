@@ -233,7 +233,9 @@ These came out of many rounds of feedback (sketches L to X in
 - **The shelves' name tags hang the same way** (Jasper, 2026-11-28): name tags on the same
   hay-coloured thread from a pin at the top of each shelf, swinging with the wind a little out of step
   with each other. Both use `web/src/components/hanging-sign.svelte`.
-- **Two kinds of seasonal colour.** The ground and the trees are coloured by their own
+- **Two kinds of seasonal colour** (under review: the experiment at
+  `/workbench/shop-front/scroll-seasons` has everything follow the middle of the screen
+  instead, 2026-11-28). The ground and the trees are coloured by their own
   date, so a scroll shows the seasons laid out along the years. The sky, hills and weather
   follow the date at the middle of the screen and blend smoothly between seasons.
 - **The pulley is smooth.** A shelf rounding a pulley moves a quarter turn back into the

@@ -23,6 +23,7 @@
     DEFAULT_BREEZE,
     DEFAULT_FOREGROUND,
     DEFAULT_PARALLAX,
+    DEFAULT_SCROLL_SEASONS,
     DEFAULT_TREES,
     type ShopLayer,
   } from '../shop-front.svelte'
@@ -30,7 +31,9 @@
   import { slotWidthOf } from '../shop-windows.ts'
 
   // Screens are given the api and the route's params; the workbench needs neither.
-  let _screen: Partial<ScreenProps> = $props()
+  // EXPERIMENT: `seasons: 'scroll'` (bench/scroll-seasons-bench.svelte) makes the whole scene
+  // follow the middle of the screen; see scroll-seasons.ts.
+  let { seasons = 'place' }: Partial<ScreenProps> & { seasons?: 'place' | 'scroll' } = $props()
 
   type Panes = 'one' | 'two'
   const PANES_OPTIONS = [
@@ -155,6 +158,8 @@
   let breezeEvery = $state(DEFAULTS.breezeEvery)
   let breezeDegrees = $state(DEFAULTS.breezeDegrees)
   let shopFront: ReturnType<typeof ShopFront> | undefined = $state()
+  let catchUpSeconds = $state(DEFAULT_SCROLL_SEASONS.catchUpSeconds)
+  let treeDays = $state(DEFAULT_SCROLL_SEASONS.treeDays)
   let layers: Record<ShopLayer, boolean> = $state({
     sky: true,
     mountains: true,
@@ -279,8 +284,15 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Yomogi&display=swap" />
 </svelte:head>
 
-<BenchLayout title="Shop front and scenery">
+<BenchLayout title={seasons === 'scroll' ? 'Seasons by scroll (experiment)' : 'Shop front and scenery'}>
   {#snippet controls()}
+    {#if seasons === 'scroll'}
+      <BenchGroup title="Seasons by scroll">
+        <p class="reading">The whole scene outside follows the date in the middle of the screen; nothing keeps its own date.</p>
+        <RangeField label="scenery catches up over (0: at once)" bind:value={catchUpSeconds} min={0} max={3} step={0.1} unit="s" />
+        <RangeField label="trees turn early or late by up to" bind:value={treeDays} min={0} max={40} unit=" days" />
+      </BenchGroup>
+    {/if}
     <BenchGroup title="Windows">
       <RangeField label="windows a year" bind:value={windowsPerYear} min={1} max={8} />
       <RangeField label="wall between windows" bind:value={wallBetween} min={0} max={200} unit="px" />
@@ -372,6 +384,8 @@
         breeze={{ everySeconds: breezeEvery, degrees: breezeDegrees }}
         {layers}
         {reduceMotion}
+        {seasons}
+        scrollSeasons={{ catchUpSeconds, treeDays }}
       />
       <p class="season-line">{seasonLine(middleYear)}</p>
       {#if showCase}
