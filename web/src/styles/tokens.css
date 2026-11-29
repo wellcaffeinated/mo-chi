@@ -218,6 +218,37 @@
   --details-font-body: "Zen Maru Gothic", var(--font-body);
   --details-settle-ms: 260ms;
   --details-fade-ms: 180ms;
+
+  /* The add-a-mochi slip (components/add-mochi): a paper order slip in an ivory mat with a
+     steel edge, like the case, handwritten labels, ruled lines to write on. Drafts. */
+  --add-scrim: rgb(40 30 25 / 30%);
+  --add-slip-body: var(--ivory);
+  --add-slip-paper: var(--sign-paper);
+  --add-slip-edge: var(--metal);
+  --add-slip-edge-dark: var(--metal-dark);
+  --add-slip-ink: var(--ivory-ink);
+  --add-slip-label: var(--color-ink-soft);
+  --add-slip-rule: color-mix(in srgb, var(--ivory-ink) 30%, transparent);
+  --add-slip-shadow: 0 16px 36px rgb(40 30 25 / 30%);
+  --add-slip-radius: 12px;
+  --add-slip-width: 372px;
+  --add-slip-inset: 12px;
+  --add-slip-top: 60px;
+  --add-slip-come: 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
+  --add-slip-go: 0.26s ease-in;
+  --add-chip-bg: var(--ivory-light);
+  --add-chip-edge: var(--metal);
+  --add-chip-on-bg: var(--color-sakura);
+  --add-chip-on-edge: var(--case-trim-dark);
+  --add-new-bg: var(--case-trim);
+  --add-submit-bg: var(--case-trim);
+  --add-submit-edge: var(--case-trim-dark);
+  --add-submit-ink: var(--ivory-ink);
+  --add-error: var(--color-sakura-deep);
+  --add-font-input: "Zen Maru Gothic", var(--font-body);
+  /* The + button the slip comes from, until the app bar has its own. */
+  --add-plus-size: 44px;
+  --add-plus-bg: var(--ivory-light);
 }
 
 * {

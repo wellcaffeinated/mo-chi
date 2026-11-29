@@ -52,4 +52,10 @@ export const BENCHES: readonly Bench[] = [
     summary:
       'The paper sheet that opens when a mochi is tapped, from the case or the baskets, over the sky.',
   },
+  {
+    path: '/workbench/add-mochi',
+    name: 'Add-a-mochi flow',
+    summary:
+      'The + button, the order slip that comes down from it, then the glide to the date and the drop into the case.',
+  },
 ]

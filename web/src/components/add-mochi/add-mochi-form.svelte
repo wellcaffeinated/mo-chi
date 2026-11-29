@@ -1,0 +1,724 @@
+<script lang="ts">
+  // The add-a-mochi slip (docs/component-workbench.md, component 11): a paper order slip in an
+  // ivory mat with a steel edge, like the case. It comes down over the sky from the + button
+  // on a normal phone and fills the screen on a small one (under 360 px: a slip with slivers
+  // of sky at its sides leaves too little room to write, and the keyboard takes half of it).
+  //
+  // It takes what it can suggest (moods with their valences, people, places, tags) as props
+  // and hands the finished draft to `onsubmit`; nothing here talks to the API.
+  import { tick, untrack } from 'svelte'
+  import { moodColour } from '../../lib/mood-colours.ts'
+  import { faceLabel, moodFace } from '../../lib/moods.ts'
+  import Mochi from '../mochi/mochi.svelte'
+  import {
+    blankDraft,
+    type DraftField,
+    feltMoods,
+    hasChanges,
+    type MochiDraft,
+    precisionOf,
+    problemsWith,
+    withPrecision,
+  } from './mochi-draft.ts'
+  import SlipNames from './slip-names.svelte'
+  import type { Suggestions } from './suggestions.ts'
+  import { valenceLookup } from './suggestions.ts'
+  import { dayFrom, whenInWords } from './when-words.ts'
+
+  interface Props {
+    suggestions: Suggestions
+    /** The slip as it opens (a prefill); a blank one for today when left out. */
+    initial?: MochiDraft
+    today?: Date
+    /** Plays the slip's own motion, and the preview mochi's jiggle, unless reduced. */
+    reduceMotion?: boolean
+    /** True once the slip has been handed in or put away: it leaves. */
+    leaving?: boolean
+    onsubmit: (draft: MochiDraft) => void
+    oncancel: () => void
+    /** The photos button; the bench has no upload. */
+    onaddphotos?: () => void
+  }
+
+  let {
+    suggestions,
+    initial,
+    today = new Date(),
+    reduceMotion = false,
+    leaving = false,
+    onsubmit,
+    oncancel,
+    onaddphotos,
+  }: Props = $props()
+
+  type When = 'today' | 'yesterday' | 'day' | 'month' | 'year'
+  const WHEN_CHOICES = [
+    { value: 'today', label: 'today' },
+    { value: 'yesterday', label: 'yesterday' },
+    { value: 'day', label: 'another day' },
+    { value: 'month', label: 'a month' },
+    { value: 'year', label: 'a year' },
+  ] as const satisfies readonly { value: When; label: string }[]
+  const OLDEST_YEAR = 1900
+
+  const untouched = untrack(() => initial ?? blankDraft(today))
+  let draft = $state<MochiDraft>({
+    ...untouched,
+    moods: [...untouched.moods],
+    people: [...untouched.people],
+    tags: [...untouched.tags],
+  })
+  let when = $state<When>(untrack(() => whenOf(untouched.date)))
+  let asking = $state(false)
+  let submitted = $state(false)
+  let problems = $state<ReturnType<typeof problemsWith>>([])
+  let titleInput: HTMLInputElement | undefined = $state()
+  let dateInput: HTMLInputElement | undefined = $state()
+  let keepWriting: HTMLButtonElement | undefined = $state()
+  let preview: ReturnType<typeof Mochi> | undefined = $state()
+
+  const todayDate = $derived(dayFrom(today, 0))
+  const valenceOf = $derived(valenceLookup(suggestions.moods))
+  const chosenMoods = $derived(new Set(draft.moods.map((name) => name.toLowerCase())))
+  // Chosen moods that are not chips (new ones) stay editable in the field below.
+  const typedMoods = $derived(
+    draft.moods.filter((name) => !suggestions.moods.some((mood) => sameName(mood.name, name))),
+  )
+  const felt = $derived(feltMoods(draft.moods, valenceOf))
+  const previewLabel = $derived.by(() => {
+    const face = moodFace(felt)
+    return face === null ? 'a plain mochi' : `a ${faceLabel(face)} mochi`
+  })
+  const wordsForWhen = $derived(whenInWords(draft.date, today))
+  const problemFor = (field: DraftField) => problems.find((problem) => problem.field === field)
+
+  function whenOf(date: string): When {
+    const precision = precisionOf(date)
+    if (precision !== 'day') return precision
+    if (date === dayFrom(today, 0)) return 'today'
+    return date === dayFrom(today, -1) ? 'yesterday' : 'day'
+  }
+
+  function sameName(left: string, right: string) {
+    return left.toLowerCase() === right.toLowerCase()
+  }
+
+  // ---- when ----
+
+  const WHEN_DATES: Record<When, () => string> = {
+    today: () => todayDate,
+    yesterday: () => dayFrom(today, -1),
+    day: () => withPrecision(draft.date, 'day', today),
+    month: () => withPrecision(draft.date, 'month', today),
+    year: () => withPrecision(draft.date, 'year', today),
+  }
+
+  async function chooseWhen(choice: When) {
+    when = choice
+    draft.date = WHEN_DATES[choice]()
+    if (choice === 'today' || choice === 'yesterday') return
+    await tick()
+    dateInput?.focus()
+  }
+
+  function pickDate(value: string) {
+    // Clearing a picker leaves the date as it was, so the slip never holds no date at all.
+    if (value) draft.date = value
+  }
+
+  // ---- feelings ----
+
+  function toggleMood(name: string) {
+    draft.moods = chosenMoods.has(name.toLowerCase())
+      ? draft.moods.filter((chosen) => !sameName(chosen, name))
+      : [...draft.moods, name]
+  }
+
+  function setTypedMoods(next: string[]) {
+    const kept = draft.moods.filter((name) => suggestions.moods.some((mood) => sameName(mood.name, name)))
+    draft.moods = [...kept, ...next]
+  }
+
+  // The preview gives a little jiggle when what it feels changes (never the first time).
+  let shownFeeling: string | undefined
+  $effect(() => {
+    const now = JSON.stringify(felt)
+    const before = shownFeeling
+    shownFeeling = now
+    if (before === undefined || before === now) return
+    untrack(() => preview?.play('jiggle'))
+  })
+
+  // ---- opening, handing in, cancelling ----
+
+  $effect(() => {
+    titleInput?.focus({ preventScroll: true })
+  })
+
+  function submit(event: SubmitEvent) {
+    event.preventDefault()
+    if (submitted || leaving) return
+    problems = problemsWith(draft, today)
+    const first = problems[0]
+    if (first) {
+      const target = first.field === 'title' ? titleInput : dateInput
+      target?.focus()
+      return
+    }
+    submitted = true
+    onsubmit($state.snapshot(draft))
+  }
+
+  async function cancel() {
+    if (submitted || leaving) return
+    if (!hasChanges(draft, untouched)) {
+      oncancel()
+      return
+    }
+    asking = true
+    await tick()
+    keepWriting?.focus()
+  }
+
+  function onWindowKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || submitted || leaving) return
+    event.preventDefault()
+    if (asking) {
+      asking = false
+      titleInput?.focus()
+      return
+    }
+    cancel()
+  }
+</script>
+
+<svelte:window onkeydown={onWindowKeydown} />
+
+<div class="sheet" data-leaving={leaving || undefined} data-reduced={reduceMotion || undefined}>
+  <button type="button" class="scrim" tabindex="-1" aria-label="Put the slip away" onclick={cancel}></button>
+
+  <div class="slip" role="dialog" aria-modal="true" aria-labelledby="add-slip-heading">
+    <form class="paper" onsubmit={submit} novalidate>
+      <span class="pin" aria-hidden="true"></span>
+      <h2 id="add-slip-heading">A new mochi</h2>
+
+      <div class="field">
+        <label for="add-title">What happened?</label>
+        <input
+          id="add-title"
+          class="write"
+          type="text"
+          autocomplete="off"
+          enterkeyhint="next"
+          aria-invalid={problemFor('title') ? true : undefined}
+          aria-describedby={problemFor('title') ? 'add-title-problem' : undefined}
+          bind:this={titleInput}
+          bind:value={draft.title}
+        />
+        {#if problemFor('title')}
+          <p class="problem" id="add-title-problem" role="alert">{problemFor('title')?.message}</p>
+        {/if}
+      </div>
+
+      <fieldset class="field">
+        <legend>When</legend>
+        <p class="words" aria-live="polite">{wordsForWhen}</p>
+        <div class="chips" role="group" aria-label="Which day">
+          {#each WHEN_CHOICES as choice (choice.value)}
+            <button type="button" class="chip" aria-pressed={when === choice.value} onclick={() => chooseWhen(choice.value)}>
+              {choice.label}
+            </button>
+          {/each}
+        </div>
+        {#if when === 'day'}
+          <input
+            class="write"
+            type="date"
+            aria-label="Day"
+            max={todayDate}
+            value={draft.date}
+            bind:this={dateInput}
+            oninput={(event) => pickDate(event.currentTarget.value)}
+          />
+        {:else if when === 'month'}
+          <input
+            class="write"
+            type="month"
+            aria-label="Month"
+            max={todayDate.slice(0, 7)}
+            value={draft.date}
+            bind:this={dateInput}
+            oninput={(event) => pickDate(event.currentTarget.value)}
+          />
+        {:else if when === 'year'}
+          <input
+            class="write"
+            type="number"
+            inputmode="numeric"
+            aria-label="Year"
+            min={OLDEST_YEAR}
+            max={today.getFullYear()}
+            value={draft.date}
+            bind:this={dateInput}
+            oninput={(event) => pickDate(event.currentTarget.value)}
+          />
+        {/if}
+        {#if problemFor('date')}
+          <p class="problem" role="alert">{problemFor('date')?.message}</p>
+        {/if}
+      </fieldset>
+
+      <fieldset class="field feelings">
+        <legend>Feelings</legend>
+        <div class="feelings-row">
+          <div class="preview">
+            <Mochi
+              bind:this={preview}
+              moods={felt}
+              seed="add-preview"
+              size={76}
+              reduceMotion={reduceMotion}
+              label={`Preview: ${previewLabel}`}
+              tapPlays="idle"
+            />
+            <span class="preview-caption">{previewLabel}</span>
+          </div>
+          <div class="chips">
+            {#each suggestions.moods as mood (mood.name)}
+              <button
+                type="button"
+                class="chip mood"
+                aria-pressed={chosenMoods.has(mood.name.toLowerCase())}
+                style:--swatch={moodColour({ valence: mood.valence })}
+                onclick={() => toggleMood(mood.name)}
+              >
+                <span class="swatch" aria-hidden="true"></span>
+                {#if mood.emoji}{mood.emoji}{' '}{/if}{mood.name}
+              </button>
+            {/each}
+          </div>
+        </div>
+        <SlipNames
+          id="add-new-mood"
+          label="Another feeling"
+          known={[]}
+          placeholder="a new one, in your own words"
+          bind:values={() => typedMoods, setTypedMoods}
+        />
+      </fieldset>
+
+      <SlipNames id="add-people" label="Who was there?" known={suggestions.people} bind:values={draft.people} />
+      <SlipNames
+        id="add-place"
+        label="Where?"
+        single
+        known={suggestions.places}
+        bind:values={() => (draft.place ? [draft.place] : []), (next) => (draft.place = next.at(-1) ?? '')}
+      />
+      <SlipNames id="add-tags" label="Tags" known={suggestions.tags} bind:values={draft.tags} />
+
+      <div class="field">
+        <label for="add-note">A few lines about it</label>
+        <textarea id="add-note" class="write" rows="4" bind:value={draft.note}></textarea>
+        <span class="hint">Markdown works here.</span>
+      </div>
+
+      <div class="field">
+        <span class="label">Photos</span>
+        <div class="photos">
+          <button type="button" class="photo-slot" onclick={() => onaddphotos?.()}>+ photo</button>
+        </div>
+      </div>
+
+      <div class="tear" aria-hidden="true"></div>
+
+      {#if asking}
+        <div class="ask" role="alertdialog" aria-labelledby="add-ask">
+          <p id="add-ask">Put this slip away? What you wrote will not be kept.</p>
+          <div class="actions">
+            <button type="button" class="plain" bind:this={keepWriting} onclick={() => (asking = false)}>Keep writing</button>
+            <button type="button" class="plain" onclick={() => oncancel()}>Put it away</button>
+          </div>
+        </div>
+      {:else}
+        <div class="actions">
+          <button type="button" class="plain" onclick={cancel}>Never mind</button>
+          <button type="submit" class="submit" disabled={submitted}>Add a mochi</button>
+        </div>
+      {/if}
+    </form>
+  </div>
+</div>
+
+<style>
+  /* The sheet fills whatever it is put in (the phone frame; later the app). It is a container,
+     so the slip can fill the screen on a small phone without a media query on the page. */
+  .sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    container: add-sheet / inline-size;
+    font-family: var(--add-font-input);
+    color: var(--add-slip-ink);
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    border: none;
+    padding: 0;
+    background: var(--add-scrim);
+    cursor: default;
+    animation: scrim-in 0.3s ease-out both;
+  }
+
+  .slip {
+    position: absolute;
+    top: var(--add-slip-top);
+    left: 50%;
+    width: min(var(--add-slip-width), calc(100% - 2 * var(--add-slip-inset)));
+    max-height: calc(100% - var(--add-slip-top) - var(--add-slip-inset));
+    display: flex;
+    flex-direction: column;
+    translate: -50% 0;
+    padding: 7px;
+    border: 1px solid var(--add-slip-edge);
+    border-radius: var(--add-slip-radius);
+    background: var(--add-slip-body);
+    box-shadow:
+      var(--add-slip-shadow),
+      inset 0 0 0 1px var(--metal-light);
+    /* It comes down from the + button, at the top right. */
+    transform-origin: 92% 0;
+    animation: slip-down var(--add-slip-come) both;
+  }
+
+  .paper {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--add-slip-edge-dark);
+    border-radius: calc(var(--add-slip-radius) - 5px);
+    background: var(--add-slip-paper);
+  }
+
+  /* A steel pin through the top of the slip, as the case's signs hang from. */
+  .pin {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--metal-light), var(--metal-dark));
+    box-shadow: 0 1px 1px rgb(0 0 0 / 25%);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-hand);
+    font-size: 24px;
+    font-weight: 400;
+    text-align: center;
+    color: var(--add-slip-ink);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  label,
+  legend,
+  .label {
+    padding: 0;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    color: var(--add-slip-label);
+  }
+
+  /* Things to write on are ruled lines, not boxes. */
+  .write {
+    width: 100%;
+    padding: 6px 0;
+    border: none;
+    border-bottom: 1.5px solid var(--add-slip-rule);
+    border-radius: 0;
+    outline: none;
+    background: none;
+    color: var(--add-slip-ink);
+    font-family: var(--add-font-input);
+    /* 16 px, so a phone does not zoom in on it. */
+    font-size: 16px;
+  }
+
+  .write:focus {
+    border-bottom-color: var(--add-chip-on-edge);
+  }
+
+  textarea.write {
+    resize: vertical;
+    line-height: 1.5;
+    /* Ruled paper under the lines of the note. */
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(1.5em - 1px),
+      var(--add-slip-rule) calc(1.5em - 1px) 1.5em
+    );
+    border-bottom: none;
+  }
+
+  .words {
+    margin: 0;
+    font-family: var(--font-hand);
+    font-size: 20px;
+    color: var(--add-slip-ink);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--add-slip-label);
+  }
+
+  .problem {
+    margin: 0;
+    font-family: var(--font-hand);
+    font-size: 14px;
+    color: var(--add-error);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .chip {
+    padding: 5px 12px;
+    border: 1px solid var(--add-chip-edge);
+    border-radius: var(--radius-pill);
+    background: var(--add-chip-bg);
+    color: var(--add-slip-ink);
+    font-family: var(--add-font-input);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--add-chip-on-edge);
+    background: var(--add-chip-on-bg);
+  }
+
+  .mood {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* A dot in the colour the mood gives a mochi. */
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: 0 0 0 1px var(--mochi-edge);
+  }
+
+  .feelings-row {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .preview {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 92px;
+  }
+
+  .preview-caption {
+    font-family: var(--font-hand);
+    font-size: 13px;
+    color: var(--add-slip-label);
+    text-align: center;
+  }
+
+  .photos {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .photo-slot {
+    width: 72px;
+    height: 72px;
+    border: 1.5px dashed var(--add-slip-rule);
+    border-radius: var(--radius-photo);
+    background: none;
+    color: var(--add-slip-label);
+    font-family: var(--font-hand);
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  /* A perforated line, as on a tear-off slip. */
+  .tear {
+    margin: 0 calc(-1 * var(--space-4));
+    border-top: 2px dashed var(--add-slip-rule);
+  }
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .plain {
+    padding: var(--space-2) var(--space-3);
+    border: none;
+    background: none;
+    color: var(--add-slip-label);
+    font-family: var(--font-hand);
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .submit {
+    padding: 10px 22px;
+    border: 1px solid var(--add-submit-edge);
+    border-radius: var(--radius-pill);
+    background: var(--add-submit-bg);
+    color: var(--add-submit-ink);
+    font-family: var(--font-hand);
+    font-size: 19px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--add-submit-edge);
+  }
+
+  .submit:disabled {
+    opacity: 0.6;
+  }
+
+  .submit:active {
+    translate: 0 1px;
+    box-shadow: 0 1px 0 var(--add-submit-edge);
+  }
+
+  .ask {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .ask p {
+    margin: 0;
+    font-family: var(--font-hand);
+    font-size: 16px;
+  }
+
+  .chip:focus-visible,
+  .plain:focus-visible,
+  .submit:focus-visible,
+  .photo-slot:focus-visible {
+    outline: 2px solid var(--add-chip-on-edge);
+    outline-offset: 2px;
+  }
+
+  /* A small phone: the slip fills the screen. */
+  @container add-sheet (max-width: 359px) {
+    .slip {
+      top: 0;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+    }
+
+    .paper {
+      height: 100%;
+      border: none;
+      border-radius: 0;
+      padding-top: var(--add-slip-top);
+    }
+
+    .pin {
+      top: calc(var(--add-slip-top) / 2 - 5px);
+    }
+  }
+
+  .sheet[data-leaving] .slip {
+    animation: slip-up var(--add-slip-go) both;
+  }
+
+  .sheet[data-leaving] .scrim {
+    animation: scrim-out var(--add-slip-go) both;
+  }
+
+  @keyframes slip-down {
+    from {
+      translate: -50% -115%;
+      rotate: 3deg;
+      scale: 0.82;
+    }
+    to {
+      translate: -50% 0;
+      rotate: 0deg;
+      scale: 1;
+    }
+  }
+
+  @keyframes slip-up {
+    from {
+      translate: -50% 0;
+      rotate: 0deg;
+      scale: 1;
+      opacity: 1;
+    }
+    to {
+      translate: -50% -60%;
+      rotate: 2deg;
+      scale: 0.9;
+      opacity: 0;
+    }
+  }
+
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes scrim-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* Reduced motion: the slip is simply there, and simply gone. */
+  .sheet[data-reduced] .slip,
+  .sheet[data-reduced] .scrim {
+    animation: none;
+  }
+
+  .sheet[data-reduced][data-leaving] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet .slip,
+    .sheet .scrim {
+      animation: none;
+    }
+  }
+</style>

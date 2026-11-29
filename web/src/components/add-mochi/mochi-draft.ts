@@ -1,0 +1,145 @@
+// The add slip's state (a draft), and how it maps to the API's `NewMomentInput`, to the
+// bench's demo moment, and to the messages a bad draft gets.
+import type { NewMomentInput } from '../../../../src/contracts.ts'
+import type { DatePrecision } from '../../../../src/services/dates.ts'
+import { parsePartialDate } from '../../../../src/services/dates.ts'
+import type { FeltMood } from '../../lib/feeling.ts'
+import { localToday, toFullDate, trimDate } from '../../lib/moment-form.ts'
+import type { DemoMoment } from '../display-case/bench/demo-moments.ts'
+
+export interface MochiDraft {
+  title: string
+  /** YYYY, YYYY-MM or YYYY-MM-DD: its length is the precision. */
+  date: string
+  moods: string[]
+  people: string[]
+  /** One place name, or '' for none. */
+  place: string
+  tags: string[]
+  note: string
+}
+
+export function blankDraft(today: Date): MochiDraft {
+  return {
+    title: '',
+    date: localToday(today),
+    moods: [],
+    people: [],
+    place: '',
+    tags: [],
+    note: '',
+  }
+}
+
+export function precisionOf(date: string): DatePrecision {
+  return parsePartialDate(date)?.precision ?? 'day'
+}
+
+/**
+ * The same date at another precision. Coarser keeps the start of the date ("2019-03-05"
+ * to "2019-03"); finer is today when today is inside the date, else the first of it.
+ */
+export function withPrecision(date: string, precision: DatePrecision, today: Date): string {
+  const now = localToday(today)
+  const current = precisionOf(date)
+  if (current === precision) return date
+  const coarser = trimDate(toFullDate(date), precision)
+  if (precision === 'year' || precision === 'month') return coarser
+  return now.startsWith(date) ? now : toFullDate(date)
+}
+
+export type DraftField = 'title' | 'date'
+
+export interface DraftProblem {
+  field: DraftField
+  message: string
+}
+
+const TITLE_PROBLEM = 'Give the mochi a few words, so you know which one it is.'
+const DATE_PROBLEM = 'That is not a day yet. Pick a day, a month or a year.'
+const FUTURE_PROBLEM = 'That day has not come yet. A mochi is a moment that has happened.'
+
+/** What stops the draft being added; empty when it is fine. */
+export function problemsWith(draft: MochiDraft, today: Date): DraftProblem[] {
+  const problems: DraftProblem[] = []
+  if (draft.title.trim() === '') problems.push({ field: 'title', message: TITLE_PROBLEM })
+  const parsed = parsePartialDate(draft.date)
+  if (!parsed) {
+    problems.push({ field: 'date', message: DATE_PROBLEM })
+  } else if (isAfter(draft.date, localToday(today))) {
+    problems.push({ field: 'date', message: FUTURE_PROBLEM })
+  }
+  return problems
+}
+
+/** A date is in the future when its start (the first of its month or year) is after today. */
+function isAfter(date: string, todayDate: string): boolean {
+  return toFullDate(date) > todayDate
+}
+
+/** True when the slip holds anything the person typed or picked, so cancelling should ask. */
+export function hasChanges(draft: MochiDraft, untouched: MochiDraft): boolean {
+  return JSON.stringify(normalised(draft)) !== JSON.stringify(normalised(untouched))
+}
+
+function normalised(draft: MochiDraft) {
+  return {
+    title: draft.title.trim(),
+    date: draft.date,
+    moods: cleanNames(draft.moods),
+    people: cleanNames(draft.people),
+    place: draft.place.trim(),
+    tags: cleanNames(draft.tags),
+    note: draft.note.trim(),
+  }
+}
+
+function cleanNames(names: readonly string[]): string[] {
+  return [...new Set(names.map((name) => name.trim()).filter(Boolean))]
+}
+
+/** The API's input: trimmed, with empty fields left out. */
+export function draftToNewMoment(draft: MochiDraft): NewMomentInput {
+  const place = draft.place.trim()
+  const note = draft.note.trim()
+  const people = cleanNames(draft.people)
+  const moods = cleanNames(draft.moods)
+  const tags = cleanNames(draft.tags)
+  return {
+    title: draft.title.trim(),
+    date: draft.date,
+    ...(note ? { note } : {}),
+    ...(place ? { place } : {}),
+    ...(people.length ? { people } : {}),
+    ...(moods.length ? { moods } : {}),
+    ...(tags.length ? { tags } : {}),
+  }
+}
+
+/** The bench's moment, given each known mood's valence (a new mood has none). */
+export function draftToDemoMoment(
+  draft: MochiDraft,
+  options: { id: string; valenceOf: (moodName: string) => number | null },
+): DemoMoment {
+  const input = draftToNewMoment(draft)
+  return {
+    id: options.id,
+    title: input.title,
+    date: input.date,
+    moods: (input.moods ?? []).map((name) => ({ name, valence: options.valenceOf(name) })),
+    tags: input.tags ?? [],
+    people: input.people ?? [],
+    place: input.place ?? null,
+    note: input.note ?? '',
+    photos: [],
+    highlight: false,
+  }
+}
+
+/** The moods as the mochi reads them, for the live preview. */
+export function feltMoods(
+  names: readonly string[],
+  valenceOf: (moodName: string) => number | null,
+): FeltMood[] {
+  return cleanNames(names).map((name) => ({ valence: valenceOf(name) }))
+}

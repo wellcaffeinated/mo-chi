@@ -2,7 +2,7 @@
 import type { PartialDate } from '../model.ts'
 import { parsePartialDate } from '../services/dates.ts'
 
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
   'January',
   'February',
   'March',
@@ -17,7 +17,17 @@ const MONTH_NAMES = [
   'December',
 ] as const
 
-const WEEKDAY_ABBREVIATIONS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
+export const WEEKDAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const
+
+const WEEKDAY_ABBREVIATIONS = WEEKDAY_NAMES.map((name) => name.slice(0, 3))
 
 export function displayDate(value: PartialDate): string {
   const parsed = parsePartialDate(value)

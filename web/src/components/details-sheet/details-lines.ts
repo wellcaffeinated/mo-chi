@@ -1,5 +1,6 @@
 // The words and small decisions of the details sheet, kept out of the component so they can be
 // tested: how a date is said, how long ago it was, the chips, and when a note needs "more".
+import { MONTH_NAMES, WEEKDAY_NAMES } from '../../../../src/render/dates.ts'
 import { parsePartialDate } from '../../../../src/services/dates.ts'
 import type { FeltMood } from '../../lib/feeling.ts'
 import { yearsAgo } from '../../lib/moment-dates.ts'
@@ -20,21 +21,6 @@ export interface SheetMoment {
   tags: readonly string[]
 }
 
-const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
 const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24
 const DAYS_PER_WEEK = 7
 const DAYS_PER_MONTH = 30

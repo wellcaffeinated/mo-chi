@@ -55,4 +55,8 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
     pattern: '/workbench/details-sheet',
     load: () => import('../components/details-sheet/bench/details-sheet-bench.svelte'),
   },
+  {
+    pattern: '/workbench/add-mochi',
+    load: () => import('../components/add-mochi/bench/add-mochi-bench.svelte'),
+  },
 ]
