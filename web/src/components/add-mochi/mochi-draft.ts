@@ -71,7 +71,7 @@ export interface DraftProblem {
 
 const TITLE_PROBLEM = 'Give the mochi a few words, so you know which one it is.'
 const DATE_PROBLEM = 'That is not a day yet. Pick a day, a month or a year.'
-const PHOTOS_PREPARING_PROBLEM = 'A photo is still being got ready. Give it a moment.'
+const PHOTOS_PREPARING_PROBLEM = 'A photo is still getting ready. Give it a moment.'
 const PHOTOS_FAILED_PROBLEM = 'A photo did not work. Take it off to add the mochi, or add it again.'
 const FUTURE_PROBLEM = 'That day has not come yet. A mochi is a moment that has happened.'
 

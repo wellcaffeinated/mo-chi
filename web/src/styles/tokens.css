@@ -319,7 +319,7 @@
   --wall-ink-soft: var(--color-ink-soft);
   --wall-font-body: "Zen Maru Gothic", var(--font-body);
   --wall-font-season: var(--font-hand);
-  --wall-focus: var(--focus-ring);
+  --wall-focus: var(--case-trim-dark);
   --wall-pad-top: 12px;
   --wall-pad-side: 14px;
   --wall-pad-bottom: 8px;
