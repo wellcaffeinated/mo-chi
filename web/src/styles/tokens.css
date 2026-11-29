@@ -87,6 +87,9 @@
   --metal-light: var(--steel-light);
   --metal-dark: var(--steel-dark);
   --glass: rgb(255 255 255 / 16%);
+  /* The case's back panel, behind the shelves: soft paper, a little shaded at the top. */
+  --case-back: #ece4d6;
+  --case-back-shade: rgb(90 60 50 / 10%);
   --glass-shelf: rgb(255 255 255 / 55%);
   --glass-shine: rgb(255 255 255 / 15%);
   --glass-back-shade: rgb(35 26 32 / 30%);

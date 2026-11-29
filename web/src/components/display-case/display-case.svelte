@@ -492,7 +492,12 @@
     overflow: hidden;
     perspective: var(--case-perspective, 560px);
     perspective-origin: var(--case-perspective-origin, 50% 30%);
-    background: var(--glass);
+    /* The case has a solid back, so the shop's windows don't show through behind the
+       shelves (Jasper, 2026-11-28); the glass's tint lies over it. */
+    background:
+      linear-gradient(var(--glass) 0 0),
+      linear-gradient(var(--case-back-shade), transparent 35%),
+      var(--case-back);
     transition: height var(--case-move);
     outline: none;
   }

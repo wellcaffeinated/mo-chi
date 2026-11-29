@@ -53,7 +53,8 @@ There are two views of the same shop, switched at the top: **journey** and **bas
    with only a thin strip of wall between them, so as much scenery shows as possible, and
    barely rounded corners (Jasper, 2026-11-28). They end a little above the counter of the
    lowered case, so they are the same in both modes; with the shelves up the case hides
-   their lower part, and about 40 px of ground shows above it. The frames are thin dark wood with a Japanese feel:
+   their lower part (the case has a solid paper back, so nothing shows through the glass
+   behind the shelves), and about 40 px of ground shows above it. The frames are thin dark wood with a Japanese feel:
    two sliding panes meeting at a thin double stile, and a transom bar across the top
    (optionally with a sparse lattice above it), so the frame hardly hides the scenery. The first window of each year has an indigo noren
    (shop-door curtain) with the year on it. Through the windows: sky, far mountains,
