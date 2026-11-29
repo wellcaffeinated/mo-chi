@@ -113,7 +113,7 @@ How to run workers, merge their branches and avoid this machine's process limits
 | Task | State | Commit | Evidence |
 |---|---|---|---|
 | 4.1 Sketch variants (if Jasper wants them) | done | eda1d84 | Jasper chose sketch X, the mochi shop; [design-brief.md](design-brief.md) |
-| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); 8 Basket built at `/workbench/basket`; 6 Plinth ruler built and tuned with Jasper at `/workbench/plinth-ruler`; basket tuned with Jasper; 9 Basket wall built and tuned with Jasper at `/workbench/basket-wall`; 5 Cornice highlight controls built and tuned with Jasper at `/workbench/cornice-highlight`; 10 Moment details sheet built at `/workbench/details-sheet` and 11 Add-a-mochi flow at `/workbench/add-mochi` (two Sonnet workers, reviewed and checked in a browser; 493 tests); next: Jasper's feedback on 10 and 11 |
+| 4.1b Component workbench: each element on its own with a debug view, [component-workbench.md](component-workbench.md) | doing | f49e557 | 1 Mochi built and tuned with Jasper at `/workbench/mochi`; 4 Display case and shelves built and tuned with Jasper at `/workbench/display-case`; 3 Shop front and scenery built at `/workbench/shop-front` (117 web tests); 8 Basket built at `/workbench/basket`; 6 Plinth ruler built and tuned with Jasper at `/workbench/plinth-ruler`; basket tuned with Jasper; 9 Basket wall built and tuned with Jasper at `/workbench/basket-wall`; 5 Cornice highlight controls built and tuned with Jasper at `/workbench/cornice-highlight`; 10 Moment details sheet built at `/workbench/details-sheet` and 11 Add-a-mochi flow at `/workbench/add-mochi` (two Sonnet workers, reviewed and checked in a browser); 10 has Jasper's first feedback, 11 is tuned with him ("good for now", 2026-11-29; 510 tests); next: components 2, 7, 12, 13 |
 | 4.2 Design tokens | todo | | |
 | 4.3 Mood SVGs, icon, empty/loading states, welcome card | todo | | |
 | 4.4 iPhone Safari check | blocked: track D | | |
@@ -220,3 +220,13 @@ How to run workers, merge their branches and avoid this machine's process limits
   no mochi, picking a moment did not bring it on screen, and both modules had their own month
   and weekday names (now from `src/render/dates.ts`). Biome 2.6 lints HTML, so
   `docs/sketches/` is left out of `pnpm lint`.
+- 2026-11-29: Jasper's feedback on 10 and 11. The details sheet hangs like the shelves' name
+  tags: it falls onto its pin nearly flat and knocks against the wall, swings side to side
+  when another mochi is tapped, and retracts straight up like a blind; its details scroll
+  inside the steel edge. The add-a-mochi slip: form inputs on Ark UI (plan decision 13), a
+  calendar for a day, a month or a year, names fields that list every known name and scroll,
+  six mood chips with every chosen mood in an "All the feelings" field, a caption from burnt
+  to fresh, and it closes only by Never mind, its × or Escape. Also: the wallpaper on the shop
+  front and the case's back, a pale aqua curtain with a colour control, the noren in a softer
+  case pink, "scared" (-5) as a starter mood (migration 0002), and the scenery no longer races
+  through the seasons when a bench jumps years. Jasper: the add-a-mochi flow is "good for now".
