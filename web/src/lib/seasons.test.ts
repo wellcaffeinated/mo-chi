@@ -1,41 +1,69 @@
 import { describe, expect, it } from 'vitest'
-import { frostAt, sceneColoursAt, seasonLine, seasonsAround } from './seasons.ts'
+import { sceneColours, seasonLine, seasonStepAt, winterShare } from './seasons.ts'
 
-describe('seasonsAround', () => {
-  it('is fully in a season at its key', () => {
-    const around = seasonsAround(0.3)
-    expect(around.from.name).toBe('spring')
-    expect(around.amount).toBe(0)
+const TWO_WEEKS = 14 / 365
+
+describe('seasonStepAt', () => {
+  it('holds one season through its middle, with no change under way', () => {
+    expect(seasonStepAt(0.05, { changeYears: TWO_WEEKS })).toEqual({
+      from: 'winter',
+      to: 'winter',
+      amount: 0,
+    })
+    expect(seasonStepAt(0.3, { changeYears: TWO_WEEKS })).toEqual({
+      from: 'spring',
+      to: 'spring',
+      amount: 0,
+    })
+    expect(seasonStepAt(0.55, { changeYears: TWO_WEEKS })).toEqual({
+      from: 'summer',
+      to: 'summer',
+      amount: 0,
+    })
+    expect(seasonStepAt(0.8, { changeYears: TWO_WEEKS })).toEqual({
+      from: 'autumn',
+      to: 'autumn',
+      amount: 0,
+    })
+    expect(seasonStepAt(0.95, { changeYears: TWO_WEEKS })).toEqual({
+      from: 'winter',
+      to: 'winter',
+      amount: 0,
+    })
   })
 
-  it('blends halfway between two seasons', () => {
-    const around = seasonsAround(0.425)
-    expect([around.from.name, around.to.name]).toEqual(['spring', 'summer'])
-    expect(around.amount).toBeCloseTo(0.5)
+  it('changes straight to the next season halfway between their peaks', () => {
+    const halfway = seasonStepAt(0.17, { changeYears: TWO_WEEKS })
+    expect(halfway).toMatchObject({ from: 'winter', to: 'spring' })
+    expect(halfway.amount).toBeCloseTo(0.5)
   })
 
-  it('wraps from autumn round to winter across the new year', () => {
-    const lateDecember = seasonsAround(0.99)
-    expect([lateDecember.from.name, lateDecember.to.name]).toEqual(['autumn', 'winter'])
-    const firstOfJanuary = seasonsAround(0.01)
-    expect([firstOfJanuary.from.name, firstOfJanuary.to.name]).toEqual(['autumn', 'winter'])
-    expect(firstOfJanuary.amount).toBeGreaterThan(lateDecember.amount)
+  it('changes from autumn to winter across the end of the year', () => {
+    const halfway = seasonStepAt(0.92, { changeYears: TWO_WEEKS })
+    expect(halfway).toMatchObject({ from: 'autumn', to: 'winter' })
+    expect(halfway.amount).toBeCloseTo(0.5)
+  })
+
+  it('changes at once with no change time', () => {
+    expect(seasonStepAt(0.169, { changeYears: 0 }).to).toBe('winter')
+    expect(seasonStepAt(0.171, { changeYears: 0 }).to).toBe('spring')
   })
 })
 
-describe('sceneColoursAt', () => {
-  it('mixes the two seasons tokens for every part', () => {
-    const colours = sceneColoursAt(0.3)
-    expect(colours.hill).toBe(
-      'color-mix(in oklab, var(--season-spring-hill) 100%, var(--season-summer-hill))',
+describe('sceneColours and winterShare', () => {
+  it('uses one season plainly, or mixes two during a change', () => {
+    expect(sceneColours({ from: 'summer', to: 'summer', amount: 0 }).hill).toBe(
+      'var(--season-summer-hill)',
+    )
+    expect(sceneColours({ from: 'summer', to: 'autumn', amount: 0.5 }).hill).toBe(
+      'color-mix(in oklab, var(--season-summer-hill) 50%, var(--season-autumn-hill))',
     )
   })
-})
 
-describe('frostAt', () => {
-  it('is full in midwinter and gone in summer', () => {
-    expect(frostAt(0.04)).toBeCloseTo(1)
-    expect(frostAt(0.55)).toBe(0)
+  it('is winter only in winter', () => {
+    expect(winterShare({ from: 'winter', to: 'winter', amount: 0 })).toBe(1)
+    expect(winterShare({ from: 'winter', to: 'spring', amount: 0.25 })).toBe(0.75)
+    expect(winterShare({ from: 'summer', to: 'summer', amount: 0 })).toBe(0)
   })
 })
 

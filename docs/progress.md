@@ -195,10 +195,13 @@ How to run workers, merge their branches and avoid this machine's process limits
   `/workbench/shop-front/scroll-seasons`: the whole scene follows the middle of the screen,
   each season holds one look and changes straight to the next (Jasper: no pink season, no
   in-between states; a few pink trees in spring are fine, as cherry blossoms on bare branches rather than a pink crown), every tree changing with the
-  scene at once (no per-tree early or late start), the scenery catches up with the scroll over 0.5 s. Open: keep it or the dated ground and trees. Next: more tuning with
+  scene at once (no per-tree early or late start), the scenery catches up with the scroll over 0.5 s. (Promoted below.) Next: more tuning with
   Jasper, then the falling weather.
 - 2026-11-28: the shelves' supports mark the start of every month (Jasper), so a year is
   now 1800 px wide (150 px a month, room for three mochi; the demo life has at most two in
   a month on a shelf) and the shop front has six windows a year, two months each, whose
   joins meet every other support.
   Then tiny month names along the counter's front edge, between the supports (Jasper).
+- 2026-11-28: Jasper promoted the seasons-by-scroll experiment to the shop front: the whole
+  scene shows one season at a time with a short crossfade between. The dated ground and
+  trees, the gradual sky blend and the experiment page are gone.

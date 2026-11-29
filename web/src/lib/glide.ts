@@ -55,3 +55,19 @@ export function coast(options: {
   }
   return () => cancelAnimationFrame(frame)
 }
+
+/**
+ * One frame of a value following a moving target a moment behind (the scenery's date
+ * following the scroll): it closes most of the gap in about `seconds`, at any frame rate.
+ */
+export function catchUp(options: {
+  from: number
+  to: number
+  elapsedMs: number
+  seconds: number
+}): number {
+  const { from, to, elapsedMs, seconds } = options
+  if (seconds <= 0) return to
+  const kept = Math.exp(-elapsedMs / (seconds * 1000))
+  return to + (from - to) * kept
+}

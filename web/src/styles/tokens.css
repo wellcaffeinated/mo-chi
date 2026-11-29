@@ -132,7 +132,7 @@
   --noren-height: 38px;
   --noren-width-share: 62%;
 
-  /* The seasons outside (lib/seasons.ts blends between these). Drafts, from sketch X. */
+  /* The seasons outside, one at a time (lib/seasons.ts). Drafts, from sketch X. */
   --season-winter-sky-top: #b9c6d6;
   --season-winter-sky-bottom: #eef1f4;
   --season-winter-far: #a3b0c2;
@@ -153,15 +153,14 @@
   --season-autumn-far: #ae979d;
   --season-autumn-hill: #cf9f6e;
   --season-autumn-ground: #d8b984;
-  /* Trees by month (components/shop-front/scenery.ts). */
+  /* Trees through the seasons (components/shop-front/tree-seasons.ts): buds and cherry
+     blossom in spring, green in summer, one of three autumn colours each. */
   --trunk: #6e5a4c;
   --snow: #fbfcfd;
-  /* Darker than the fresh leaves, so the buds stand out on the bare branches (Jasper, 2026-11-28). */
+  /* Darker than the leaves, so the buds stand out on the bare branches (Jasper, 2026-11-28). */
   --leaf-bud: #5f9a3a;
   --leaf-blossom: #f3c1cf;
-  --leaf-fresh: #b8d88f;
   --leaf-summer: #93c27c;
-  --leaf-deep: #86b673;
   --leaf-turning: #b8b763;
   --leaf-autumn: #e0874f;
   --leaf-rust: #c9794e;

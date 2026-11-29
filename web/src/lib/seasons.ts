@@ -1,7 +1,9 @@
-// The seasons outside the shop (design brief, "Two kinds of seasonal colour"). The sky, far
-// mountains, hills and frost follow the date in the middle of the screen; the ground and the
-// trees are coloured by their own date. The shades are CSS variables in styles/tokens.css
-// (`--season-<season>-<part>`), so they can be retuned without touching this file.
+// The seasons outside the shop (design brief, "One season at a time"). The whole scene
+// outside follows the date in the middle of the screen: each season holds one look for its
+// whole length, then the scene changes straight to the next season over a short crossfade,
+// with no in-between states (Jasper, 2026-11-28). A season runs from halfway after the
+// previous season's peak to halfway before the next one's (the peaks are SEASON_KEYS). The
+// shades are CSS variables in styles/tokens.css (`--season-<season>-<part>`).
 
 export type SeasonName = 'winter' | 'spring' | 'summer' | 'autumn'
 export type ScenePart = 'sky-top' | 'sky-bottom' | 'far' | 'hill' | 'ground'
@@ -35,9 +37,6 @@ const SEASON_OF_MONTH = [
   'Early winter',
 ] as const
 
-// The windows frost most at the height of winter and not at all from spring to autumn.
-const WINTER_PEAK = 0.04
-
 /** How far into its year a decimal year is, from 0 to 1. */
 export function fractionOfYear(year: number): number {
   return year - Math.floor(year)
@@ -47,29 +46,60 @@ export function seasonColour(season: SeasonName, part: ScenePart): string {
   return `var(--season-${season}-${part})`
 }
 
-/** The two season keys either side of a point in the year, and how far it is from the first to the second. */
-export function seasonsAround(fraction: number): {
-  from: SeasonKey
-  to: SeasonKey
+/** The season at a point in the year and, near its end, how far it has changed into the next. */
+export interface SeasonStep {
+  from: SeasonName
+  to: SeasonName
+  /** 0: fully `from`; 1: fully `to`. Only between 0 and 1 during a change. */
   amount: number
-} {
-  const after = SEASON_KEYS.findIndex((key) => key.at > fraction)
-  const nextIndex = after === -1 ? 0 : after
-  const previousIndex = (nextIndex + SEASON_KEYS.length - 1) % SEASON_KEYS.length
-  const from = SEASON_KEYS[previousIndex]
-  const to = SEASON_KEYS[nextIndex]
-  if (!from || !to) throw new Error('SEASON_KEYS is empty')
-  const span = (to.at - from.at + 1) % 1
-  const into = (fraction - from.at + 1) % 1
-  return { from, to, amount: into / span }
 }
 
-/** Each part of the scene's colour at a point in the year, blended between the seasons. */
-export function sceneColoursAt(fraction: number): Record<ScenePart, string> {
-  const { from, to, amount } = seasonsAround(fraction)
-  const fromPercent = Math.round((1 - amount) * 100)
+/** Where each season starts in the year: halfway between its peak and the previous one. */
+function seasonStarts(): { name: SeasonName; start: number }[] {
+  return SEASON_KEYS.map((key, index) => {
+    const previous = SEASON_KEYS[(index + SEASON_KEYS.length - 1) % SEASON_KEYS.length]
+    if (!previous) throw new Error('SEASON_KEYS is empty')
+    const gap = (key.at - previous.at + 1) % 1
+    return { name: key.name, start: (previous.at + gap / 2) % 1 }
+  })
+}
+const SEASON_STARTS = seasonStarts()
+const SEASONS_BY_START = SEASON_STARTS.toSorted((one, two) => one.start - two.start)
+
+/** Eases a change in and out, so it never jerks at its ends. */
+const smoothStep = (x: number) => x * x * (3 - 2 * x)
+
+/** The season at a point in the year, changing to the next over `changeYears` centred on the boundary. */
+export function seasonStepAt(fraction: number, options: { changeYears: number }): SeasonStep {
+  const within = fraction - Math.floor(fraction)
+  const half = options.changeYears / 2
+  for (const [index, season] of SEASON_STARTS.entries()) {
+    const previous = SEASON_STARTS[(index + SEASON_STARTS.length - 1) % SEASON_STARTS.length]
+    if (!previous) continue
+    // How far past this season's start, wrapping round the year, between -0.5 and 0.5.
+    const past = ((within - season.start + 1.5) % 1) - 0.5
+    if (Math.abs(past) < half) {
+      return {
+        from: previous.name,
+        to: season.name,
+        amount: smoothStep((past + half) / (2 * half)),
+      }
+    }
+  }
+  // Before the first start in the year it is still the last season (winter) from the year before.
+  const current =
+    SEASONS_BY_START.findLast((season) => season.start <= within) ?? SEASONS_BY_START.at(-1)
+  if (!current) throw new Error('SEASON_KEYS is empty')
+  return { from: current.name, to: current.name, amount: 0 }
+}
+
+/** The scene's colours (sky, far, hill, ground) for a season step. */
+export function sceneColours(step: SeasonStep): Record<ScenePart, string> {
+  const percent = Math.round((1 - step.amount) * 100)
   const mix = (part: ScenePart) =>
-    `color-mix(in oklab, ${seasonColour(from.name, part)} ${fromPercent}%, ${seasonColour(to.name, part)})`
+    step.amount === 0
+      ? seasonColour(step.from, part)
+      : `color-mix(in oklab, ${seasonColour(step.from, part)} ${percent}%, ${seasonColour(step.to, part)})`
   return {
     'sky-top': mix('sky-top'),
     'sky-bottom': mix('sky-bottom'),
@@ -79,9 +109,11 @@ export function sceneColoursAt(fraction: number): Record<ScenePart, string> {
   }
 }
 
-/** How frosted the windows are, from 0 to 1: full in midwinter, none from spring to autumn. */
-export function frostAt(fraction: number): number {
-  return Math.max(0, Math.cos(2 * Math.PI * (fraction - WINTER_PEAK))) ** 2
+/** How much of the scene is winter: frost on the windows, ice on the river, snow on the path. */
+export function winterShare(step: SeasonStep): number {
+  const fromWinter = step.from === 'winter' ? 1 - step.amount : 0
+  const toWinter = step.to === 'winter' ? step.amount : 0
+  return fromWinter + toWinter
 }
 
 /** "Late autumn, 2026" for a decimal year. */

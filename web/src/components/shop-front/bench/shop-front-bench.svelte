@@ -23,7 +23,7 @@
     DEFAULT_BREEZE,
     DEFAULT_FOREGROUND,
     DEFAULT_PARALLAX,
-    DEFAULT_SCROLL_SEASONS,
+    DEFAULT_SEASONS,
     DEFAULT_TREES,
     type ShopLayer,
   } from '../shop-front.svelte'
@@ -31,9 +31,8 @@
   import { slotWidthOf } from '../shop-windows.ts'
 
   // Screens are given the api and the route's params; the workbench needs neither.
-  // EXPERIMENT: `seasons: 'scroll'` (bench/scroll-seasons-bench.svelte) makes the whole scene
-  // follow the middle of the screen; see scroll-seasons.ts.
-  let { seasons = 'place' }: Partial<ScreenProps> & { seasons?: 'place' | 'scroll' } = $props()
+  // Screens are given the api and the route's params; the workbench needs neither.
+  let _screen: Partial<ScreenProps> = $props()
 
   type Panes = 'one' | 'two'
   const PANES_OPTIONS = [
@@ -127,6 +126,9 @@
     treeScale: DEFAULT_TREES.scale,
     treeSpacing: DEFAULT_TREES.spacing,
     treeGaps: DEFAULT_TREES.gaps,
+    catchUpSeconds: DEFAULT_SEASONS.catchUpSeconds,
+    changeDays: DEFAULT_SEASONS.changeDays,
+    blossomShare: DEFAULT_SEASONS.blossomShare,
     breezeEvery: DEFAULT_BREEZE.everySeconds,
     breezeDegrees: DEFAULT_BREEZE.degrees,
   }
@@ -159,10 +161,9 @@
   let breezeEvery = $state(DEFAULTS.breezeEvery)
   let breezeDegrees = $state(DEFAULTS.breezeDegrees)
   let shopFront: ReturnType<typeof ShopFront> | undefined = $state()
-  let catchUpSeconds = $state(DEFAULT_SCROLL_SEASONS.catchUpSeconds)
-  let treeDays = $state(DEFAULT_SCROLL_SEASONS.treeDays)
-  let changeDays = $state(DEFAULT_SCROLL_SEASONS.changeDays)
-  let blossomShare = $state(DEFAULT_SCROLL_SEASONS.blossomShare)
+  let catchUpSeconds = $state(DEFAULTS.catchUpSeconds)
+  let changeDays = $state(DEFAULTS.changeDays)
+  let blossomShare = $state(DEFAULTS.blossomShare)
   let layers: Record<ShopLayer, boolean> = $state({
     sky: true,
     mountains: true,
@@ -270,6 +271,9 @@
       treeScale,
       treeSpacing,
       treeGaps,
+      catchUpSeconds,
+      changeDays,
+      blossomShare,
       breezeEvery,
       breezeDegrees,
     }
@@ -287,17 +291,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Yomogi&display=swap" />
 </svelte:head>
 
-<BenchLayout title={seasons === 'scroll' ? 'Seasons by scroll (experiment)' : 'Shop front and scenery'}>
+<BenchLayout title="Shop front and scenery">
   {#snippet controls()}
-    {#if seasons === 'scroll'}
-      <BenchGroup title="Seasons by scroll">
-        <p class="reading">The whole scene outside follows the date in the middle of the screen. Each season holds one look, then changes straight to the next.</p>
-        <RangeField label="scenery catches up over (0: at once)" bind:value={catchUpSeconds} min={0} max={3} step={0.1} unit="s" />
-        <RangeField label="trees turn early or late by up to" bind:value={treeDays} min={0} max={40} unit=" days" />
-        <RangeField label="a change of season takes" bind:value={changeDays} min={0} max={60} unit=" days" />
-        <RangeField label="trees that blossom pink in spring" bind:value={blossomShare} min={0} max={1} step={0.05} />
-      </BenchGroup>
-    {/if}
     <BenchGroup title="Windows">
       <RangeField label="windows a year" bind:value={windowsPerYear} min={1} max={8} />
       <RangeField label="wall between windows" bind:value={wallBetween} min={0} max={200} unit="px" />
@@ -342,7 +337,10 @@
 
     <BenchGroup title="Time and seasons">
       <RangeField label="position" bind:value={() => Math.round(offset), (value) => (offset = value)} min={0} max={Math.round(maxOffset)} unit="px" />
-      <p class="reading">Middle of the screen: {seasonLine(middleYear)}</p>
+      <p class="reading">Middle of the screen: {seasonLine(middleYear)}. The whole scene outside shows its season; each season holds one look, then changes straight to the next.</p>
+      <RangeField label="scenery catches up over (0: at once)" bind:value={catchUpSeconds} min={0} max={3} step={0.1} unit="s" />
+      <RangeField label="a change of season takes" bind:value={changeDays} min={0} max={60} unit=" days" />
+      <RangeField label="trees that blossom pink in spring" bind:value={blossomShare} min={0} max={1} step={0.05} />
       <div class="buttons">
         {#each SEASON_KEYS as key (key.name)}
           <button type="button" onclick={() => glideToMiddle(Math.floor(middleYear) + key.at)}>{key.name}</button>
@@ -389,8 +387,7 @@
         breeze={{ everySeconds: breezeEvery, degrees: breezeDegrees }}
         {layers}
         {reduceMotion}
-        {seasons}
-        scrollSeasons={{ catchUpSeconds, treeDays, changeDays, blossomShare }}
+        seasons={{ catchUpSeconds, changeDays, blossomShare }}
       />
       <p class="season-line">{seasonLine(middleYear)}</p>
       {#if showCase}

@@ -35,8 +35,4 @@ export const SCREEN_ROUTES: ScreenRoute[] = [
     pattern: '/workbench/shop-front',
     load: () => import('../components/shop-front/bench/shop-front-bench.svelte'),
   },
-  {
-    pattern: '/workbench/shop-front/scroll-seasons',
-    load: () => import('../components/shop-front/bench/scroll-seasons-bench.svelte'),
-  },
 ]

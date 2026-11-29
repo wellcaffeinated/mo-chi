@@ -61,8 +61,10 @@ There are two views of the same shop, switched at the top: **journey** and **bas
    (shop-door curtain) with the year on it. Through the windows: sky, far mountains,
    hills, ground and trees, then nearer still a river and a path (which show mostly when
    the case is lowered for "all"), layered for parallax. The river takes a little of the
-   sky's colour and freezes in winter; the path is sandy, under snow in winter. Trees bud
-   (bare branches with little green buds) from late February to mid April, then blossom. Each window has faint reflections and
+   sky's colour and freezes in winter; the path is sandy, under snow in winter. Trees are
+   bare and snowy in winter; in spring they bud (little dark green buds on bare branches),
+   and about one in five has pink cherry blossoms on its bare branches instead; in summer
+   they are green; in autumn each has one of three autumn colours. Each window has faint reflections and
    frost in its corners in winter; the snow,
    petals, seeds and leaves fall only behind the glass.
 3. **Counter top.** Empty while the case has shelves. In "all" mode every mochi sits here.
@@ -87,8 +89,8 @@ There are two views of the same shop, switched at the top: **journey** and **bas
   The land outside is further away, so it moves more slowly (parallax): the ground and
   trees at about two thirds of the speed (Jasper, 2026-11-28: they are outside, not on the
   windows' layer), the hills slower and the mountains slowest. Every layer shows the same
-  date in the middle of the screen. The sky, the
-  hills' colour and the weather follow the season at the middle of the screen.
+  date in the middle of the screen, and the whole scene outside shows that date's season
+  (see "One season at a time").
 - **Swipe up and down on the glass: roll the shelves.** Only the shelves move; the scene
   stays put. They roll on a pulley, like a paternoster: the top shelf goes round to the
   back of the case under the cornice while the next one comes round from the back above
@@ -237,11 +239,16 @@ These came out of many rounds of feedback (sketches L to X in
 - **The shelves' name tags hang the same way** (Jasper, 2026-11-28): name tags on the same
   hay-coloured thread from a pin at the top of each shelf, swinging with the wind a little out of step
   with each other. Both use `web/src/components/hanging-sign.svelte`.
-- **Two kinds of seasonal colour** (under review: the experiment at
-  `/workbench/shop-front/scroll-seasons` has everything follow the middle of the screen
-  instead, 2026-11-28). The ground and the trees are coloured by their own
-  date, so a scroll shows the seasons laid out along the years. The sky, hills and weather
-  follow the date at the middle of the screen and blend smoothly between seasons.
+- **One season at a time** (Jasper, 2026-11-28, replacing "two kinds of seasonal colour",
+  where the ground and trees kept their own dates and a scroll showed bands of seasons).
+  The whole scene outside (sky, hills, ground, trees, river, path, frost, weather) shows
+  the season at the middle of the screen. Each season holds one look for its whole length
+  and then changes straight to the next over a short crossfade (about two weeks of
+  scroll), with no in-between states: no pink stage between spring and summer, and every
+  tree changes together, so trees in two seasons never stand side by side. The scenery's
+  date follows the scroll about half a second behind, so a fast flick glides through the
+  seasons instead of strobing. See `web/src/lib/seasons.ts` and
+  `web/src/components/shop-front/tree-seasons.ts`.
 - **The pulley is smooth.** A shelf rounding a pulley moves a quarter turn back into the
   case, rising (or falling) at first at the same speed as the flat shelves, so nothing
   jumps at the hand-over; it shades and fades as it goes back. See `shelfPose` in
@@ -330,6 +337,7 @@ the app's: colour now comes from valence, not mood names. The sketch is one self
 HTML file; read it rather than copying it wholesale.
 Useful parts: `createJourney` (time strips, shelves, highlight, gestures), `shelfPose` (the
 rotisserie), `windowImages` and `sizeWindows` (the moving windows), `createBaskets` and
-`createPile` (basket physics), `createWeather`, `sceneColoursAt` and `SEASON_KEYS`
+`createPile` (basket physics), `createWeather`, `sceneColoursAt` (superseded by the app's
+one-season-at-a-time `lib/seasons.ts`) and `SEASON_KEYS`
 (seasons), `mochiHtml`, `FLAVOUR_FOR_MOOD` and `SQUAT_FOR_FEELING` (the mochi). Earlier
 sketches show the path here; [progress.md](progress.md) lists them.

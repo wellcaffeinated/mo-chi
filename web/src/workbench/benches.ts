@@ -23,9 +23,4 @@ export const BENCHES: readonly Bench[] = [
     summary:
       'The wall with its row of windows, and the seasons outside moving at their own speeds.',
   },
-  {
-    path: '/workbench/shop-front/scroll-seasons',
-    name: 'Seasons by scroll (experiment)',
-    summary: 'The shop front with the whole scene outside following the middle of the screen.',
-  },
 ]

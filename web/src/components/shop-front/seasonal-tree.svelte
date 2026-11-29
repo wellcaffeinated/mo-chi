@@ -1,7 +1,7 @@
 <script lang="ts">
-  // EXPERIMENT, see scroll-seasons.ts: one tree whose parts come and go with the season.
+  // One tree whose parts come and go with the season (tree-seasons.ts).
   // The crown sits over the bare branches and grows in from the middle; buds and snow fade.
-  import type { SeasonalTreeLook } from './scroll-seasons.ts'
+  import type { SeasonalTreeLook } from './tree-seasons.ts'
 
   let { look }: { look: SeasonalTreeLook } = $props()
 
