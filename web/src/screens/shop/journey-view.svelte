@@ -164,8 +164,10 @@
   $effect(() => {
     caseTop = lowered ? layout.loweredCaseTop : layout.shelvedCaseTop
   })
+  // The journey opens with today left of the middle so the curtain shows; past today the season
+  // line stays on today, as the add-a-mochi bench has it, rather than naming a season to come.
   $effect(() => {
-    middleYear = Math.max(firstYear, track.yearAt(offset + viewWidth / 2))
+    middleYear = Math.min(todayYear, Math.max(firstYear, track.yearAt(offset + viewWidth / 2)))
   })
 
   // ---- the start on today, and the track growing backwards ----
