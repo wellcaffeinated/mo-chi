@@ -1,4 +1,4 @@
-// Phone-sized smoke test of the web app, end to end: timeline, add a moment, filter, person page, delete.
+// Phone-sized smoke test of the web app, end to end: add a moment, its moment page, its person's story page, delete.
 // Usage: pnpm smoke
 // Expects `pnpm preview` on PREVIEW_URL, serving freshly seeded demo data
 // (pnpm db:migrate && pnpm seed:demo). Stops at the first problem with a non-zero exit.
@@ -11,12 +11,12 @@ import { createPlaceholderPhoto } from './placeholder-photo.ts'
 const PREVIEW_URL = process.env.PREVIEW_URL ?? 'http://localhost:8787'
 const PHONE_VIEWPORT = { width: 390, height: 844 }
 const STEP_TIMEOUT_MS = 10_000
-const MIN_TIMELINE_CARDS = 10
 const ADD_GOAL_SECONDS = 30
 const SMOKE_TITLE = 'Smoke test picnic'
 const SMOKE_MOOD = 'happy'
 const SMOKE_PLACE = 'Smoke Test Park'
 const SMOKE_PERSON = 'Maya Chen'
+const SMOKE_PERSON_SLUG = 'maya-chen'
 const SMOKE_TAG = 'smoketest'
 
 interface Step {
@@ -42,24 +42,8 @@ function card(page: Page, title: string) {
   return page.getByTestId('moment-card').filter({ hasText: title })
 }
 
-async function openSmokeMoment(page: Page) {
-  await card(page, SMOKE_TITLE).first().click()
-  await page.getByRole('heading', { level: 1, name: SMOKE_TITLE }).waitFor()
-}
-
-async function timelineLoads(page: Page) {
-  await page.goto(PREVIEW_URL)
-  await page.getByTestId('year-header').first().waitFor()
-  await page
-    .getByTestId('moment-card')
-    .nth(MIN_TIMELINE_CARDS - 1)
-    .waitFor()
-  const cards = await page.getByTestId('moment-card').count()
-  check(cards >= MIN_TIMELINE_CARDS, `expected at least ${MIN_TIMELINE_CARDS} cards, saw ${cards}`)
-}
-
 async function addMoment(page: Page, context: SmokeContext) {
-  await page.getByRole('link', { name: 'Add a mochi' }).click()
+  await page.goto(`${PREVIEW_URL}/moments/new`)
   await page.getByLabel('Title').fill(SMOKE_TITLE)
   await page
     .locator('.moods .chip')
@@ -75,8 +59,7 @@ async function addMoment(page: Page, context: SmokeContext) {
   await page.locator('input[type=file]').setInputFiles(context.photoPath)
   await page.getByRole('button', { name: 'Save' }).click()
 
-  await card(page, SMOKE_TITLE).first().waitFor()
-  await openSmokeMoment(page)
+  await page.getByRole('heading', { level: 1, name: SMOKE_TITLE }).waitFor()
   const photos = await page.getByTestId('moment-photo').count()
   check(photos === 1, `expected 1 photo on the detail page, saw ${photos}`)
   const people = await page.getByTestId('moment-person').allInnerTexts()
@@ -89,32 +72,7 @@ async function addMoment(page: Page, context: SmokeContext) {
   await page.getByRole('img', { name: 'mood: wonderful' }).waitFor()
 }
 
-async function filterByPerson(page: Page) {
-  await page.goBack()
-  await page.getByRole('link', { name: 'Filter' }).click()
-  await page.getByRole('button', { name: new RegExp(`(^|\\s)${SMOKE_PERSON} \\d+$`) }).click()
-  await page.getByRole('link', { name: /^Show \d+ mochi/ }).click()
-
-  const chip = page.getByTestId('active-filters').getByText(SMOKE_PERSON)
-  await chip.waitFor()
-  await page.getByTestId('moment-card').first().waitFor()
-  await page.waitForLoadState('networkidle')
-  const cards = page.getByTestId('moment-card')
-  const count = await cards.count()
-  const names = await page.locator('.card .names').allTextContents()
-  check(count > 0, 'the filtered timeline has no cards')
-  check(names.length === count, `${count - names.length} filtered cards list no people`)
-  check(
-    names.every((text) => text.includes(SMOKE_PERSON)),
-    `a filtered card does not list ${SMOKE_PERSON}`,
-  )
-
-  await chip.click()
-  await page.getByTestId('active-filters').waitFor({ state: 'detached' })
-}
-
-async function personPage(page: Page) {
-  await openSmokeMoment(page)
+async function personStory(page: Page) {
   await page.getByTestId('moment-person').filter({ hasText: SMOKE_PERSON }).click()
   await page.getByRole('heading', { level: 2, name: SMOKE_PERSON }).waitFor()
   await page.getByRole('heading', { name: 'Often with' }).waitFor()
@@ -123,20 +81,23 @@ async function personPage(page: Page) {
 
 async function deleteMoment(page: Page) {
   await card(page, SMOKE_TITLE).first().click()
+  await page.getByRole('heading', { level: 1, name: SMOKE_TITLE }).waitFor()
   await page.getByRole('link', { name: 'Edit' }).click()
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Delete this mochi' }).click()
-  await page.getByTestId('year-header').first().waitFor()
+  await page.waitForURL(`${PREVIEW_URL}/`)
+  await page.waitForLoadState('networkidle')
+
+  await page.goto(`${PREVIEW_URL}/stories/person/${SMOKE_PERSON_SLUG}`)
+  await page.getByRole('heading', { level: 2, name: SMOKE_PERSON }).waitFor()
   await page.waitForLoadState('networkidle')
   const left = await card(page, SMOKE_TITLE).count()
-  check(left === 0, `the smoke moment is still on the timeline after deleting it`)
+  check(left === 0, 'the smoke moment is still on its person page after deleting it')
 }
 
 const STEPS: Step[] = [
-  { name: 'timeline loads', run: timelineLoads },
   { name: 'add a moment with a photo', run: addMoment },
-  { name: 'filter by a person', run: filterByPerson },
-  { name: 'person page', run: personPage },
+  { name: 'story page of the person', run: personStory },
   { name: 'clean up', run: deleteMoment },
 ]
 

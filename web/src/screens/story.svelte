@@ -3,7 +3,6 @@
   import Avatar from '../components/avatar.svelte'
   import Chip from '../components/chip.svelte'
   import MomentCard from '../components/moment-card.svelte'
-  import TabBar from '../components/tab-bar.svelte'
   import TopBar from '../components/top-bar.svelte'
   import type { NamedKind, Story } from '../lib/api.ts'
   import { displayDate } from '../lib/moment-dates.ts'
@@ -155,13 +154,12 @@
   {/if}
 </main>
 
-<TabBar />
 
 <style>
   main {
     max-width: 640px;
     margin: 0 auto;
-    padding: 0 var(--space-4) calc(var(--tab-height) + var(--space-5) + env(safe-area-inset-bottom));
+    padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
