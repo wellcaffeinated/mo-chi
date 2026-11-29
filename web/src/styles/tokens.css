@@ -307,6 +307,8 @@
      0.288 = 0.872 (hhea table). Riff-css uses the capital height here, which only works for
      fonts that centre their capitals. Re-measure it if the font changes. */
   --add-note-ascent-minus-descent: 0.872;
+  --add-photo-size: 72px;
+  --add-photo-bg: var(--add-chip-bg);
   /* The + button the slip comes from, until the app bar has its own. */
   --add-plus-size: 44px;
   --add-plus-bg: var(--ivory-light);

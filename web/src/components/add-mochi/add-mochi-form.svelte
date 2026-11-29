@@ -5,8 +5,10 @@
   // of sky at its sides leaves too little room to write, and the keyboard takes half of it).
   //
   // It takes what it can suggest (moods with their valences, people, places, tags) as props
-  // and hands the finished draft to `onsubmit`; nothing here talks to the API.
+  // and hands the finished draft to `onsubmit`; nothing here talks to the API. Photos are
+  // picked and shrunk here, and handed in ready with the draft; saving them is the caller's.
   import { tick, untrack } from 'svelte'
+  import { resizePhoto } from '../../lib/photo-resize.ts'
   import { moodColour } from '../../lib/mood-colours.ts'
   import { chipMoods, flavourLabel, moodFace } from '../../lib/moods.ts'
   import CalendarField from '../form/calendar-field.svelte'
@@ -20,8 +22,11 @@
     type MochiDraft,
     precisionOf,
     problemsWith,
+    replacePhoto,
+    withoutPhoto,
     withPrecision,
   } from './mochi-draft.ts'
+  import { preparePhoto, type ResizePhoto } from './prepare-photo.ts'
   import type { Suggestions } from './suggestions.ts'
   import { valenceLookup } from './suggestions.ts'
   import { dayFrom, whenInWords } from './when-words.ts'
@@ -37,8 +42,8 @@
     leaving?: boolean
     onsubmit: (draft: MochiDraft) => void
     oncancel: () => void
-    /** The photos button; the bench has no upload. */
-    onaddphotos?: () => void
+    /** Shrinks a picked photo; the bench swaps it to show "preparing" and a failure. */
+    resize?: ResizePhoto
   }
 
   let {
@@ -49,7 +54,7 @@
     leaving = false,
     onsubmit,
     oncancel,
-    onaddphotos,
+    resize = resizePhoto,
   }: Props = $props()
 
   type When = 'today' | 'yesterday' | 'day' | 'month' | 'year'
@@ -68,6 +73,7 @@
     moods: [...untouched.moods],
     people: [...untouched.people],
     tags: [...untouched.tags],
+    photos: [...untouched.photos],
   })
   let when = $state<When>(untrack(() => whenOf(untouched.date)))
   let asking = $state(false)
@@ -77,6 +83,7 @@
   let calendar: ReturnType<typeof CalendarField> | undefined = $state()
   let keepWriting: HTMLButtonElement | undefined = $state()
   let preview: ReturnType<typeof Mochi> | undefined = $state()
+  let photoInput: HTMLInputElement | undefined = $state()
 
   const todayDate = $derived(dayFrom(today, 0))
   const valenceOf = $derived(valenceLookup(suggestions.moods))
@@ -88,6 +95,7 @@
   const previewLabel = $derived(flavourLabel(moodFace(felt)))
   const wordsForWhen = $derived(whenInWords(draft.date, today))
   const problemFor = (field: DraftField) => problems.find((problem) => problem.field === field)
+  const failedPhotos = $derived(draft.photos.filter((photo) => photo.status === 'failed'))
 
   function whenOf(date: string): When {
     const precision = precisionOf(date)
@@ -132,6 +140,52 @@
   }
 
 
+  // ---- photos ----
+
+  let photoCount = 0
+  // One photo is shrunk at a time: decoding several phone originals at once is heavy.
+  let preparing: Promise<void> = Promise.resolve()
+  let gone = false
+
+  function pickPhotos(event: Event & { currentTarget: HTMLInputElement }) {
+    const input = event.currentTarget
+    const files = [...(input.files ?? [])]
+    // So picking the same file again (after removing it) still counts as a change.
+    input.value = ''
+    for (const file of files) {
+      photoCount += 1
+      const id = `photo-${photoCount}`
+      draft.photos = [...draft.photos, { status: 'preparing', id, filename: file.name }]
+      preparing = preparing.then(() => prepare(file, id))
+    }
+  }
+
+  async function prepare(file: File, id: string) {
+    const photo = await preparePhoto(file, { id, resize, createPreviewUrl: URL.createObjectURL })
+    // Taken off, or the slip put away, while it was being shrunk: nobody wants the picture.
+    if (gone || !draft.photos.some((onSlip) => onSlip.id === id)) {
+      if (photo.status === 'ready') URL.revokeObjectURL(photo.previewUrl)
+      return
+    }
+    draft.photos = replacePhoto(draft.photos, photo)
+  }
+
+  function removePhoto(id: string) {
+    const photo = draft.photos.find((onSlip) => onSlip.id === id)
+    if (photo?.status === 'ready') URL.revokeObjectURL(photo.previewUrl)
+    draft.photos = withoutPhoto(draft.photos, id)
+  }
+
+  // A slip put away lets its pictures go. A slip handed in passes them on with the draft: the
+  // caller shows them and revokes them when it is done.
+  $effect(() => () => {
+    gone = true
+    if (submitted) return
+    for (const photo of draft.photos) {
+      if (photo.status === 'ready') URL.revokeObjectURL(photo.previewUrl)
+    }
+  })
+
   // The preview gives a little jiggle when what it feels changes (never the first time).
   let shownFeeling: string | undefined
   $effect(() => {
@@ -155,6 +209,7 @@
     const first = problems[0]
     if (first) {
       if (first.field === 'title') titleInput?.focus()
+      else if (first.field === 'photos') photoInput?.focus()
       else calendar?.focus()
       return
     }
@@ -299,9 +354,40 @@
 
       <div class="field">
         <span class="label">Photos</span>
-        <div class="photos">
-          <button type="button" class="photo-slot" onclick={() => onaddphotos?.()}>+ photo</button>
-        </div>
+        <ul class="photos">
+          {#each draft.photos as photo (photo.id)}
+            <li class="photo" data-status={photo.status}>
+              {#if photo.status === 'ready'}
+                <img src={photo.previewUrl} alt={photo.filename} />
+              {:else if photo.status === 'preparing'}
+                <span class="photo-state" role="status">preparing</span>
+              {:else}
+                <span class="photo-state" aria-hidden="true">!</span>
+              {/if}
+              <button type="button" class="photo-remove" aria-label="Remove photo" onclick={() => removePhoto(photo.id)}>×</button>
+            </li>
+          {/each}
+          <!-- A real file input behind the button, so iPhone Safari offers the photo library and the camera. -->
+          <li class="photo-add">
+            <label class="photo-slot">
+              + photo
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                class="photo-input"
+                bind:this={photoInput}
+                onchange={pickPhotos}
+              />
+            </label>
+          </li>
+        </ul>
+        {#each failedPhotos as photo (photo.id)}
+          <p class="problem" role="status">{photo.filename}: {photo.status === 'failed' ? photo.problem : ''}</p>
+        {/each}
+        {#if problemFor('photos')}
+          <p class="problem" role="alert">{problemFor('photos')?.message}</p>
+        {/if}
       </div>
 
       <div class="tear" aria-hidden="true"></div>
@@ -565,14 +651,88 @@
     text-align: center;
   }
 
+  /* The pictures wrap onto more rows on a narrow phone; the button comes last. */
   .photos {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .photo,
+  .photo-slot {
+    width: var(--add-photo-size);
+    height: var(--add-photo-size);
+  }
+
+  .photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-photo);
+    background: var(--add-photo-bg);
+    box-shadow: 0 0 0 1px var(--add-slip-rule);
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+
+  .photo-state {
+    font-family: var(--font-hand);
+    font-size: 14px;
+    color: var(--add-slip-label);
+  }
+
+  .photo[data-status='preparing'] .photo-state {
+    animation: preparing 1.2s ease-in-out infinite alternate;
+  }
+
+  .photo[data-status='failed'] {
+    box-shadow: 0 0 0 1.5px var(--add-error);
+  }
+
+  .photo[data-status='failed'] .photo-state {
+    font-size: 26px;
+    color: var(--add-error);
+  }
+
+  /* On the corner, with a bigger touch area than it looks. */
+  .photo-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--add-slip-rule);
+    border-radius: 50%;
+    background: var(--add-slip-paper);
+    color: var(--add-slip-label);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .photo-remove::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+
+  .photo-add {
+    display: contents;
   }
 
   .photo-slot {
-    width: 72px;
-    height: 72px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
     border: 1.5px dashed var(--add-slip-rule);
     border-radius: var(--radius-photo);
     background: none;
@@ -580,6 +740,22 @@
     font-family: var(--font-hand);
     font-size: 15px;
     cursor: pointer;
+  }
+
+  /* Hidden to the eye, but still the thing the keyboard and screen readers reach. */
+  .photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes preparing {
+    from {
+      opacity: 0.4;
+    }
   }
 
   /* A perforated line, as on a tear-off slip. */
@@ -641,7 +817,8 @@
   .close:focus-visible,
   .plain:focus-visible,
   .submit:focus-visible,
-  .photo-slot:focus-visible {
+  .photo-remove:focus-visible,
+  .photo-slot:focus-within {
     outline: 2px solid var(--add-chip-on-edge);
     outline-offset: 2px;
   }
@@ -724,7 +901,8 @@
 
   /* Reduced motion: the slip is simply there, and simply gone. */
   .sheet[data-reduced] .slip,
-  .sheet[data-reduced] .scrim {
+  .sheet[data-reduced] .scrim,
+  .sheet[data-reduced] .photo-state {
     animation: none;
   }
 
@@ -734,7 +912,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sheet .slip,
-    .sheet .scrim {
+    .sheet .scrim,
+    .sheet .photo-state {
       animation: none;
     }
   }
