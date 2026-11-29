@@ -239,8 +239,8 @@ These came out of many rounds of feedback (sketches L to X in
   with "still to come" on a small paper sign hung on it by a hay-coloured thread, tied at the sign's
   top corners and hanging from one steel pin in the middle (Jasper, 2026-11-28; it replaced
   the sketch's pencil case on blank silk). Moving through time is wind: the curtain leans
-  with it and settles, and the sign swings about its pin. The past fades in from blank
-  silk on the left.
+  with it and settles, and the sign swings about its pin. Before the first year the case is
+  simply empty: the sketch's fade from blank silk over it is gone (Jasper, 2026-11-28).
 - **The shelves' name tags hang the same way** (Jasper, 2026-11-28): name tags on the same
   hay-coloured thread from a pin at the top of each shelf, swinging with the wind a little out of step
   with each other. Both use `web/src/components/hanging-sign.svelte`.

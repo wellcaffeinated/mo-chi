@@ -92,7 +92,6 @@
   // they don't swing in step.
   const SIGN_SWING_PER_SWAY = 1.6
   const TAG_SWING_SPREAD = 0.18
-  const PAST_SILK_GAP_PX = 20
 
   let viewWidth = $state(390)
   const shape = $derived({ visibleShelves, shelfHeight, depth: pulleyDepth })
@@ -425,10 +424,6 @@
   <div class="plinth">
     {@render plinth?.()}
   </div>
-
-  <div class="edges" style:width={`${track.width}px`}>
-    <div class="past-silk" style:width={`${leadIn - PAST_SILK_GAP_PX}px`}></div>
-  </div>
 </div>
 
 <style>
@@ -632,26 +627,6 @@
     border-top: 2px solid var(--metal);
     background: linear-gradient(var(--case-body-light), var(--case-body) 40%);
     box-shadow: inset 0 3px 0 -1px var(--metal-dark);
-  }
-
-  /* The past fades in from blank silk on the left. It stops at the plinth: the ruler there
-     shows every year and stays put, so nothing should cover it. */
-  .edges {
-    position: absolute;
-    z-index: 7;
-    top: 0;
-    bottom: var(--case-plinth-height);
-    left: 0;
-    translate: calc(-1 * var(--case-offset)) 0;
-    pointer-events: none;
-  }
-
-  .past-silk {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    background: linear-gradient(90deg, var(--silk) 50%, transparent);
   }
 
   /* Past today a curtain hangs inside the glass, from under the cornice to the plinth,
