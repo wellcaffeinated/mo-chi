@@ -18,7 +18,7 @@
   import BasketWall, { type WallBasket } from '../../basket-wall/basket-wall.svelte'
   import { DEMO_MOMENTS, type DemoMoment } from '../../display-case/bench/demo-moments.ts'
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
-  import DisplayCase, { DEFAULT_SNAP } from '../../display-case/display-case.svelte'
+  import DisplayCase, { CORNICE_HEIGHT, DEFAULT_SNAP, LOWERED_CORNICE_HEIGHT } from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
   import MochiPile from '../../mochi-pile/mochi-pile.svelte'
   import ShopFront from '../../shop-front/shop-front.svelte'
@@ -45,7 +45,7 @@
 
   // The scene and the case as the add-a-mochi bench has them (Jasper's tuning, 2026-11-28).
   const SCENE_HEIGHT = 720
-  const CASE = { cornice: 64, plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
+  const CASE = { plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
   const LEAD_IN = 170
   const STILL_TO_COME = 360
   const NUDGE = { within: 26, by: 24 }
@@ -126,8 +126,8 @@
     })),
   )
 
-  const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
-  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice
+  const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CORNICE_HEIGHT - CASE.visibleShelves * CASE.shelfHeight
+  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - LOWERED_CORNICE_HEIGHT
   let controlsHeight = $state(130)
   const windows = $derived({
     perYear: WINDOWS_PER_YEAR,

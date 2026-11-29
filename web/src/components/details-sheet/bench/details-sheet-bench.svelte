@@ -17,7 +17,7 @@
   import { DEFAULT_BASKET_WIDTH, DEFAULT_HEAP } from '../../basket/basket.svelte'
   import { DEMO_MOMENTS } from '../../display-case/bench/demo-moments.ts'
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
-  import DisplayCase from '../../display-case/display-case.svelte'
+  import DisplayCase, { CORNICE_HEIGHT, LOWERED_CORNICE_HEIGHT } from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
   import ShopFront from '../../shop-front/shop-front.svelte'
   import { slotWidthOf } from '../../shop-front/shop-windows.ts'
@@ -47,7 +47,7 @@
 
   // The scene and the case as the other benches have them.
   const SCENE_HEIGHT = 720
-  const CASE = { cornice: 64, plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
+  const CASE = { plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
   const LEAD_IN = 170
   const STILL_TO_COME = 360
   const TODAY_FROM_LEFT = 160
@@ -65,7 +65,7 @@
   const SHEET_GAP_ABOVE_CASE = 12
   const SHEET_PIN_TOP = 48
   const SHEET_THREAD_HEIGHT = 24
-  const CASE_TOP = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
+  const CASE_TOP = SCENE_HEIGHT - CASE.plinth - CORNICE_HEIGHT - CASE.visibleShelves * CASE.shelfHeight
 
   const DEFAULTS = {
     top: SHEET_PIN_TOP,
@@ -103,7 +103,7 @@
   const firstYear = Math.floor(Math.min(...DEMO_MOMENTS.map((moment) => decimalYear(moment.date))))
   const track = createTimeTrack({ firstYear, today: decimalYearOf(new Date()), yearWidth: CASE.yearWidth, leadIn: LEAD_IN, stillToCome: STILL_TO_COME })
   const shelvedCaseTop = CASE_TOP
-  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice
+  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - LOWERED_CORNICE_HEIGHT
   const windows = {
     perYear: WINDOWS.perYear,
     top: WINDOWS.top,

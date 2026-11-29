@@ -174,7 +174,8 @@
     }))
   })
   const counterMochi = DEMO_MOMENTS.map(toCaseMochi)
-  const floating = $derived(highlightMatches(highlight, DEMO_MOMENTS))
+  // Lowered for "all", the case has no highlight controls, so nothing floats.
+  const floating = $derived(grouping === 'all' ? null : highlightMatches(highlight, DEMO_MOMENTS))
   const rulerMochi: RulerMochi[] = DEMO_MOMENTS.map((moment) => ({
     id: moment.id,
     year: decimalYear(moment.date),
@@ -388,7 +389,7 @@
       {#if selected}Tapped: {selected.title} ({selected.date}).{/if}
     </p>
     {#if grouping === 'all'}
-      <p class="reading">In "all" mode the mochi pile up on the counter where moments are close in time (tune it on the mochi pile bench).</p>
+      <p class="reading">In "all" mode nothing is highlighted, so the cornice is a slim rail with no controls, and the mochi pile up on the counter just above it where moments are close in time (tune the piles on the mochi pile bench).</p>
     {/if}
   </section>
 </BenchLayout>

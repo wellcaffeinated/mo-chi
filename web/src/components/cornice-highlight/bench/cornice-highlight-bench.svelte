@@ -15,7 +15,6 @@
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
   import DisplayCase from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
-  import Mochi from '../../mochi/mochi.svelte'
   import PlinthRuler, { type RulerMochi } from '../../plinth-ruler/plinth-ruler.svelte'
   import CorniceHighlight from '../cornice-highlight.svelte'
   import { type Highlight, highlightMatches } from '../highlight.ts'
@@ -23,12 +22,12 @@
   // Screens are given the api and the route's params; the workbench needs neither.
   let _screen: Partial<ScreenProps> = $props()
 
-  type Grouping = 'all' | Exclude<GroupKind, 'moods'>
+  // No "all": the case lowered for it has no highlight controls (Jasper, 2026-11-29).
+  type Grouping = Exclude<GroupKind, 'moods'>
   const GROUPING_OPTIONS = [
     { value: 'tags', label: 'tags' },
     { value: 'people', label: 'people' },
     { value: 'places', label: 'places' },
-    { value: 'all', label: 'all (case lowered)' },
   ] as const satisfies readonly { value: Grouping; label: string }[]
   type SceneWidth = 'phone' | 'small-phone' | 'wide'
   const SCENE_OPTIONS = [
@@ -45,7 +44,6 @@
   ] as const satisfies readonly { value: MotionPreference; label: string }[]
   const LONG_NAME_TAIL = ' from the long summer by the lake'
   const CASE = { yearWidth: 1800, visibleShelves: 4, shelfHeight: 70, mochiSize: 38 }
-  const COUNTER_MOCHI_SIZE = 42
   const LEAD_IN = 170
   const STILL_TO_COME = 360
   const TODAY_FROM_LEFT = 160
@@ -82,18 +80,13 @@
   const toCaseMochi = (moment: DemoMoment) => ({ id: moment.id, moods: moment.moods, label: `a mochi: ${moment.title}` })
 
   const shelves: CaseShelfData[] = $derived(
-    grouping === 'all'
-      ? []
-      : groupMoments(grouping, moments).map((group) => ({
-          key: group.key,
-          label: group.label,
-          count: group.moments.length,
-          isNone: group.isNone,
-          spots: placeAlongShelf(group.moments.map(toCaseMochi), { xOf: xOfMochi, nudgeWithin: NUDGE.within, nudgeBy: NUDGE.by }),
-        })),
-  )
-  const counterSpots = $derived(
-    grouping === 'all' ? placeAlongShelf(moments.map(toCaseMochi), { xOf: xOfMochi, nudgeWithin: NUDGE.within, nudgeBy: NUDGE.by }) : [],
+    groupMoments(grouping, moments).map((group) => ({
+      key: group.key,
+      label: group.label,
+      count: group.moments.length,
+      isNone: group.isNone,
+      spots: placeAlongShelf(group.moments.map(toCaseMochi), { xOf: xOfMochi, nudgeWithin: NUDGE.within, nudgeBy: NUDGE.by }),
+    })),
   )
   const matches = $derived(highlightMatches(highlight, moments))
   const rulerMochi: RulerMochi[] = $derived(
@@ -198,7 +191,6 @@
           bind:roll
           {shelves}
           {track}
-          lowered={grouping === 'all'}
           visibleShelves={CASE.visibleShelves}
           shelfHeight={CASE.shelfHeight}
           {reduceMotion}
@@ -218,20 +210,6 @@
               onstep={rollToMochi}
               {reduceMotion}
             />
-          {/snippet}
-          {#snippet counter()}
-            {#each counterSpots as spot (spot.item.id)}
-              <div class="counter-spot" style:left={`${spot.x}px`}>
-                <Mochi
-                  moods={spot.item.moods}
-                  seed={spot.item.id}
-                  size={COUNTER_MOCHI_SIZE}
-                  {reduceMotion}
-                  pose={spot.item.id === selectedId ? 'selected' : matches === null ? 'resting' : matches.has(spot.item.id) ? 'floating' : 'dimmed'}
-                  onselect={() => (selectedId = spot.item.id)}
-                />
-              </div>
-            {/each}
           {/snippet}
         </DisplayCase>
       </div>
@@ -300,11 +278,5 @@
     left: 0;
     right: 0;
     bottom: 0;
-  }
-
-  .counter-spot {
-    position: absolute;
-    bottom: 0;
-    translate: -50% 0;
   }
 </style>

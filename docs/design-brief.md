@@ -73,7 +73,8 @@ There are two views of the same shop, switched at the top: **journey** and **bas
 3. **Counter top.** Empty while the case has shelves. In "all" mode every mochi sits here.
 4. **Cornice (the case's top rail).** Ivory with steel (was black lacquer with gold). It holds the highlight
    controls in two rows: what to highlight by (moods, people, places, tags), then which
-   one ("sad", "Sam"), each with a count.
+   one ("sad", "Sam"), each with a count. In "all" mode there is no highlighting, so the
+   cornice slims to a rail with no controls and the counter sits lower (Jasper, 2026-11-29).
 5. **Glass case with shelves.** One shelf per group, four in view, 70 px high, a year 1800 px wide (Jasper, 2026-11-28; the sketch had three, 80 px and 900 px, then 1200 px). Year posts run
    through the case, and the small supports under each shelf mark the start of every
    month, so a month is the stretch between two supports (150 px, room for three mochi).
@@ -104,6 +105,8 @@ There are two views of the same shop, switched at the top: **journey** and **bas
   first and the "none" group ("no tag", "just me", "no place") last. A moment sits on
   every shelf it belongs to. **All** lowers the case down onto its base, the shelves
   disappear and every mochi sits on the counter, piled where moments are close in time.
+  Nothing is highlighted in "all" mode: the cornice slims to a rail without the highlight
+  controls, so the counter and its piles sit lower (Jasper, 2026-11-29).
 - **Highlight**: pick a kind, then a value. Matching mochi rise and float gently above
   their own shelf with a soft shadow below them, and the rest dim. Floating mochi hover
   calmly: no idle motions while they float (Jasper, 2026-11-28); a tap still plays its tap

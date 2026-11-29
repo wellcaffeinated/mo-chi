@@ -9,13 +9,26 @@
   }
 
   export const DEFAULT_SNAP: SnapSettings = { enabled: true, flick: 4, durationMs: 260 }
+
+  /** The cornice holds the highlight controls, px. */
+  export const CORNICE_HEIGHT = 64
+  /**
+   * Lowered for "all", nothing is highlighted, so the cornice is a slim rail with no controls
+   * and the mochi on the counter sit lower (Jasper, 2026-11-29), px.
+   */
+  export const LOWERED_CORNICE_HEIGHT = 16
+
+  export function corniceHeight(options: { lowered: boolean }): number {
+    return options.lowered ? LOWERED_CORNICE_HEIGHT : CORNICE_HEIGHT
+  }
 </script>
 
 <script lang="ts">
   // The glass display case of the journey (design brief, "Journey view"): a cornice, glass
   // shelves that roll on a pulley, metal year posts, a plinth flush with
   // the bottom, and past today a curtain is drawn across what is still to come. In "all" mode the
-  // case lowers onto its base and the mochi sit on the counter above it.
+  // case lowers onto its base, its cornice slims to a rail without the highlight controls, and
+  // the mochi sit on the counter above it.
   //
   // Sideways drags move through time (`offset`), up and down drags on the glass roll the
   // shelves (`roll`); a drag picks one axis after a few pixels.
@@ -44,7 +57,7 @@
     /** Play idle motions as mochi pass the middle of the screen. */
     wakeAtMiddle?: boolean
     reduceMotion?: boolean
-    /** What sits in the cornice: the highlight controls, later. */
+    /** What sits in the cornice: the highlight controls. Not drawn while lowered. */
     cornice?: Snippet
     /** What sits in the plinth: the year ruler, later. */
     plinth?: Snippet
@@ -348,6 +361,7 @@
   style:--case-offset={`${offset}px`}
   style:--case-shelf-height={`${shelfHeight}px`}
   style:--case-glass-height={`${glassHeight}px`}
+  style:--case-cornice-height={`${corniceHeight({ lowered })}px`}
   style:--case-month-width={`${monthWidth}px`}
   style:--case-months-start={`${leadIn}px`}
   {onpointerdown}
@@ -367,7 +381,9 @@
   </div>
 
   <div class="cornice">
-    {@render cornice?.()}
+    {#if !lowered}
+      {@render cornice?.()}
+    {/if}
   </div>
 
   <!-- The glass takes focus so the arrow keys can move through time and roll the shelves. -->
@@ -428,7 +444,6 @@
 
 <style>
   .display-case {
-    --case-cornice-height: 64px;
     --case-plinth-height: 52px;
     --case-counter-height: 150px;
     --case-month-label-size: 9px;
@@ -478,6 +493,7 @@
     position: relative;
     z-index: 2;
     height: var(--case-cornice-height);
+    transition: height var(--case-move);
     border-top: 2px solid var(--case-trim);
     background:
       radial-gradient(
@@ -530,7 +546,8 @@
     box-shadow: inset 0 0 0 2px var(--metal-dark);
   }
 
-  [data-reduced] .glass {
+  [data-reduced] .glass,
+  [data-reduced] .cornice {
     transition: none;
   }
 

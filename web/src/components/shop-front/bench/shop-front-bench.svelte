@@ -17,7 +17,7 @@
   import ToggleField from '../../../workbench/controls/toggle-field.svelte'
   import { DEMO_MOMENTS } from '../../display-case/bench/demo-moments.ts'
   import type { CaseShelfData } from '../../display-case/case-shelf.svelte'
-  import DisplayCase from '../../display-case/display-case.svelte'
+  import DisplayCase, { CORNICE_HEIGHT, LOWERED_CORNICE_HEIGHT } from '../../display-case/display-case.svelte'
   import { placeAlongShelf } from '../../display-case/shelf-spots.ts'
   import ShopFront, {
     DEFAULT_BREEZE,
@@ -90,7 +90,7 @@
 
   // The scene and the case as the display case bench has them (Jasper's tuning, 2026-11-28).
   const SCENE_HEIGHT = 720
-  const CASE = { cornice: 64, plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
+  const CASE = { plinth: 52, visibleShelves: 4, shelfHeight: 70, mochiSize: 38, yearWidth: 1800 }
   const LEAD_IN = 170
   const STILL_TO_COME = 360
   const TODAY_FROM_LEFT = 160
@@ -199,8 +199,8 @@
 
   // The windows end a little above the lowered counter, so with the shelves up the case
   // hides their lower part. The horizon sits just above the case with its shelves up.
-  const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice - CASE.visibleShelves * CASE.shelfHeight
-  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - CASE.cornice
+  const shelvedCaseTop = SCENE_HEIGHT - CASE.plinth - CORNICE_HEIGHT - CASE.visibleShelves * CASE.shelfHeight
+  const loweredCaseTop = SCENE_HEIGHT - CASE.plinth - LOWERED_CORNICE_HEIGHT
   const windows = $derived({
     perYear: windowsPerYear,
     top: windowTop,
