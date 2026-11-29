@@ -11,7 +11,7 @@
   import SelectField from '../../../workbench/controls/select-field.svelte'
   import ToggleField from '../../../workbench/controls/toggle-field.svelte'
   import { DEMO_MOMENTS, type DemoMoment } from '../../display-case/bench/demo-moments.ts'
-  import Basket, { type BasketMochi, DEFAULT_HEAP } from '../basket.svelte'
+  import Basket, { type BasketMochi, DEFAULT_BASKET_WIDTH, DEFAULT_HEAP } from '../basket.svelte'
   import { DEFAULT_WIGGLE } from '../basket-wiggle.ts'
   import { createScrollJolts } from '../scroll-jolts.ts'
 
@@ -38,7 +38,7 @@
     count: 99,
     longName: false,
     neighbour: true,
-    width: 136,
+    width: DEFAULT_BASKET_WIDTH,
     ...DEFAULT_HEAP,
     ...DEFAULT_WIGGLE,
     smallestJolt: 0.5,

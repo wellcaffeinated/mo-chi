@@ -14,7 +14,9 @@
     jitter: number
   }
 
-  export const DEFAULT_HEAP: HeapSettings = { mochiSize: 28, spacing: 0.86, rowRise: 0.55, jitter: 2 }
+  // Tuned with Jasper, 2026-11-28.
+  export const DEFAULT_HEAP: HeapSettings = { mochiSize: 30, spacing: 0.9, rowRise: 0.67, jitter: 3.5 }
+  export const DEFAULT_BASKET_WIDTH = 140
 </script>
 
 <script lang="ts">
@@ -46,7 +48,7 @@
   let {
     label,
     mochi,
-    width = 136,
+    width = DEFAULT_BASKET_WIDTH,
     heap = DEFAULT_HEAP,
     wiggle = DEFAULT_WIGGLE,
     reduceMotion,
