@@ -65,6 +65,8 @@
   let mostSquash = $state(DEFAULTS.mostSquash)
   let mostSway = $state(DEFAULTS.mostSway)
   let perRow = $state(DEFAULTS.perRow)
+  let springSpread = $state(DEFAULTS.springSpread)
+  let mostLag = $state(DEFAULTS.mostLag)
   let smallestJolt = $state(DEFAULTS.smallestJolt)
   let randomIdle = $state(DEFAULTS.randomIdle)
   let idleSeconds = $state(DEFAULTS.idleSeconds)
@@ -83,7 +85,7 @@
   const group = $derived(groups[groupIndex])
   const neighbourGroup = $derived(groups[(groupIndex + 1) % groups.length])
   const heap = $derived({ mochiSize, spacing, rowRise, jitter })
-  const wiggle = $derived({ squashKick, swayKick, mostJolt, stiffness, damping, mostSquash, mostSway, perRow })
+  const wiggle = $derived({ squashKick, swayKick, mostJolt, stiffness, damping, mostSquash, mostSway, perRow, springSpread, mostLag })
   const basketMochi = $derived(oldestFirst(group?.moments ?? []).slice(0, count))
   const neighbourMochi = $derived(oldestFirst(neighbourGroup?.moments ?? []))
   const selected = $derived(DEMO_MOMENTS.find((moment) => moment.id === selectedId))
@@ -147,6 +149,8 @@
       mostSquash,
       mostSway,
       perRow,
+      springSpread,
+      mostLag,
       smallestJolt,
       randomIdle,
       idleSeconds,
@@ -193,6 +197,9 @@
       <RangeField label="most squash" bind:value={mostSquash} min={0} max={0.4} step={0.01} />
       <RangeField label="most sway" bind:value={mostSway} min={0} max={20} step={0.5} unit="°" />
       <RangeField label="more per row up the heap" bind:value={perRow} min={0} max={0.6} step={0.01} />
+      <RangeField label="springs differ by up to (×)" bind:value={springSpread} min={0} max={0.8} step={0.05} />
+      <RangeField label="slowest to feel a jolt" bind:value={mostLag} min={1} max={30} unit=" frames" />
+      <p class="reading">Each mochi has its own spring speed and its own delay in feeling a jolt, so they don't wiggle in step.</p>
       <RangeField label="ignore jolts under" bind:value={smallestJolt} min={0} max={10} step={0.5} unit=" px/frame" />
       <p class="reading">A jolt is a change in scroll speed: starting, stopping, each bump of a wheel. A steady glide doesn't jolt. Last jolt: {lastJolt.toFixed(1)} px/frame.</p>
     </BenchGroup>

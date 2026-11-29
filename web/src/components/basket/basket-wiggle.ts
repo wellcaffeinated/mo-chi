@@ -1,6 +1,8 @@
 // The mochi in a basket wiggle a little when the wall scrolls: a change in scroll speed
 // jolts each one, and a soft spring squashes and sways it back to rest. Mochi higher up
-// the heap wiggle more, and each one a little differently.
+// the heap wiggle more, and each one a little differently: its own strength, how long it
+// takes to feel a jolt, and how fast it bounces, so they never move in step (Jasper,
+// 2026-11-28).
 import { createSeededRandom, hashSeed } from '../../lib/seeded-random.ts'
 
 export interface WigglePhysics {
@@ -20,6 +22,10 @@ export interface WigglePhysics {
   mostSway: number
   /** How much more each row up the heap wiggles than the one below. */
   perRow: number
+  /** Each mochi's spring is up to this share faster or slower than `stiffness`. */
+  springSpread: number
+  /** The slowest mochi takes in a jolt over about this many frames; the quickest at once. */
+  mostLag: number
 }
 
 export const DEFAULT_WIGGLE: WigglePhysics = {
@@ -31,6 +37,8 @@ export const DEFAULT_WIGGLE: WigglePhysics = {
   mostSquash: 0.1,
   mostSway: 4,
   perRow: 0.15,
+  springSpread: 0.3,
+  mostLag: 8,
 }
 
 export interface Wobble {
@@ -38,6 +46,13 @@ export interface Wobble {
   squashSpeed: number
   sway: number
   swaySpeed: number
+  /** Jolts not yet felt: they soak in a share at a time, so some mochi answer later. */
+  squashCharge: number
+  swayCharge: number
+  /** The share of a waiting jolt felt each frame: 1 at once, smaller for later. */
+  pickup: number
+  /** Its own spring: `stiffness` times a seeded share, so the mochi drift out of step. */
+  springShare: number
   /** How strongly this mochi answers a jolt: its row and a seeded share. */
   response: number
   /** Which way it sways when the wall speeds up. */
@@ -50,18 +65,24 @@ const AT_REST = 0.0005
 /** A wobble at rest for each mochi, seeded by its id so it always answers the same way. */
 export function createWobbles(
   mochi: readonly { seed: string; row: number }[],
-  physics: Pick<WigglePhysics, 'perRow'>,
+  physics: Pick<WigglePhysics, 'perRow' | 'springSpread' | 'mostLag'>,
 ): Wobble[] {
   return mochi.map(({ seed, row }) => {
     const random = createSeededRandom(hashSeed(`wiggle:${seed}`))
     const share = 1 + (random() * 2 - 1) * RESPONSE_SPREAD
+    const swaySide = random() < 0.5 ? -1 : 1
+    const lagFrames = 1 + random() * Math.max(0, physics.mostLag - 1)
     return {
       squash: 0,
       squashSpeed: 0,
       sway: 0,
       swaySpeed: 0,
+      squashCharge: 0,
+      swayCharge: 0,
+      pickup: 1 / lagFrames,
+      springShare: 1 + (random() * 2 - 1) * physics.springSpread,
       response: share * (1 + row * physics.perRow),
-      swaySide: random() < 0.5 ? -1 : 1,
+      swaySide,
     }
   })
 }
@@ -71,8 +92,8 @@ export function createWobbles(
 export function joltWobbles(wobbles: Wobble[], jolt: number, physics: WigglePhysics) {
   const felt = clamp(jolt, physics.mostJolt)
   for (const wobble of wobbles) {
-    wobble.squashSpeed += felt * physics.squashKick * wobble.response
-    wobble.swaySpeed += Math.abs(felt) * physics.swayKick * wobble.response * wobble.swaySide
+    wobble.squashCharge += felt * physics.squashKick * wobble.response
+    wobble.swayCharge += Math.abs(felt) * physics.swayKick * wobble.response * wobble.swaySide
   }
 }
 
@@ -81,9 +102,15 @@ export function joltWobbles(wobbles: Wobble[], jolt: number, physics: WigglePhys
 export function stepWobbles(wobbles: Wobble[], physics: WigglePhysics): boolean {
   let moving = false
   for (const wobble of wobbles) {
-    wobble.squashSpeed += -physics.stiffness * wobble.squash - physics.damping * wobble.squashSpeed
+    const squashFelt = wobble.squashCharge * wobble.pickup
+    const swayFelt = wobble.swayCharge * wobble.pickup
+    wobble.squashCharge -= squashFelt
+    wobble.swayCharge -= swayFelt
+    const stiffness = physics.stiffness * wobble.springShare
+    wobble.squashSpeed +=
+      squashFelt - stiffness * wobble.squash - physics.damping * wobble.squashSpeed
     wobble.squash = clamp(wobble.squash + wobble.squashSpeed, physics.mostSquash)
-    wobble.swaySpeed += -physics.stiffness * wobble.sway - physics.damping * wobble.swaySpeed
+    wobble.swaySpeed += swayFelt - stiffness * wobble.sway - physics.damping * wobble.swaySpeed
     wobble.sway = clamp(wobble.sway + wobble.swaySpeed, physics.mostSway)
     moving ||= isMoving(wobble)
   }
@@ -91,9 +118,15 @@ export function stepWobbles(wobbles: Wobble[], physics: WigglePhysics): boolean 
 }
 
 function isMoving(wobble: Wobble) {
-  return [wobble.squash, wobble.squashSpeed, wobble.sway / 10, wobble.swaySpeed / 10].some(
-    (value) => Math.abs(value) > AT_REST,
-  )
+  const values = [
+    wobble.squash,
+    wobble.squashSpeed,
+    wobble.squashCharge,
+    wobble.sway / 10,
+    wobble.swaySpeed / 10,
+    wobble.swayCharge / 10,
+  ]
+  return values.some((value) => Math.abs(value) > AT_REST)
 }
 
 /** The CSS transform for a wobble: squashed wider and lower, and leaning like jelly. */

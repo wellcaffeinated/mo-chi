@@ -50,8 +50,35 @@ describe('wobbles', () => {
     expect(flicked).toEqual(capped)
   })
 
+  it('move out of step: each feels a jolt at its own time and bounces at its own speed', () => {
+    const many = Array.from({ length: 12 }, (_mochi, index) => ({ seed: `m${index}`, row: 0 }))
+    const wobbles = createWobbles(many, DEFAULT_WIGGLE)
+    joltWobbles(wobbles, 20, DEFAULT_WIGGLE)
+    // Compare how each one moves, independent of how strongly it answers.
+    const paths = wobbles.map(() => [] as number[])
+    for (const _frame of Array.from({ length: 20 })) {
+      stepWobbles(wobbles, DEFAULT_WIGGLE)
+      for (const [index, wobble] of wobbles.entries()) {
+        paths[index]?.push(wobble.squash / wobble.response)
+      }
+    }
+    const peakFrames = new Set(paths.map((path) => path.indexOf(Math.max(...path))))
+    expect(peakFrames.size).toBeGreaterThan(3)
+  })
+
+  it('in step without any spread', () => {
+    const same = { ...DEFAULT_WIGGLE, springSpread: 0, mostLag: 1 }
+    const wobbles = createWobbles(MOCHI, same)
+    joltWobbles(wobbles, 20, same)
+    stepWobbles(wobbles, same)
+    const [first, second] = wobbles
+    expect((first?.squash ?? 0) / (first?.response ?? 1)).toBeCloseTo(
+      (second?.squash ?? 0) / (second?.response ?? 1),
+    )
+  })
+
   it('answer more higher up the heap, the same way every time', () => {
-    const [bottom, , top] = createWobbles(MOCHI, { perRow: 0.5 })
+    const [bottom, , top] = createWobbles(MOCHI, { ...DEFAULT_WIGGLE, perRow: 0.5 })
     expect(top?.response).toBeGreaterThan(bottom?.response ?? Infinity)
     expect(createWobbles(MOCHI, DEFAULT_WIGGLE)).toEqual(createWobbles(MOCHI, DEFAULT_WIGGLE))
   })
