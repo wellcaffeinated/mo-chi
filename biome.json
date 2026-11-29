@@ -73,6 +73,6 @@
     }
   ],
   "files": {
-    "includes": ["**", "!**/*.md", "!**/*.svelte", "!web/dist"]
+    "includes": ["**", "!**/*.md", "!**/*.svelte", "!web/dist", "!docs/sketches"]
   }
 }
