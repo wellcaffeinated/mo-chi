@@ -22,6 +22,8 @@
     [22, 46, 1.4],
     [30, 30, 1.5],
   ] as const
+  // Cherry blossoms are puffier than leaf buds.
+  const BLOSSOM_SIZE = 1.8
   // The crown starts this small as it grows in, and shrinks back as it falls.
   const SMALLEST_CROWN = 0.35
 </script>
@@ -32,9 +34,9 @@
   stroke-width="2.2"
 />
 {#if look.buds > 0}
-  <g class="buds" opacity={look.buds}>
+  <g class="buds" data-blossom={look.blossomBuds || undefined} opacity={look.buds}>
     {#each BUDS as [x, y, r], index (index)}
-      <circle cx={x} cy={y} {r} />
+      <circle cx={x} cy={y} r={look.blossomBuds ? r * BLOSSOM_SIZE : r} />
     {/each}
   </g>
 {/if}
@@ -70,6 +72,10 @@
 
   .buds {
     fill: var(--leaf-bud);
+  }
+
+  .buds[data-blossom] {
+    fill: var(--leaf-blossom);
   }
 
   .crown {

@@ -87,11 +87,13 @@ describe('seasonalTreeLook', () => {
     expect(look('autumn')).toMatchObject({ leaves: 1, colour: 'var(--leaf-autumn)' })
   })
 
-  it('blossoms pink in spring only if it is a blossoming tree', () => {
+  it('has pink blossoms on bare branches in spring if it is a blossoming tree', () => {
     expect(look('spring', { ...PLAIN, blossoms: true })).toMatchObject({
-      leaves: 1,
-      colour: 'var(--leaf-blossom)',
+      leaves: 0,
+      buds: 1,
+      blossomBuds: true,
     })
+    expect(look('spring')).toMatchObject({ blossomBuds: false })
   })
 
   it('grows its crown in the summer colour, not some in-between one', () => {

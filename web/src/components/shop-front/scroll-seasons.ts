@@ -10,8 +10,8 @@
 // halfway before the next one's (the peaks are SEASON_KEYS).
 //
 // A tree is one drawing whose parts come and go: snow on bare branches in winter, buds in
-// spring (a few trees blossom pink instead), a green crown in summer, and its own autumn
-// colour in autumn.
+// spring (green, or on a few trees pink blossoms on the bare branches, like cherry trees),
+// a green crown in summer, and its own autumn colour in autumn.
 import { SEASON_KEYS, type SeasonName, seasonColour } from '../../lib/seasons.ts'
 import { hashSeed } from '../../lib/seeded-random.ts'
 
@@ -90,6 +90,8 @@ export interface SeasonalTreeLook {
   /** How much of the crown is there, from 0 (bare) to 1 (full). */
   leaves: number
   buds: number
+  /** Its buds are pink blossoms on bare branches, like a cherry tree's. */
+  blossomBuds: boolean
   snow: number
   /** The crown's colour, as CSS. */
   colour: string
@@ -112,15 +114,13 @@ export function treeNature(treeX: number, options: { blossomShare: number }): Tr
 }
 
 function seasonLook(season: SeasonName, nature: TreeNature): SeasonalTreeLook {
-  const Looks = {
+  const looks = {
     winter: { leaves: 0, buds: 0, snow: 1, colour: 'var(--leaf-summer)' },
-    spring: nature.blossoms
-      ? { leaves: 1, buds: 0, snow: 0, colour: 'var(--leaf-blossom)' }
-      : { leaves: 0, buds: 1, snow: 0, colour: 'var(--leaf-summer)' },
+    spring: { leaves: 0, buds: 1, snow: 0, colour: 'var(--leaf-summer)' },
     summer: { leaves: 1, buds: 0, snow: 0, colour: 'var(--leaf-summer)' },
     autumn: { leaves: 1, buds: 0, snow: 0, colour: nature.autumnColour },
-  } as const satisfies Record<SeasonName, SeasonalTreeLook>
-  return Looks[season]
+  } as const satisfies Record<SeasonName, Omit<SeasonalTreeLook, 'blossomBuds'>>
+  return { ...looks[season], blossomBuds: nature.blossoms }
 }
 
 /** A tree's look in a season step, changing straight from one season's look to the next. */
@@ -132,6 +132,7 @@ export function seasonalTreeLook(step: SeasonStep, nature: TreeNature): Seasonal
   return {
     leaves: blend(from.leaves, to.leaves),
     buds: blend(from.buds, to.buds),
+    blossomBuds: nature.blossoms,
     snow: blend(from.snow, to.snow),
     colour: crownColour(from, to, amount),
   }
