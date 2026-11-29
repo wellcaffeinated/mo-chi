@@ -170,7 +170,6 @@
     {/each}
   {/if}
   <span class="frame" style:left={`${frame.left}px`} style:width={`${frame.width}px`}></span>
-  <span class="frame-year" style:left={`${frame.left + frame.width / 2}px`}>{Math.floor(middle)}</span>
 </div>
 {#if matches !== null}
   <button type="button" class="step" aria-label="The next one" disabled={!next} onclick={() => stepTo(next)}>›</button>
@@ -270,20 +269,6 @@
     border: 1.5px solid var(--ruler-frame);
     border-radius: 3px;
     box-shadow: 0 0 8px var(--ruler-frame-glow);
-    pointer-events: none;
-  }
-
-  /* The year in the middle of the screen, above the frame, in the plinth's top margin. */
-  .frame-year {
-    position: absolute;
-    bottom: calc(100% + 1px);
-    translate: -50% 0;
-    font-family: var(--font-plaque);
-    font-size: var(--ruler-label-size);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--ruler-label);
-    white-space: nowrap;
     pointer-events: none;
   }
 
