@@ -57,6 +57,27 @@ describe('attachments api', () => {
     expect(((await response.json()) as { error: string }).error).toMatch(/JPEG/)
   })
 
+  it('deletes a photo with 204 and drops it from the moment', async () => {
+    const created = await upload({ contentType: 'image/png', body: PNG_SIGNATURE })
+    const { id } = (await created.json()) as { id: string }
+
+    const removed = await exports.default.fetch(`${ORIGIN}/api/attachments/${id}`, {
+      method: 'DELETE',
+    })
+    expect(removed.status).toBe(204)
+
+    const moment = await exports.default.fetch(`${ORIGIN}/api/moments/${momentId}`)
+    expect(((await moment.json()) as { photos: unknown[] }).photos).toEqual([])
+    expect((await exports.default.fetch(`${ORIGIN}/api/attachments/${id}`)).status).toBe(404)
+  })
+
+  it('answers 404 when deleting an unknown photo', async () => {
+    const response = await exports.default.fetch(`${ORIGIN}/api/attachments/a_nothere`, {
+      method: 'DELETE',
+    })
+    expect(response.status).toBe(404)
+  })
+
   it('answers 404 for an unknown photo', async () => {
     const served = await exports.default.fetch(`${ORIGIN}/api/attachments/a_nothere`)
     expect(served.status).toBe(404)

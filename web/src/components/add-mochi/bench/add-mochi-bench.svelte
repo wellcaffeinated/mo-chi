@@ -40,6 +40,7 @@
     draftToDemoMoment,
     draftToNewMoment,
     type MochiDraft,
+    momentToDraft,
   } from '../mochi-draft.ts'
   import type { ResizePhoto } from '../prepare-photo.ts'
   import { createMochiSaver, describeProgress } from '../save-mochi.ts'
@@ -220,6 +221,8 @@
   let formLeaving = $state(false)
   let formKey = $state(0)
   let prefill: MochiDraft | undefined = $state()
+  // 'edit' opens the slip on a saved mochi; the bench only says what it would have saved.
+  let formMode: 'add' | 'edit' = $state('add')
   let lastInput: NewMomentInput | null = $state(null)
   // The details sheet, opened by tapping a mochi in the case.
   let openId: string | null = $state(null)
@@ -280,9 +283,47 @@
     if (formOpen && !formLeaving) return
     arrival?.cancel()
     prefill = preset ? PRESETS[preset].draft() : undefined
+    formMode = 'add'
     formKey += 1
     formLeaving = false
     formOpen = true
+  }
+
+  // The slip in edit mode, on a demo mochi with two saved photos (no picture behind them).
+  const EDIT_DEMO: AddedMoment = {
+    id: 'edit-demo',
+    title: 'Ramen with Sam',
+    date: '2026-11-01',
+    moods: [{ name: 'happy', valence: 4 }],
+    tags: ['food'],
+    people: ['Sam'],
+    place: 'Kinton',
+    note: 'A few lines already written.',
+    photos: [
+      { id: 'demo-1', caption: 'The first one', url: '' },
+      { id: 'demo-2', caption: 'The second one', url: '' },
+    ],
+    highlight: false,
+  }
+
+  function openEditSlip() {
+    if (formOpen && !formLeaving) return
+    arrival?.cancel()
+    prefill = momentToDraft(EDIT_DEMO)
+    formMode = 'edit'
+    formKey += 1
+    formLeaving = false
+    formOpen = true
+  }
+
+  function saveEdit(draft: MochiDraft) {
+    progressLines = [`Would save "${draft.title}" and take off ${EDIT_DEMO.photos.length - draft.photos.length} photo(s).`]
+    putSlipAway()
+  }
+
+  function deleteEdited() {
+    progressLines = ['Would delete the mochi.']
+    putSlipAway()
   }
 
   function putSlipAway() {
@@ -516,6 +557,7 @@
           <button type="button" onclick={() => openSlip(name)}>{PRESETS[name].label}</button>
         {/each}
         <button type="button" onclick={() => openSlip()}>an empty slip</button>
+        <button type="button" onclick={openEditSlip}>a saved mochi (edit mode)</button>
       </div>
     </BenchGroup>
 
@@ -644,10 +686,12 @@
           <AddMochiForm
             {suggestions}
             initial={prefill}
+            mode={formMode}
             {today}
             {reduceMotion}
             leaving={formLeaving}
-            onsubmit={handIn}
+            onsubmit={formMode === 'edit' ? saveEdit : handIn}
+            ondelete={deleteEdited}
             oncancel={putSlipAway}
             {resize}
           />

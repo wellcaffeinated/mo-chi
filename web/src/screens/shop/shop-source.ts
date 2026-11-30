@@ -2,9 +2,18 @@
 // memory fills it in the workbench and the tests, and the Worker's JSON API fills it in the
 // app, so nothing else in the shop changes (plan section 8).
 
-import type { NewMomentInput } from '../../../../src/contracts.ts'
-import { draftToDemoMoment, type MochiDraft } from '../../components/add-mochi/mochi-draft.ts'
-import { createMochiSaver, type FailedPhoto } from '../../components/add-mochi/save-mochi.ts'
+import type { MomentUpdateInput, NewMomentInput } from '../../../../src/contracts.ts'
+import {
+  draftToDemoMoment,
+  type MochiDraft,
+  savedPhotos,
+} from '../../components/add-mochi/mochi-draft.ts'
+import { createEditSaver, type FailedRemoval } from '../../components/add-mochi/save-edit.ts'
+import {
+  createMochiSaver,
+  type FailedPhoto,
+  messageOf,
+} from '../../components/add-mochi/save-mochi.ts'
 import {
   type Suggestions,
   suggestionsFromMoments,
@@ -28,11 +37,26 @@ export type ShopAddResult =
   | { status: 'added'; moment: ShopMoment; failedPhotos: FailedPhoto[] }
   | { status: 'failed'; message: string }
 
+export type ShopUpdateResult =
+  | {
+      status: 'updated'
+      moment: ShopMoment
+      failedPhotos: FailedPhoto[]
+      failedRemovals: FailedRemoval[]
+    }
+  | { status: 'failed'; message: string }
+
+export type ShopRemoveResult = { status: 'removed' } | { status: 'failed'; message: string }
+
 export interface ShopSource {
   /** Every moment of the life, all pages. */
   load: () => Promise<readonly ShopMoment[]>
   /** Turns a handed-in slip into a moment of the shop. */
   add: (draft: MochiDraft) => Promise<ShopAddResult>
+  /** Saves an edited slip over the moment with this id. */
+  update: (id: string, draft: MochiDraft) => Promise<ShopUpdateResult>
+  /** Deletes the moment with this id, photos and all. */
+  remove: (id: string) => Promise<ShopRemoveResult>
   /** What the slip offers: every mood, person, place and tag there is, most used first. */
   suggestions: () => Promise<Suggestions>
 }
@@ -41,6 +65,9 @@ export interface ShopSource {
 export interface ShopApi {
   findMoments: (input: FindMomentsInput) => Promise<Page<MomentView>>
   getMoment: (id: string) => Promise<MomentView>
+  updateMoment: (id: string, input: MomentUpdateInput) => Promise<unknown>
+  deleteMoment: (id: string) => Promise<void>
+  deletePhoto: (id: string) => Promise<void>
   addMoment: (input: NewMomentInput) => Promise<{ moment: { id: string } }>
   uploadPhoto: (momentId: string, photo: { blob: Blob; filename: string }) => Promise<void>
   listMoods: () => Promise<WithCount<Mood>[]>
@@ -55,10 +82,11 @@ const ADDED_ID_PREFIX = 'added-'
 export function createDemoSource(options: { moments?: readonly ShopMoment[] } = {}): ShopSource {
   const moments = options.moments ?? DEMO_MOMENTS
   const valenceOf = valenceLookup(suggestionsFromMoments(moments).moods)
+  let current = moments
   let addedCount = 0
 
   async function load() {
-    return moments
+    return current
   }
 
   async function add(draft: MochiDraft): Promise<ShopAddResult> {
@@ -71,11 +99,24 @@ export function createDemoSource(options: { moments?: readonly ShopMoment[] } = 
     }
   }
 
+  async function update(id: string, draft: MochiDraft): Promise<ShopUpdateResult> {
+    // The slip has no highlight, so an edit keeps the one the moment had.
+    const highlight = current.find((moment) => moment.id === id)?.highlight ?? false
+    const moment = { ...draftToDemoMoment(draft, { id, valenceOf }), highlight }
+    current = current.map((existing) => (existing.id === id ? moment : existing))
+    return { status: 'updated', moment, failedPhotos: [], failedRemovals: [] }
+  }
+
+  async function remove(id: string): Promise<ShopRemoveResult> {
+    current = current.filter((moment) => moment.id !== id)
+    return { status: 'removed' }
+  }
+
   async function suggestions() {
     return suggestionsFromMoments(moments)
   }
 
-  return { load, add, suggestions }
+  return { load, add, update, remove, suggestions }
 }
 
 /** A moment from the API as the shop shows it: names only, and photos by their URLs. */
@@ -86,7 +127,11 @@ export function momentToShopMoment(moment: MomentView): ShopMoment {
     date: moment.occurredOn,
     moods: moment.moods.map((mood) => ({ name: mood.name, valence: mood.valence })),
     note: moment.note,
-    photos: moment.photos.map((photo) => ({ caption: photo.caption, url: photoUrl(photo.id) })),
+    photos: moment.photos.map((photo) => ({
+      id: photo.id,
+      caption: photo.caption,
+      url: photoUrl(photo.id),
+    })),
     highlight: moment.highlight,
     people: moment.people.map((person) => person.name),
     place: moment.place?.name ?? null,
@@ -139,6 +184,44 @@ export function createApiSource(options: { api: ShopApi }): ShopSource {
     }
   }
 
+  async function update(id: string, draft: MochiDraft): Promise<ShopUpdateResult> {
+    // Which saved photos were taken off is read from the server, not from the shop's copy,
+    // so a photo added elsewhere meanwhile is not deleted by mistake.
+    let removedPhotoIds: string[]
+    try {
+      const keep = new Set(savedPhotos(draft).map((photo) => photo.id))
+      const before = await api.getMoment(id)
+      removedPhotoIds = before.photos
+        .map((photo) => photo.id)
+        .filter((photoId) => !keep.has(photoId))
+    } catch (caught) {
+      return { status: 'failed', message: messageOf(caught) }
+    }
+    const result = await createEditSaver({ api, momentId: id, draft, removedPhotoIds }).run()
+    if (result.status === 'not-saved') return { status: 'failed', message: result.message }
+    try {
+      const moment = momentToShopMoment(await api.getMoment(id))
+      const { failedPhotos, failedRemovals } = result
+      return { status: 'updated', moment, failedPhotos, failedRemovals }
+    } catch (caught) {
+      // The changes were saved; only showing them failed. Handing the slip in again would
+      // upload its new photos a second time, so the message says so.
+      return {
+        status: 'failed',
+        message: `It was saved, but the shop could not show it: ${messageOf(caught)}`,
+      }
+    }
+  }
+
+  async function remove(id: string): Promise<ShopRemoveResult> {
+    try {
+      await api.deleteMoment(id)
+      return { status: 'removed' }
+    } catch (caught) {
+      return { status: 'failed', message: messageOf(caught) }
+    }
+  }
+
   // The lists come most used first (src/store), and hold the names no moment uses yet too:
   // a mood made on the moods page is offered before it is ever felt.
   async function suggestions(): Promise<Suggestions> {
@@ -156,9 +239,5 @@ export function createApiSource(options: { api: ShopApi }): ShopSource {
     }
   }
 
-  return { load, add, suggestions }
-}
-
-function messageOf(caught: unknown): string {
-  return caught instanceof Error ? caught.message : String(caught)
+  return { load, add, update, remove, suggestions }
 }

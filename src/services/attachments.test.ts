@@ -7,6 +7,7 @@ import {
   TEST_AUTHOR,
   TEST_UPLOAD_TOKEN_TTL_SECONDS,
 } from '../../test/services.ts'
+import { NotFoundError } from '../errors.ts'
 
 let services: ReturnType<typeof createTestServices>
 let momentId: string
@@ -220,6 +221,35 @@ describe('completeUpload', () => {
     await expect(timed.attachments.completeUpload(completion(token))).rejects.toThrow(
       /unknown, expired or already used/,
     )
+  })
+})
+
+describe('remove', () => {
+  it('deletes the file and the row, and leaves the moment its other photos', async () => {
+    const gone = await services.attachments.addImage(photoInput())
+    const kept = await services.attachments.addImage(photoInput({ filename: 'dog.png' }))
+
+    await services.attachments.remove(gone.id)
+
+    expect(await env.PHOTOS.head(gone.r2Key)).toBeNull()
+    expect(await env.PHOTOS.head(kept.r2Key)).not.toBeNull()
+    const photos = (await services.moments.get(momentId)).photos
+    expect(photos.map((photo) => photo.id)).toEqual([kept.id])
+  })
+
+  it('does not know an id twice, or a made-up one', async () => {
+    const photo = await services.attachments.addImage(photoInput())
+    await services.attachments.remove(photo.id)
+    await expect(services.attachments.remove(photo.id)).rejects.toBeInstanceOf(NotFoundError)
+    await expect(services.attachments.remove('a_nothere')).rejects.toBeInstanceOf(NotFoundError)
+  })
+
+  it('leaves a pending upload alone', async () => {
+    const ticket = await services.attachments.createUpload(uploadInput())
+    await expect(services.attachments.remove(ticket.attachmentId)).rejects.toBeInstanceOf(
+      NotFoundError,
+    )
+    expect(await pendingRows()).toHaveLength(1)
   })
 })
 

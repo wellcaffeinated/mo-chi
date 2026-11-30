@@ -338,6 +338,9 @@ Notes:
 the same service function, minus the token. The browser resizes and converts to JPEG
 first (open decision 5).
 
+The web app can delete a single photo with `DELETE /api/attachments/<id>` (Jasper,
+2026-11-30). It is not offered over MCP ("No delete over MCP").
+
 ### Serving images
 
 `GET /api/attachments/<id>` behind Access streams the R2 object with its content type,

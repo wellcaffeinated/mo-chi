@@ -18,6 +18,10 @@ export function createAttachmentRoutes(attachments: AttachmentService): Route[] 
         },
       })
     }),
+    route('DELETE', '/api/attachments/:id', async (_request, context) => {
+      await attachments.remove(pathParam(context, 'id'))
+      return new Response(null, { status: 204 })
+    }),
     route('POST', '/api/moments/:id/attachments', async (request, context) => {
       const upload = uploadFromRequest(request)
       const attachment = await attachments.addImage({

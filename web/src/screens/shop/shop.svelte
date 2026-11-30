@@ -6,7 +6,7 @@
   import { tick, untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import AddMochiForm from '../../components/add-mochi/add-mochi-form.svelte'
-  import type { MochiDraft } from '../../components/add-mochi/mochi-draft.ts'
+  import { type MochiDraft, momentToDraft } from '../../components/add-mochi/mochi-draft.ts'
   import { type Suggestions, suggestionsFromMoments } from '../../components/add-mochi/suggestions.ts'
   import DetailsSheet from '../../components/details-sheet/details-sheet.svelte'
   import WallControls from '../../components/wall-controls/wall-controls.svelte'
@@ -18,7 +18,12 @@
   import JourneyView from './journey-view.svelte'
   import type { ShopMoment } from './shop-moment.ts'
   import ShopMenu from './shop-menu.svelte'
-  import { createApiSource, type ShopAddResult } from './shop-source.ts'
+  import {
+    createApiSource,
+    type ShopAddResult,
+    type ShopRemoveResult,
+    type ShopUpdateResult,
+  } from './shop-source.ts'
   import { readShopUrl, type ShopUrlState, shopHref } from './shop-url.ts'
 
   // The shop runs on the Worker's JSON API, behind the source; nothing here touches it.
@@ -130,6 +135,9 @@
   // ---- the slip ----
 
   let slipOpen = $state(false)
+  // 'edit' is the slip opened on a saved mochi, the one with this id.
+  let slipMode: 'add' | 'edit' = $state('add')
+  let editingId: string | null = $state(null)
   let slipLeaving = $state(false)
   // A new key gives each opening a fresh slip.
   let slipKey = $state(0)
@@ -140,13 +148,28 @@
   function openSlip() {
     if (slipOpen && !slipLeaving) return
     slipDraft = null
+    slipMode = 'add'
+    editingId = null
     notice = null
     slipKey += 1
     slipLeaving = false
     slipOpen = true
   }
 
-  // The slip comes back with everything as it was written.
+  // The details sheet's Edit: the slip opens on that mochi. The sheet stays up behind it.
+  function openEdit(id: string) {
+    const moment = moments.find((candidate) => candidate.id === id)
+    if (!moment || (slipOpen && !slipLeaving)) return
+    slipDraft = momentToDraft(moment)
+    slipMode = 'edit'
+    editingId = id
+    notice = null
+    slipKey += 1
+    slipLeaving = false
+    slipOpen = true
+  }
+
+  // The slip comes back with everything as it was written, in the mode it was in.
   function reopenSlipWith(draft: MochiDraft) {
     slipDraft = draft
     slipKey += 1
@@ -167,6 +190,18 @@
 
   function photosFailedLine(count: number): string {
     return `${count} photo${count === 1 ? '' : 's'} did not upload.`
+  }
+
+  function photosNotTakenOffLine(count: number): string {
+    return `${count} photo${count === 1 ? '' : 's'} could not be taken off.`
+  }
+
+  // The previews of photos picked on a slip that has been saved are no longer needed: the
+  // saved mochi carries the photos' real URLs.
+  function releasePreviews(draft: MochiDraft) {
+    for (const photo of draft.photos) {
+      if (photo.status === 'ready') URL.revokeObjectURL(photo.previewUrl)
+    }
   }
 
   async function handIn(draft: MochiDraft) {
@@ -191,15 +226,64 @@
     // The hand-in may have made new moods, people, places or tags.
     listSuggestions()
     // The saved moment carries its photos' real URLs, so the slip's previews can go.
-    for (const photo of draft.photos) {
-      if (photo.status === 'ready') URL.revokeObjectURL(photo.previewUrl)
-    }
+    releasePreviews(draft)
     closeDetails()
     putSlipAway()
     if (failedPhotos.length > 0) notice = photosFailedLine(failedPhotos.length)
     await (shop.view === 'journey' ? journey?.arrive(moment) : baskets?.arrive(moment))
     // Another mochi handed in meanwhile is the one that ends selected.
     if (mine === handIns) selectedId = moment.id
+  }
+
+  // The edited mochi takes the place of the old one in the list, so the journey and the baskets
+  // (which draw from it) follow, and the details sheet, which finds its mochi by id, shows it.
+  async function saveEdit(draft: MochiDraft) {
+    const id = editingId
+    if (!id) return
+    let result: ShopUpdateResult
+    try {
+      result = await source.update(id, draft)
+    } catch (caught) {
+      result = { status: 'failed', message: caught instanceof Error ? caught.message : String(caught) }
+    }
+    if (result.status === 'failed') {
+      notice = result.message
+      reopenSlipWith(draft)
+      return
+    }
+    const { moment, failedPhotos, failedRemovals } = result
+    moments = moments.map((existing) => (existing.id === id ? moment : existing))
+    listSuggestions()
+    releasePreviews(draft)
+    putSlipAway()
+    const lines = [
+      failedPhotos.length > 0 ? photosFailedLine(failedPhotos.length) : null,
+      failedRemovals.length > 0 ? photosNotTakenOffLine(failedRemovals.length) : null,
+    ].filter((line) => line !== null)
+    notice = lines.length > 0 ? lines.join(' ') : null
+  }
+
+  async function deleteMochi(draft: MochiDraft) {
+    const id = editingId
+    if (!id) return
+    let result: ShopRemoveResult
+    try {
+      result = await source.remove(id)
+    } catch (caught) {
+      result = { status: 'failed', message: caught instanceof Error ? caught.message : String(caught) }
+    }
+    if (result.status === 'failed') {
+      notice = result.message
+      reopenSlipWith(draft)
+      return
+    }
+    notice = null
+    moments = moments.filter((existing) => existing.id !== id)
+    // Its names may not be used by any other mochi now.
+    listSuggestions()
+    releasePreviews(draft)
+    closeDetails()
+    putSlipAway()
   }
 
   // The slip's previews are gone once handed in; a loaded moment's photo URLs are ordinary
@@ -285,10 +369,12 @@
       <AddMochiForm
         {suggestions}
         initial={slipDraft ?? undefined}
+        mode={slipMode}
         {today}
         {reduceMotion}
         leaving={slipLeaving}
-        onsubmit={handIn}
+        onsubmit={slipMode === 'edit' ? saveEdit : handIn}
+        ondelete={deleteMochi}
         oncancel={putSlipAway}
       />
     {/key}
@@ -299,6 +385,7 @@
     fromBaskets={shop.view === 'baskets'}
     onclose={closeDetails}
     onjourney={seeOnJourney}
+    onedit={openEdit}
     {reduceMotion}
     {today}
     placement={{
