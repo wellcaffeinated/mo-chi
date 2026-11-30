@@ -9,6 +9,7 @@
   import {
     changesFromForm,
     checkForm,
+    firstGrapheme,
     formFromName,
     hasChanges,
     LATITUDE_LIMIT,
@@ -160,7 +161,21 @@
 
         <label>
           <span class="label">Emoji</span>
-          <input class="short" type="text" bind:value={values.emoji} autocomplete="off" />
+          <input
+            class="short"
+            type="text"
+            value={values.emoji}
+            autocomplete="off"
+            oninput={(event) => {
+              // The box takes one character as a person sees it: a flag or a family
+              // emoji is one, and a paste keeps only its first. The DOM needs the
+              // trim applied even when the kept grapheme is the old value, or a
+              // paste over a selection would leave the extras on screen.
+              const one = firstGrapheme(event.currentTarget.value)
+              event.currentTarget.value = one
+              values.emoji = one
+            }}
+          />
           <span class="hint">One emoji, or leave it empty.</span>
           {#if showProblems && problems.emoji}<span class="problem">{problems.emoji}</span>{/if}
         </label>

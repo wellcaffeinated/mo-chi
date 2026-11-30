@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   changesFromForm,
   checkForm,
+  firstGrapheme,
   formFromName,
   hasChanges,
   mergeQuestion,
@@ -43,6 +44,21 @@ describe('visibleLength', () => {
     expect(visibleLength('🇨🇦')).toBe(1)
     expect(visibleLength('👨‍👩‍👧')).toBe(1)
     expect(visibleLength('🧗🙂')).toBe(2)
+  })
+})
+
+describe('firstGrapheme', () => {
+  it('keeps one character as a person sees it', () => {
+    expect(firstGrapheme('🧗')).toBe('🧗')
+    expect(firstGrapheme('🇨🇦')).toBe('🇨🇦')
+    expect(firstGrapheme('👨‍👩‍👧')).toBe('👨‍👩‍👧')
+  })
+  it('keeps only the first of several', () => {
+    expect(firstGrapheme('🧗🙂')).toBe('🧗')
+    expect(firstGrapheme('🌸  ')).toBe('🌸')
+  })
+  it('is empty for empty text', () => {
+    expect(firstGrapheme('')).toBe('')
   })
 })
 

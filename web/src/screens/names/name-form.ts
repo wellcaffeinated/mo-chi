@@ -49,6 +49,11 @@ export function visibleLength(text: string): number {
   return [...segmenter.segment(text)].length
 }
 
+/** The first character as a person sees it: the emoji box keeps only this. */
+export function firstGrapheme(text: string): string {
+  return [...segmenter.segment(text)][0]?.segment ?? ''
+}
+
 /** Empty or blank text is no number; anything else is parsed strictly. */
 export function parseCoordinate(text: string): number | null {
   if (text.trim() === '') return null
