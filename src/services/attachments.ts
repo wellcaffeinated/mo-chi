@@ -143,6 +143,13 @@ export function createAttachmentService(deps: {
     return stale.length
   }
 
+  /** Deletes one photo: its file first, so a failure leaves a row that still points somewhere. */
+  async function remove(id: string): Promise<void> {
+    const attachment = await getOrThrow(id)
+    await photos.delete(attachment.r2Key)
+    await store.attachments.deleteReady(id)
+  }
+
   async function getOrThrow(id: string): Promise<Attachment> {
     const attachment = await store.attachments.getReady(id)
     if (!attachment) throw new NotFoundError(`No attachment with id ${id}.`)
@@ -162,6 +169,7 @@ export function createAttachmentService(deps: {
     completeUpload,
     deleteStalePending,
     getFile,
+    remove,
     listForMoment: (momentId: string): Promise<Attachment[]> =>
       store.attachments.listReady(momentId),
   }

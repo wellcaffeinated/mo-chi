@@ -181,6 +181,15 @@ export function createAttachmentStore(db: D1Database) {
       return results.map(attachmentFromRow)
     },
 
+    /** Deletes a ready photo's row. False if there was no ready photo with this id. */
+    async deleteReady(id: string): Promise<boolean> {
+      const result = await db
+        .prepare(`DELETE FROM attachments WHERE id = ? AND status = 'ready'`)
+        .bind(id)
+        .run()
+      return result.meta.changes > 0
+    },
+
     async listReady(momentId: string): Promise<Attachment[]> {
       const { results } = await db
         .prepare(
