@@ -53,8 +53,9 @@ export function createMomentService(deps: {
   places: PlaceService
   moods: MoodService
   tags: TagService
+  photos: R2Bucket
 }) {
-  const { store, runtime } = deps
+  const { store, runtime, photos } = deps
 
   const slugOf = (name: string) => normalizeName(name).slug
   const LinkKinds: Record<LinkField, LinkKind> = {
@@ -136,8 +137,13 @@ export function createMomentService(deps: {
     return store.moments.countsByYear(await momentFilter(input))
   }
 
+  // The rows go with the moment (ON DELETE CASCADE) but the files are R2's, so they are
+  // deleted here. The moment goes first: a failure then leaves unused files, never a mochi
+  // whose photos are missing.
   async function remove(id: string): Promise<void> {
+    const photoKeys = await store.attachments.r2KeysForMoment(id)
     if (!(await store.moments.remove(id))) throw notFound(id)
+    if (photoKeys.length > 0) await photos.delete(photoKeys)
   }
 
   async function hydrate(moments: Moment[]): Promise<MomentView[]> {

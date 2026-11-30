@@ -223,8 +223,9 @@ export function draftToDemoMoment(
     place: input.place ?? null,
     note: input.note ?? '',
     photos: draft.photos.flatMap((photo) => {
-      if (photo.status === 'saved')
+      if (photo.status === 'saved') {
         return [{ id: photo.id, caption: photo.caption, url: photo.url }]
+      }
       if (photo.status === 'ready') return [{ caption: '', url: photo.previewUrl }]
       return []
     }),

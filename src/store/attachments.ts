@@ -181,6 +181,15 @@ export function createAttachmentStore(db: D1Database) {
       return results.map(attachmentFromRow)
     },
 
+    /** Every file a moment's photos keep in R2, pending uploads too. */
+    async r2KeysForMoment(momentId: string): Promise<string[]> {
+      const { results } = await db
+        .prepare('SELECT r2_key FROM attachments WHERE moment_id = ?')
+        .bind(momentId)
+        .all<{ r2_key: string }>()
+      return results.map((row) => row.r2_key)
+    },
+
     /** Deletes a ready photo's row. False if there was no ready photo with this id. */
     async deleteReady(id: string): Promise<boolean> {
       const result = await db

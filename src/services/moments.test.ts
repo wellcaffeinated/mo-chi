@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createTestServices, resetDatabase, TEST_AUTHOR } from '../../test/services.ts'
 
@@ -112,6 +113,24 @@ describe('update', () => {
     await expect(services.moments.update('m_nothere', { title: 'x' })).rejects.toThrow(
       /find_moments/,
     )
+  })
+})
+
+describe('remove', () => {
+  it('deletes the moment and its photos, files and all', async () => {
+    const { moment } = await services.moments.add(climbing, TEST_AUTHOR)
+    const photo = await services.attachments.addImage({
+      momentId: moment.id,
+      filename: 'wall.png',
+      contentType: 'image/png',
+      sizeBytes: 4,
+      body: new Uint8Array([1, 2, 3, 4]),
+    })
+
+    await services.moments.remove(moment.id)
+
+    await expect(services.moments.get(moment.id)).rejects.toThrow()
+    expect(await env.PHOTOS.head(photo.r2Key)).toBeNull()
   })
 })
 
