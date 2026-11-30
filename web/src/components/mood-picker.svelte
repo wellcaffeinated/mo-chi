@@ -60,9 +60,10 @@
     min-width: 0;
   }
   legend {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-ink-soft);
+    font-family: var(--font-hand);
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--add-slip-label);
   }
   .row {
     display: flex;
@@ -76,15 +77,16 @@
   }
   .chip {
     padding: 6px 12px;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--add-chip-edge);
     border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    background: var(--add-chip-bg);
+    color: var(--add-slip-ink);
+    font-family: var(--add-font-input);
     font-size: 14px;
     cursor: pointer;
   }
   .chip[aria-pressed='true'] {
-    background: var(--color-sakura);
-    border-color: var(--color-sakura-deep);
-    color: var(--color-sakura-deep);
+    background: var(--add-chip-on-bg);
+    border-color: var(--add-chip-on-edge);
   }
 </style>
