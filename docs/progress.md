@@ -244,3 +244,12 @@ How to run workers, merge their branches and avoid this machine's process limits
   the calendar's day cells freeze when the tab is hidden (requestAnimationFrame stalls, so
   `Page.bringToFront` first) and the calendar needs trusted clicks (CDP input, not synthetic).
   Next: Jasper's feedback on the assembled shop, then 4.2, 4.3, 5.4 and track D.
+- 2026-11-29: The details sheet's animations were missing in the built app (Jasper noticed
+  the workbench had them and `/` did not): the CSS minifier rewrites the `--details-*-ms`
+  tokens (`900ms` → `.9s`), and `parseFloat('.9s')` read the fall as 0.9ms, so the fall,
+  bump and retract flashed by in under a millisecond. Dev (vite, unminified) kept `900ms`,
+  which is why the workbench looked right. Fixed in `css-number.ts` (`tokenNumber` scales
+  seconds up to milliseconds, 4 tests): all three animations verified in the browser on the
+  built app at 8787 — the fall mid-flight (rotateX ≈ 77° at 250ms, at rest by 950ms), the
+  bump a 560ms `animate` call on the hanger, the retract pulling down 9.85px before it
+  goes. `pnpm check` green (614 tests).

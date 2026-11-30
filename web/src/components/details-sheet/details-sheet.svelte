@@ -39,6 +39,7 @@
     type SheetMoment,
     spokenDate,
   } from './details-lines.ts'
+  import { tokenNumber } from './css-number.ts'
   import { bumpKeyframes, fallKeyframes, retractStyle } from './sign-swing.ts'
 
   interface Props {
@@ -191,12 +192,12 @@
     }
   }
 
-  // Reads a token's number ("620ms" -> 620, "9deg" -> 9) as the sign has it.
+  // Reads a token's number ("620ms" -> 620, "9deg" -> 9) as the sign has it. The parser
+  // knows the minified build's units too (".62s" -> 620), or the fall would flash by.
   const cssNumber = (name: string, fallback: number) => {
     const node = hanger ?? sheet
     if (!node) return fallback
-    const parsed = Number.parseFloat(getComputedStyle(node).getPropertyValue(name))
-    return Number.isNaN(parsed) ? fallback : parsed
+    return tokenNumber(getComputedStyle(node).getPropertyValue(name), fallback)
   }
   const fadeMs = () => cssNumber('--details-fade-ms', 180)
 
