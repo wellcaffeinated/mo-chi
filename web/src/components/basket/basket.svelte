@@ -193,7 +193,7 @@
     display: block;
     font-family: var(--font-body);
     font-size: 9.5px;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
   }
 
   /* The hole the string goes through. */

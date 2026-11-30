@@ -58,22 +58,22 @@
     display: grid;
     min-width: 168px;
     padding: var(--space-2);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--details-edge);
+    border-radius: var(--details-radius);
+    background: var(--sign-paper);
+    box-shadow: var(--details-shadow);
   }
 
   a {
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-pill);
-    color: var(--color-ink);
-    font-family: var(--font-body, inherit);
+    color: var(--ivory-ink);
+    font-family: var(--details-font-body);
     text-decoration: none;
   }
 
   a:hover,
   a:focus-visible {
-    background: var(--color-kinako);
+    background: var(--ivory);
   }
 </style>
