@@ -105,9 +105,9 @@
     // (Jasper, 2026-11-28).
     wallBetween: 10,
     windowTop: 112,
-    // The windows end a little above the counter when the case is lowered for "all", so they
-    // stay the same in both modes (Jasper, 2026-11-28).
-    aboveLoweredCounter: 20,
+    // The windows end well above the counter when the case is lowered for "all", so they
+    // stay the same in both modes (Jasper, 2026-11-29: about 50px higher than before).
+    aboveLoweredCounter: 70,
     panes: 'two' as Panes,
     transom: 'bar' as Transom,
     frameWidth: 4,

@@ -53,7 +53,7 @@
   const WALL_BETWEEN_WINDOWS = 10
   // The windows start this far below the controls.
   const WINDOWS_BELOW_CONTROLS = 6
-  const ABOVE_LOWERED_COUNTER = 20
+  const ABOVE_LOWERED_COUNTER = 70
   const GROUND_SHOWING = 40
   const IDLE_EVERY_MS = 1500
   const MILLISECONDS_PER_SECOND = 1000

@@ -81,7 +81,7 @@
   const WINDOWS_PER_YEAR = 6
   const WALL_BETWEEN_WINDOWS = 10
   const WINDOW_TOP = 112
-  const ABOVE_LOWERED_COUNTER = 20
+  const ABOVE_LOWERED_COUNTER = 70
   const GROUND_SHOWING = 40
   const IDLE_EVERY_MS = 1500
   // The details sheet hangs from just under where the wall controls will be, and stays above the case.

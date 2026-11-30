@@ -10,7 +10,7 @@ export const FEWEST_SHELVES = 2
 /** Sky wanted between the wall controls and the case, so the details sheet has room. */
 export const MIN_SKY = 160
 const WINDOWS_BELOW_CONTROLS = 6
-const ABOVE_LOWERED_COUNTER = 20
+const ABOVE_LOWERED_COUNTER = 70
 const GROUND_SHOWING = 40
 /** Today starts this far from the left of the screen, so the curtain shows beside it. */
 export const TODAY_FROM_LEFT = 160

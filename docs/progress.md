@@ -253,3 +253,9 @@ How to run workers, merge their branches and avoid this machine's process limits
   built app at 8787 — the fall mid-flight (rotateX ≈ 77° at 250ms, at rest by 950ms), the
   bump a 560ms `animate` call on the hanger, the retract pulling down 9.85px before it
   goes. `pnpm check` green (614 tests).
+- 2026-11-29: Jasper: the shop windows' bottoms end about 50px higher. `ABOVE_LOWERED_COUNTER`
+  20 → 70 in `journey-layout.ts` (the app) and the three benches that duplicate it
+  (wall-controls, add-mochi, shop-front's default), so the benches stay in parity. Verified
+  on the built app at 8787, 390×844: the windows end at 706 = 844 − 52 − 16 − 70 (was 756),
+  exactly 50px higher, same in shelved and lowered ("all") modes. Screenshot:
+  /workspace/tmp/mo-chi-windows-50px-higher.png.
