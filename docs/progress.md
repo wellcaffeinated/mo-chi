@@ -259,3 +259,11 @@ How to run workers, merge their branches and avoid this machine's process limits
   on the built app at 8787, 390×844: the windows end at 706 = 844 − 52 − 16 − 70 (was 756),
   exactly 50px higher, same in shelved and lowered ("all") modes. Screenshot:
   /workspace/tmp/mo-chi-windows-50px-higher.png.
+- 2026-11-30: after the first production deploy. The slip offers every mood, person, place
+  and tag from the API, not only those on loaded moments (5a1183d). The details sheet and
+  the slip share `--mochi-paper-width` (480px) (eaf1763). A mochi is edited from the
+  details sheet's Edit button in the slip (Sonnet worker, merged 4a56b7a): saved photos can
+  be taken off (new `DELETE /api/attachments/:id`, web only), and the slip can delete the
+  mochi, which now deletes its R2 files too (695bbef). Evidence: `pnpm check` (662 tests),
+  and a headless run on the local demo data that renamed a mochi, took its photo off
+  (attachment 404) and deleted it (moment 404, shop 190 -> 189).
