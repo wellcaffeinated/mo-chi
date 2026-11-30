@@ -137,6 +137,13 @@
   /* Trying the basket wall's wallpaper here (2026-11-29); the wall was #f1ebe0. */
   --shop-wall: var(--wallpaper);
   --shop-ceiling-shade: rgb(70 50 45 / 9%);
+  /* The shop's small notices (screens/shop): the opening line, a load that failed, photos
+     that did not upload. */
+  --shop-notice-ink: var(--color-ink-soft);
+  --shop-notice-font: var(--wall-font-body);
+  --shop-notice-size: 15px;
+  --shop-notice-button-bg: var(--color-surface);
+  --shop-notice-button-edge: var(--color-line);
   --window-wood: #5b4437;
   --window-wood-light: #8b6c58;
   --window-inner-edge: rgb(255 240 225 / 22%);

@@ -3,7 +3,7 @@
   // the baskets, with the details sheet over the sky, the add-a-mochi slip and the menu. The URL
   // holds the view and both groupings (shop-url.ts); the moments live here, behind a ShopSource,
   // and everything shown is derived from them.
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import AddMochiForm from '../../components/add-mochi/add-mochi-form.svelte'
   import type { MochiDraft } from '../../components/add-mochi/mochi-draft.ts'
@@ -18,11 +18,11 @@
   import JourneyView from './journey-view.svelte'
   import type { ShopMoment } from './shop-moment.ts'
   import ShopMenu from './shop-menu.svelte'
-  import { createDemoSource } from './shop-source.ts'
+  import { createApiSource, type ShopAddResult } from './shop-source.ts'
   import { readShopUrl, type ShopUrlState, shopHref } from './shop-url.ts'
 
-  // The shop has no use for the api yet: it runs on the demo life.
-  let _screen: ScreenProps = $props()
+  // The shop runs on the Worker's JSON API, behind the source; nothing here touches it.
+  let { api }: ScreenProps = $props()
 
   const IDLE_EVERY_MS = 1500
   // How long the slip's leaving animation runs (--add-slip-go in tokens.css).
@@ -30,8 +30,9 @@
   // The details sheet hangs just under the wall controls and stops above the case.
   const SHEET = { threadHeight: 24, gapAboveCase: 12 }
 
-  const source = createDemoSource()
-  let moments: readonly ShopMoment[] = $state(source.moments)
+  // The api never changes during the screen's life, so the source is made once, untracked.
+  const source = untrack(() => createApiSource({ api }))
+  let moments: readonly ShopMoment[] = $state([])
   const suggestions = $derived(suggestionsFromMoments(moments))
   const today = new Date()
   const todayYear = decimalYearOf(today)
@@ -42,6 +43,31 @@
 
   const scheduler = createIdleScheduler({ meanIntervalMs: IDLE_EVERY_MS, random: Math.random })
   $effect(() => scheduler.stop)
+
+  // ---- opening the shop ----
+
+  let loading = $state(true)
+  let loadProblem = $state<string | null>(null)
+  // A short plain line over the views: photos that did not upload, a hand-in that failed.
+  let notice = $state<string | null>(null)
+
+  async function openTheShop() {
+    loading = true
+    loadProblem = null
+    try {
+      moments = await source.load()
+    } catch (caught) {
+      loadProblem = caught instanceof Error ? caught.message : String(caught)
+    } finally {
+      loading = false
+    }
+  }
+
+  $effect(() => {
+    untrack(() => {
+      openTheShop()
+    })
+  })
 
   let shell: HTMLElement | undefined = $state()
   let shellHeight = $state(0)
@@ -95,10 +121,22 @@
   let slipLeaving = $state(false)
   // A new key gives each opening a fresh slip.
   let slipKey = $state(0)
+  // The draft a failed hand-in left the slip holding, so nothing typed is lost.
+  let slipDraft: MochiDraft | null = $state(null)
   let handIns = 0
 
   function openSlip() {
     if (slipOpen && !slipLeaving) return
+    slipDraft = null
+    notice = null
+    slipKey += 1
+    slipLeaving = false
+    slipOpen = true
+  }
+
+  // The slip comes back with everything as it was written.
+  function reopenSlipWith(draft: MochiDraft) {
+    slipDraft = draft
     slipKey += 1
     slipLeaving = false
     slipOpen = true
@@ -115,23 +153,47 @@
     )
   }
 
+  function photosFailedLine(count: number): string {
+    return `${count} photo${count === 1 ? '' : 's'} did not upload.`
+  }
+
   async function handIn(draft: MochiDraft) {
     handIns += 1
     const mine = handIns
-    const moment = source.add(draft)
+    let result: ShopAddResult
+    try {
+      result = await source.add(draft)
+    } catch (caught) {
+      result = { status: 'failed', message: caught instanceof Error ? caught.message : String(caught) }
+    }
+    if (result.status === 'failed') {
+      // The message is said, and the slip comes back as it was left, so nothing is lost.
+      notice = result.message
+      reopenSlipWith(draft)
+      return
+    }
+    const { moment, failedPhotos } = result
+    // What the last hand-in said is over: this one made it.
+    notice = null
     moments = [...moments, moment]
+    // The saved moment carries its photos' real URLs, so the slip's previews can go.
+    for (const photo of draft.photos) {
+      if (photo.status === 'ready') URL.revokeObjectURL(photo.previewUrl)
+    }
     closeDetails()
     putSlipAway()
+    if (failedPhotos.length > 0) notice = photosFailedLine(failedPhotos.length)
     await (shop.view === 'journey' ? journey?.arrive(moment) : baskets?.arrive(moment))
     // Another mochi handed in meanwhile is the one that ends selected.
     if (mine === handIns) selectedId = moment.id
   }
 
-  // The new mochi's pictures are the slip's preview URLs, kept alive for the details sheet.
+  // The slip's previews are gone once handed in; a loaded moment's photo URLs are ordinary
+  // API URLs, so only blob: URLs are the shop's to revoke.
   $effect(() => () => {
     for (const moment of moments) {
       for (const photo of moment.photos) {
-        if (photo.url) URL.revokeObjectURL(photo.url)
+        if (photo.url?.startsWith('blob:')) URL.revokeObjectURL(photo.url)
       }
     }
   })
@@ -174,6 +236,19 @@
     </div>
   {/if}
 
+  {#if loadProblem}
+    <div class="notice" role="alert">
+      <p class="notice-line">The shop could not open: {loadProblem}</p>
+      <button type="button" class="notice-button" onclick={openTheShop}>Try again</button>
+    </div>
+  {:else if loading}
+    <p class="notice-line opening" role="status">Opening the shop…</p>
+  {:else if notice}
+    <div class="notice" aria-live="polite">
+      <p class="notice-line">{notice}</p>
+    </div>
+  {/if}
+
   <div class="controls-holder" bind:clientHeight={controlsHeight}>
     <WallControls
       bind:view={() => shop.view, (view) => change({ view })}
@@ -195,6 +270,7 @@
     {#key slipKey}
       <AddMochiForm
         {suggestions}
+        initial={slipDraft ?? undefined}
         {today}
         {reduceMotion}
         leaving={slipLeaving}
@@ -244,5 +320,42 @@
     bottom: 0;
     z-index: 5;
     background: var(--shop-wall);
+  }
+
+  /* A small notice over the views, under the slip: the opening line, a load that failed,
+     photos that did not upload. Only its button takes taps. */
+  .notice,
+  .opening {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 20;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    pointer-events: none;
+  }
+
+  .notice-line {
+    margin: 0;
+    font-family: var(--shop-notice-font);
+    font-size: var(--shop-notice-size);
+    color: var(--shop-notice-ink);
+    text-align: center;
+  }
+
+  .notice-button {
+    pointer-events: auto;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--shop-notice-button-edge);
+    border-radius: var(--radius-pill);
+    background: var(--shop-notice-button-bg);
+    color: var(--shop-notice-ink);
+    font-family: var(--shop-notice-font);
+    font-size: var(--shop-notice-size);
+    cursor: pointer;
   }
 </style>
