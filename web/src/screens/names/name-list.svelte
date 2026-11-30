@@ -116,6 +116,7 @@
   }
   input {
     width: 100%;
+    margin-block: var(--space-4) 0;
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--metal);
     border-radius: var(--radius-pill);
