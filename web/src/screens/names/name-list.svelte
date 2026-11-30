@@ -92,20 +92,35 @@
 {/if}
 
 <style>
+  /* The list pages hang on the shop's wall: the wall fills the screen, the list's column stays
+     640px wide, and every name is a paper tag with a steel edge, like the price tags. */
   main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+    min-height: calc(100dvh - var(--bar-height) - env(safe-area-inset-top, 0px));
+    padding-block: 0 calc(var(--space-5) + env(safe-area-inset-bottom));
+    padding-inline: max(var(--space-4), calc((100% - 640px) / 2));
+    background:
+      var(--wallpaper-fibres) 0 0 / var(--wallpaper-tile),
+      var(--wallpaper);
+    color: var(--ivory-ink);
+    font-family: var(--details-font-body);
   }
   .not-found {
     text-align: center;
   }
+  .not-found h1 {
+    font-family: var(--font-plaque);
+  }
+  .not-found a {
+    color: var(--case-trim-dark);
+    font-weight: 700;
+  }
   input {
     width: 100%;
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--metal);
     border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    background: var(--ivory-light);
+    color: var(--ivory-ink);
     font: inherit;
   }
   ul {
@@ -122,8 +137,9 @@
     gap: var(--space-3);
     min-height: 48px;
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
+    border: 1px solid var(--metal);
+    border-radius: var(--radius-photo);
+    background: var(--sign-paper);
     box-shadow: var(--shadow-soft);
     color: inherit;
     text-decoration: none;
@@ -133,7 +149,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--metal-dark);
   }
   .emoji {
     flex: none;
@@ -141,7 +157,8 @@
   .name {
     flex: 1;
     min-width: 0;
-    font-weight: 700;
+    font-family: var(--font-hand);
+    font-size: 17px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -149,12 +166,16 @@
   .count {
     padding: 2px 10px;
     border-radius: var(--radius-pill);
-    background: var(--color-kinako);
+    background: var(--ivory);
+    box-shadow: inset 0 0 0 1px var(--details-edge);
     font-size: 13px;
-    font-weight: 700;
   }
   .status {
     text-align: center;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--case-trim-dark);
+    outline-offset: 2px;
   }
 </style>

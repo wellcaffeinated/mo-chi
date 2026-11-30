@@ -156,32 +156,64 @@
 
 
 <style>
+  /* The story hangs on the shop's wall: the wall fills the screen, the story's column stays
+     640px wide, and every part of the story is a paper sign with a steel edge. */
   main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    min-height: calc(100dvh - var(--bar-height) - env(safe-area-inset-top, 0px));
+    padding-block: 0 calc(var(--space-5) + env(safe-area-inset-bottom));
+    padding-inline: max(var(--space-4), calc((100% - 640px) / 2));
+    background:
+      var(--wallpaper-fibres) 0 0 / var(--wallpaper-tile),
+      var(--wallpaper);
+    color: var(--ivory-ink);
+    font-family: var(--details-font-body);
   }
+  /* The head is the plaque the subject's name is on: paper with the details sheet's double
+     steel edge. */
   .head {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--space-2);
+    padding: var(--space-5) var(--space-4) var(--space-4);
     text-align: center;
+    background: var(--sign-paper);
+    border-radius: var(--radius-photo);
+    box-shadow:
+      var(--details-shadow),
+      inset 0 0 0 1px var(--details-edge),
+      inset 0 0 0 3px var(--details-paper),
+      inset 0 0 0 4px var(--details-edge-dark);
+  }
+  section {
+    padding: var(--space-4);
+    background: var(--sign-paper);
+    border-radius: var(--radius-photo);
+    box-shadow:
+      var(--shadow-soft),
+      inset 0 0 0 1px var(--details-edge);
   }
   h2 {
+    font-family: var(--font-plaque);
     font-size: 28px;
   }
   h3 {
+    font-family: var(--font-plaque);
     font-size: 16px;
     margin-bottom: var(--space-2);
   }
-  .description,
+  .description {
+    margin: 0;
+    color: var(--details-ink-soft);
+  }
   .facts {
     margin: 0;
-    color: var(--color-ink-soft);
+    font-family: var(--font-hand);
+    font-size: 14px;
+    color: var(--details-ink-soft);
   }
   .edit-form {
     width: 100%;
@@ -192,8 +224,10 @@
   textarea {
     width: 100%;
     padding: var(--space-3);
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--details-edge);
     border-radius: var(--radius-photo);
+    background: var(--ivory-light);
+    color: var(--ivory-ink);
     font: inherit;
   }
   .actions {
@@ -203,23 +237,26 @@
   }
   .actions button {
     padding: var(--space-2) var(--space-4);
-    border: none;
+    border: 1px solid var(--metal);
     border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    background: var(--ivory-light);
     box-shadow: var(--shadow-soft);
+    font: inherit;
     font-weight: 700;
     cursor: pointer;
   }
   .actions button[type='submit'] {
-    background: var(--color-sakura-deep);
-    color: var(--color-surface);
+    border-color: var(--case-trim-dark);
+    background: var(--case-trim);
+    box-shadow: 0 2px 0 var(--case-trim-dark);
   }
   .link {
     padding: 0;
     border: none;
     background: none;
-    color: var(--color-sakura-deep);
-    font-weight: 700;
+    color: var(--case-trim-dark);
+    font-family: var(--font-hand);
+    font-size: 15px;
     cursor: pointer;
   }
   .chips {
@@ -242,12 +279,16 @@
   }
   .date {
     margin: 0 0 var(--space-1) var(--space-2);
+    font-family: var(--font-hand);
     font-size: 13px;
-    font-weight: 600;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
   }
   .status {
     text-align: center;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--case-trim-dark);
+    outline-offset: 2px;
   }
 </style>
