@@ -303,6 +303,9 @@
     top: var(--details-top);
     left: var(--details-inset);
     right: var(--details-inset);
+    /* Wider screens centre it at its width (auto margins share what is left). */
+    max-width: var(--details-width);
+    margin-inline: auto;
     transform-origin: 50% 0;
   }
 

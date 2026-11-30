@@ -247,6 +247,10 @@
   );
   --wallpaper-tile: 19px 155px;
 
+  /* The details sheet and the add-a-mochi slip are both a mochi on paper over the sky, so they
+     share one comfortable width; on a phone each fills the screen less its inset. */
+  --mochi-paper-width: 480px;
+
   /* The details sheet (components/details-sheet): paper with a steel edge, like the case and
      the price tags, over the sky. Drafts. */
   --details-paper: var(--sign-paper);
@@ -263,6 +267,7 @@
   --details-thread-height: 24px;
   --details-knot-inset: 10px;
   --details-inset: 12px;
+  --details-width: var(--mochi-paper-width);
   --details-max-height: 300px;
   --details-note-lines: 4;
   --details-photo-size: 76px;
@@ -296,7 +301,7 @@
   --add-slip-rule: color-mix(in srgb, var(--ivory-ink) 30%, transparent);
   --add-slip-shadow: 0 16px 36px rgb(40 30 25 / 30%);
   --add-slip-radius: 12px;
-  --add-slip-width: 372px;
+  --add-slip-width: var(--mochi-paper-width);
   --add-slip-inset: 12px;
   --add-slip-top: 60px;
   --add-close-size: 32px;
