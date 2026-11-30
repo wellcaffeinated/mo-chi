@@ -14,7 +14,8 @@ export interface SheetMoment {
   date: string
   moods: readonly (FeltMood & { name: string })[]
   note: string
-  photos: readonly { caption: string; url?: string }[]
+  /** `id` is the attachment's id when the photo is on the server (the demo life has none). */
+  photos: readonly { id?: string; caption: string; url?: string }[]
   highlight: boolean
   people: readonly string[]
   place: string | null

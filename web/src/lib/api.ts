@@ -133,6 +133,8 @@ export function createApiClient(deps: { fetch: typeof fetch; baseUrl?: string })
       ),
     getStory: (kind: NamedKind, key: string) =>
       request<Story>(`/api/stories/${encodeURIComponent(kind)}/${encodeURIComponent(key)}`),
+    deletePhoto: (id: string) =>
+      request<void>(`/api/attachments/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     uploadPhoto: (momentId: string, photo: { blob: Blob; filename: string; caption?: string }) => {
       const query = new URLSearchParams({ filename: photo.filename, caption: photo.caption ?? '' })
       return deps

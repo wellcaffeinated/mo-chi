@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { NewMomentInput } from '../../../../src/contracts.ts'
+import type { MomentUpdateInput, NewMomentInput } from '../../../../src/contracts.ts'
 import { blankDraft, type DraftPhoto } from '../../components/add-mochi/mochi-draft.ts'
 import type { FindMomentsInput, MomentView, Mood, Page, WithCount } from '../../lib/api.ts'
 import { DEMO_MOMENTS } from '../../lib/demo-life.ts'
@@ -49,6 +49,9 @@ function fakeApi(
     pages?: Page<MomentView>[]
     failCreate?: number
     failUploads?: Record<string, number>
+    failUpdate?: number
+    failDelete?: boolean
+    failDeletePhotos?: string[]
     momentsById?: Record<string, MomentView>
     moods?: WithCount<Mood>[]
   } = {},
@@ -56,7 +59,9 @@ function fakeApi(
   const calls: string[] = []
   const finds: FindMomentsInput[] = []
   const created: NewMomentInput[] = []
+  const updates: MomentUpdateInput[] = []
   let createFailures = options.failCreate ?? 0
+  let updateFailures = options.failUpdate ?? 0
   let asked = 0
   let made = 0
   const uploadFailures = { ...options.failUploads }
@@ -90,12 +95,28 @@ function fakeApi(
       if (!moment) throw new Error('Gone.')
       return moment
     },
+    updateMoment: async (id: string, input: MomentUpdateInput) => {
+      calls.push(`update ${id}`)
+      if (updateFailures > 0) {
+        updateFailures -= 1
+        throw new Error('The server is asleep.')
+      }
+      updates.push(input)
+    },
+    deleteMoment: async (id: string) => {
+      calls.push(`delete moment ${id}`)
+      if (options.failDelete) throw new Error('Not today.')
+    },
+    deletePhoto: async (id: string) => {
+      calls.push(`delete photo ${id}`)
+      if (options.failDeletePhotos?.includes(id)) throw new Error('Photo stuck.')
+    },
     listMoods: async () => options.moods ?? [],
     listPeople: async () => [],
     listPlaces: async () => [],
     listTags: async () => [],
   } satisfies ShopApi
-  return { api, calls, finds, created }
+  return { api, calls, finds, created, updates }
 }
 
 describe('createDemoSource', () => {
@@ -158,6 +179,33 @@ describe('createDemoSource', () => {
     const source = createDemoSource({ moments: [] })
     await source.add(blankDraft(TODAY))
     expect(await source.load()).toEqual([])
+  })
+})
+
+describe('editing in the demo source', () => {
+  const [first, second] = DEMO_MOMENTS
+  if (!first || !second) throw new Error('The demo life needs two moments.')
+
+  it('replaces the moment by id, keeping its highlight, and loads the change', async () => {
+    const source = createDemoSource({ moments: [first, { ...second, highlight: true }] })
+    const result = await source.update(second.id, {
+      ...blankDraft(TODAY),
+      title: 'Renamed',
+      photos: [{ status: 'saved', id: 'p1', caption: 'Bowl', url: '/api/attachments/p1' }],
+    })
+    expect(result.status).toBe('updated')
+    if (result.status !== 'updated') return
+    expect(result.moment).toMatchObject({ id: second.id, title: 'Renamed', highlight: true })
+    expect(result.moment.photos).toEqual([
+      { id: 'p1', caption: 'Bowl', url: '/api/attachments/p1' },
+    ])
+    expect((await source.load()).map((moment) => moment.title)).toEqual([first.title, 'Renamed'])
+  })
+
+  it('removes a moment from what it loads', async () => {
+    const source = createDemoSource({ moments: [first, second] })
+    expect(await source.remove(first.id)).toEqual({ status: 'removed' })
+    expect((await source.load()).map((moment) => moment.id)).toEqual([second.id])
   })
 })
 
@@ -238,7 +286,7 @@ describe('momentToShopMoment', () => {
       people: ['Sam'],
       moods: [{ name: 'happy', valence: 4 }],
       tags: ['food'],
-      photos: [{ caption: 'the bowl', url: '/api/attachments/att1' }],
+      photos: [{ id: 'att1', caption: 'the bowl', url: '/api/attachments/att1' }],
     })
   })
 
@@ -364,6 +412,107 @@ describe('createApiSource', () => {
     expect(result).toEqual({
       status: 'failed',
       message: 'It was saved, but the shop could not show it: Gone.',
+    })
+  })
+})
+
+describe('createApiSource, editing', () => {
+  const photo = (id: string) => ({ id, caption: '', contentType: 'image/jpeg' })
+  const before = viewMoment({ id: 'm1', photos: [photo('keep'), photo('gone')] })
+  const after = viewMoment({ id: 'm1', title: 'Better', photos: [photo('keep'), photo('new')] })
+
+  /** The server's moment as it is before the save, then as it is after. */
+  function twoStates(options: Parameters<typeof fakeApi>[0] = {}) {
+    const fake = fakeApi(options)
+    let reads = 0
+    const getMoment = async (id: string) => {
+      fake.calls.push(`fetch ${id}`)
+      reads += 1
+      return reads === 1 ? before : after
+    }
+    return { ...fake, api: { ...fake.api, getMoment } }
+  }
+
+  const editedDraft = () => ({
+    ...blankDraft(TODAY),
+    title: 'Better',
+    photos: [
+      { status: 'saved', id: 'keep', caption: '', url: '/api/attachments/keep' },
+      ready('new'),
+    ] satisfies DraftPhoto[],
+  })
+
+  it('updates, deletes the photos taken off, uploads the new ones, then fetches it back', async () => {
+    const { api, calls, updates } = twoStates()
+
+    const result = await createApiSource({ api }).update('m1', editedDraft())
+
+    expect(result).toEqual({
+      status: 'updated',
+      moment: momentToShopMoment(after),
+      failedPhotos: [],
+      failedRemovals: [],
+    })
+    expect(calls).toEqual([
+      'fetch m1',
+      'update m1',
+      'delete photo gone',
+      'upload m1 new.jpg',
+      'fetch m1',
+    ])
+    expect(updates[0]).toMatchObject({ title: 'Better', place: null, note: '' })
+  })
+
+  it('passes along photos that did not go', async () => {
+    const { api } = twoStates({ failDeletePhotos: ['gone'], failUploads: { 'new.jpg': 1 } })
+    const result = await createApiSource({ api }).update('m1', editedDraft())
+    expect(result).toMatchObject({
+      status: 'updated',
+      failedPhotos: [{ id: 'new', filename: 'new.jpg', message: 'Upload broke.' }],
+      failedRemovals: [{ id: 'gone', message: 'Photo stuck.' }],
+    })
+  })
+
+  it('fails and deletes nothing when the update call fails', async () => {
+    const { api, calls } = twoStates({ failUpdate: 1 })
+    const result = await createApiSource({ api }).update('m1', editedDraft())
+    expect(result).toEqual({ status: 'failed', message: 'The server is asleep.' })
+    expect(calls).toEqual(['fetch m1', 'update m1'])
+  })
+
+  it('fails when it cannot read the moment first, changing nothing', async () => {
+    const { api, calls } = fakeApi()
+    const result = await createApiSource({ api }).update('m1', editedDraft())
+    expect(result).toEqual({ status: 'failed', message: 'Gone.' })
+    expect(calls).toEqual(['fetch m1'])
+  })
+
+  it('says it was saved when fetching the moment back fails', async () => {
+    const { api } = fakeApi({ momentsById: {} })
+    const first = async () => before
+    let reads = 0
+    const result = await createApiSource({
+      api: {
+        ...api,
+        getMoment: (id) => {
+          reads += 1
+          return reads === 1 ? first() : api.getMoment(id)
+        },
+      },
+    }).update('m1', editedDraft())
+    expect(result).toMatchObject({ status: 'failed' })
+    if (result.status === 'failed') expect(result.message).toMatch(/^It was saved/)
+  })
+
+  it('removes a moment through the api, and says why when that fails', async () => {
+    const ok = fakeApi()
+    expect(await createApiSource({ api: ok.api }).remove('m1')).toEqual({ status: 'removed' })
+    expect(ok.calls).toEqual(['delete moment m1'])
+
+    const broken = fakeApi({ failDelete: true })
+    expect(await createApiSource({ api: broken.api }).remove('m1')).toEqual({
+      status: 'failed',
+      message: 'Not today.',
     })
   })
 })

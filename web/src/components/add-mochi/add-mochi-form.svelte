@@ -4,6 +4,10 @@
   // on a normal phone and fills the screen on a small one (under 360 px: a slip with slivers
   // of sky at its sides leaves too little room to write, and the keyboard takes half of it).
   //
+  // In edit mode (`mode="edit"`) it holds a mochi that is already saved: the button says "Save",
+  // saved photos show and can be taken off, and the mochi can be deleted after a question. Add
+  // mode is the slip as it always was.
+  //
   // It takes what it can suggest (moods with their valences, people, places, tags) as props
   // and hands the finished draft to `onsubmit`; nothing here talks to the API. Photos are
   // picked and shrunk here, and handed in ready with the draft; saving them is the caller's.
@@ -40,7 +44,11 @@
     reduceMotion?: boolean
     /** True once the slip has been handed in or put away: it leaves. */
     leaving?: boolean
+    /** 'add' makes a new mochi; 'edit' changes the one in `initial`. */
+    mode?: 'add' | 'edit'
     onsubmit: (draft: MochiDraft) => void
+    /** Edit mode: the person has said yes to deleting this mochi; the draft is what was on the slip. */
+    ondelete?: (draft: MochiDraft) => void
     oncancel: () => void
     /** Shrinks a picked photo; the bench swaps it to show "preparing" and a failure. */
     resize?: ResizePhoto
@@ -52,7 +60,9 @@
     today = new Date(),
     reduceMotion = false,
     leaving = false,
+    mode = 'add',
     onsubmit,
+    ondelete,
     oncancel,
     resize = resizePhoto,
   }: Props = $props()
@@ -77,11 +87,14 @@
   })
   let when = $state<When>(untrack(() => whenOf(untouched.date)))
   let asking = $state(false)
+  // Edit mode: "Delete this mochi" has been pressed and the slip is asking if they are sure.
+  let askingDelete = $state(false)
   let submitted = $state(false)
   let problems = $state<ReturnType<typeof problemsWith>>([])
   let titleInput: HTMLInputElement | undefined = $state()
   let calendar: ReturnType<typeof CalendarField> | undefined = $state()
   let keepWriting: HTMLButtonElement | undefined = $state()
+  let keepIt: HTMLButtonElement | undefined = $state()
   let preview: ReturnType<typeof Mochi> | undefined = $state()
   let photoInput: HTMLInputElement | undefined = $state()
 
@@ -95,6 +108,7 @@
   const previewLabel = $derived(flavourLabel(moodFace(felt)))
   const wordsForWhen = $derived(whenInWords(draft.date, today))
   const problemFor = (field: DraftField) => problems.find((problem) => problem.field === field)
+  const editing = $derived(mode === 'edit')
   const failedPhotos = $derived(draft.photos.filter((photo) => photo.status === 'failed'))
 
   function whenOf(date: string): When {
@@ -217,6 +231,19 @@
     onsubmit($state.snapshot(draft))
   }
 
+  async function askToDelete() {
+    if (submitted || leaving) return
+    askingDelete = true
+    await tick()
+    keepIt?.focus()
+  }
+
+  function confirmDelete() {
+    if (submitted || leaving) return
+    submitted = true
+    ondelete?.($state.snapshot(draft))
+  }
+
   async function cancel() {
     if (submitted || leaving) return
     if (!hasChanges(draft, untouched)) {
@@ -231,8 +258,9 @@
   function onWindowKeydown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || submitted || leaving) return
     event.preventDefault()
-    if (asking) {
+    if (asking || askingDelete) {
       asking = false
+      askingDelete = false
       titleInput?.focus()
       return
     }
@@ -251,7 +279,7 @@
     <button type="button" class="close" aria-label="Put the slip away" onclick={cancel}>×</button>
     <form class="paper" onsubmit={submit} novalidate>
       <span class="pin" aria-hidden="true"></span>
-      <h2 id="add-slip-heading">A new mochi</h2>
+      <h2 id="add-slip-heading">{editing ? 'Edit this mochi' : 'A new mochi'}</h2>
 
       <div class="field">
         <label for="add-title">What happened?</label>
@@ -357,7 +385,9 @@
         <ul class="photos">
           {#each draft.photos as photo (photo.id)}
             <li class="photo" data-status={photo.status}>
-              {#if photo.status === 'ready'}
+              {#if photo.status === 'saved'}
+                <img src={photo.url} alt={photo.caption || 'A saved photo'} />
+              {:else if photo.status === 'ready'}
                 <img src={photo.previewUrl} alt={photo.filename} />
               {:else if photo.status === 'preparing'}
                 <span class="photo-state" role="status">preparing</span>
@@ -392,9 +422,17 @@
 
       <div class="tear" aria-hidden="true"></div>
 
-      {#if asking}
+      {#if askingDelete}
+        <div class="ask" role="alertdialog" aria-labelledby="add-ask-delete">
+          <p id="add-ask-delete">Delete this mochi for good? Its photos go with it.</p>
+          <div class="actions">
+            <button type="button" class="plain" bind:this={keepIt} onclick={() => (askingDelete = false)}>Keep it</button>
+            <button type="button" class="plain danger" disabled={submitted} onclick={confirmDelete}>Delete it</button>
+          </div>
+        </div>
+      {:else if asking}
         <div class="ask" role="alertdialog" aria-labelledby="add-ask">
-          <p id="add-ask">Throw away what you wrote?</p>
+          <p id="add-ask">{editing ? 'Throw away your changes?' : 'Throw away what you wrote?'}</p>
           <div class="actions">
             <button type="button" class="plain" bind:this={keepWriting} onclick={() => (asking = false)}>Keep writing</button>
             <button type="button" class="plain" onclick={() => oncancel()}>Throw it away</button>
@@ -403,8 +441,11 @@
       {:else}
         <div class="actions">
           <button type="button" class="plain" onclick={cancel}>Never mind</button>
-          <button type="submit" class="submit" disabled={submitted}>Add a mochi</button>
+          <button type="submit" class="submit" disabled={submitted}>{editing ? 'Save' : 'Add a mochi'}</button>
         </div>
+        {#if editing && ondelete}
+          <button type="button" class="plain danger delete" onclick={askToDelete}>Delete this mochi</button>
+        {/if}
       {/if}
     </form>
   </div>
@@ -779,6 +820,15 @@
     font-family: var(--font-hand);
     font-size: 17px;
     cursor: pointer;
+  }
+
+  /* Deleting is not the main thing to do here: a quiet line at the very bottom. */
+  .delete {
+    justify-self: center;
+  }
+
+  .danger {
+    color: var(--add-error);
   }
 
   .submit {

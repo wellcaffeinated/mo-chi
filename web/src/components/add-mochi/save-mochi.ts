@@ -2,7 +2,7 @@
 // soon as it is handed in, so this runs behind it and reports as it goes. Calling `run` again
 // after a failure never creates the moment twice; it only tries the photos that are still owed.
 import type { NewMomentInput } from '../../../../src/contracts.ts'
-import { draftToNewMoment, type MochiDraft, readyPhotos } from './mochi-draft.ts'
+import { draftToNewMoment, type MochiDraft, type ReadyPhoto, readyPhotos } from './mochi-draft.ts'
 
 /** The parts of the api client this needs (`ApiClient` fits). */
 export interface SaveApi {
@@ -32,6 +32,35 @@ export interface SaveOptions {
   onProgress?: (progress: SaveProgress) => void
 }
 
+/**
+ * Uploads the photos not yet in `uploaded`, one by one, and returns the ones that failed.
+ * Shared by adding and editing; `uploaded` is the caller's, so a second go skips what went.
+ */
+export async function uploadOwedPhotos(options: {
+  api: Pick<SaveApi, 'uploadPhoto'>
+  momentId: string
+  photos: readonly ReadyPhoto[]
+  uploaded: Set<string>
+  onProgress: (progress: SaveProgress) => void
+}): Promise<FailedPhoto[]> {
+  const { api, momentId, photos, uploaded, onProgress } = options
+  const failed: FailedPhoto[] = []
+  for (const [index, photo] of photos.entries()) {
+    if (uploaded.has(photo.id)) continue
+    const progress = { number: index + 1, total: photos.length }
+    try {
+      await api.uploadPhoto(momentId, { blob: photo.blob, filename: photo.filename })
+      uploaded.add(photo.id)
+      onProgress({ kind: 'uploaded', ...progress })
+    } catch (caught) {
+      const message = messageOf(caught)
+      failed.push({ id: photo.id, filename: photo.filename, message })
+      onProgress({ kind: 'photo-failed', ...progress, message })
+    }
+  }
+  return failed
+}
+
 export function createMochiSaver(options: SaveOptions) {
   const { api, draft, onProgress = () => {} } = options
   const photos = readyPhotos(draft)
@@ -44,24 +73,6 @@ export function createMochiSaver(options: SaveOptions) {
     return result.moment.id
   }
 
-  async function uploadOwed(id: string): Promise<FailedPhoto[]> {
-    const failed: FailedPhoto[] = []
-    for (const [index, photo] of photos.entries()) {
-      if (uploaded.has(photo.id)) continue
-      const progress = { number: index + 1, total: photos.length }
-      try {
-        await api.uploadPhoto(id, { blob: photo.blob, filename: photo.filename })
-        uploaded.add(photo.id)
-        onProgress({ kind: 'uploaded', ...progress })
-      } catch (caught) {
-        const message = messageOf(caught)
-        failed.push({ id: photo.id, filename: photo.filename, message })
-        onProgress({ kind: 'photo-failed', ...progress, message })
-      }
-    }
-    return failed
-  }
-
   async function run(): Promise<SaveResult> {
     if (momentId === null) {
       try {
@@ -72,13 +83,14 @@ export function createMochiSaver(options: SaveOptions) {
         return { status: 'not-created', message }
       }
     }
-    return { status: 'created', momentId, failedPhotos: await uploadOwed(momentId) }
+    const failedPhotos = await uploadOwedPhotos({ api, momentId, photos, uploaded, onProgress })
+    return { status: 'created', momentId, failedPhotos }
   }
 
   return { run }
 }
 
-function messageOf(caught: unknown): string {
+export function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : String(caught)
 }
 

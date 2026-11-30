@@ -49,6 +49,8 @@
     fromBaskets?: boolean
     onclose?: () => void
     onjourney?: (id: string) => void
+    /** Asks to edit the shown mochi; the button is left out without it. */
+    onedit?: (id: string) => void
     reduceMotion?: boolean
     /** "3 years ago" counts from here. */
     today?: Date
@@ -63,6 +65,7 @@
     fromBaskets = false,
     onclose,
     onjourney,
+    onedit,
     reduceMotion = false,
     today = new Date(),
     placement = {},
@@ -221,6 +224,9 @@
   >
     <div class="scroll" bind:this={scroller} tabindex="-1">
     <button class="close" type="button" aria-label="Close details" onclick={() => onclose?.()}>×</button>
+    {#if onedit}
+      <button class="edit" type="button" aria-label="Edit mochi" onclick={() => onedit?.(moment.id)}>Edit</button>
+    {/if}
     {#key moment.id}
       <div class="content" in:fade={{ duration: reduceMotion ? REDUCED_FADE_MS : fadeMs() }}>
         <header>
@@ -371,7 +377,25 @@
     cursor: pointer;
   }
 
+  /* Beside the close button, on the same sticky line, so it stays in reach as the details scroll. */
+  .edit {
+    position: sticky;
+    top: 0;
+    float: right;
+    z-index: 1;
+    height: 28px;
+    margin: -4px 0 0;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--details-edge-dark);
+    border-radius: var(--radius-pill);
+    background: var(--details-paper);
+    color: var(--details-ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
   .close:focus-visible,
+  .edit:focus-visible,
   .more:focus-visible,
   .journey:focus-visible {
     outline: 2px solid var(--details-accent);

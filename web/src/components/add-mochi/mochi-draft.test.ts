@@ -3,12 +3,15 @@ import {
   blankDraft,
   type DraftPhoto,
   draftToDemoMoment,
+  draftToMomentUpdate,
   draftToNewMoment,
   feltMoods,
   hasChanges,
+  momentToDraft,
   problemsWith,
   readyPhotos,
   replacePhoto,
+  savedPhotos,
   withoutPhoto,
   withPrecision,
 } from './mochi-draft.ts'
@@ -28,6 +31,13 @@ const ready = (id: string): DraftPhoto => ({
   filename: `${id}.jpg`,
   blob: new Blob([id], { type: 'image/jpeg' }),
   previewUrl: `blob:${id}`,
+})
+
+const saved = (id: string): DraftPhoto => ({
+  status: 'saved',
+  id,
+  caption: `${id} caption`,
+  url: `/api/attachments/${id}`,
 })
 
 describe('blankDraft', () => {
@@ -227,6 +237,109 @@ describe('feltMoods', () => {
     expect(feltMoods(['happy', 'happy', ' sad '], (name) => valences[name] ?? null)).toEqual([
       { valence: 4 },
       { valence: -3 },
+    ])
+  })
+})
+
+describe('momentToDraft', () => {
+  const moment = {
+    id: 'm1',
+    title: 'Ramen with Sam',
+    date: '2026-11',
+    moods: [
+      { name: 'happy', valence: 4 },
+      { name: 'wistful', valence: null },
+    ],
+    note: 'Slurp.',
+    photos: [
+      { id: 'p1', caption: 'Bowl', url: '/api/attachments/p1' },
+      { caption: 'No picture to show' },
+    ],
+    highlight: true,
+    people: ['Sam'],
+    place: 'Kinton',
+    tags: ['food'],
+  }
+
+  it('fills the slip with the mochi, and its photos as saved ones', () => {
+    expect(momentToDraft(moment)).toEqual({
+      title: 'Ramen with Sam',
+      date: '2026-11',
+      moods: ['happy', 'wistful'],
+      people: ['Sam'],
+      place: 'Kinton',
+      tags: ['food'],
+      note: 'Slurp.',
+      photos: [{ status: 'saved', id: 'p1', caption: 'Bowl', url: '/api/attachments/p1' }],
+    })
+  })
+
+  it('gives a mochi with no place an empty one, and is not changed by the slip', () => {
+    const draft = momentToDraft({ ...moment, place: null })
+    expect(draft.place).toBe('')
+    draft.people.push('Robin')
+    expect(moment.people).toEqual(['Sam'])
+  })
+
+  it('is no change until something is edited', () => {
+    expect(hasChanges(momentToDraft(moment), momentToDraft(moment))).toBe(false)
+    const taken = { ...momentToDraft(moment), photos: [] }
+    expect(hasChanges(taken, momentToDraft(moment))).toBe(true)
+  })
+})
+
+describe('draftToMomentUpdate', () => {
+  it('replaces every list and clears what is empty, without touching the highlight', () => {
+    const update = draftToMomentUpdate({
+      ...blankDraft(TODAY),
+      title: ' Ramen ',
+      date: '2026-11',
+      people: [],
+      moods: [' happy ', 'happy'],
+      tags: [],
+      place: '  ',
+      note: '   ',
+    })
+    expect(update).toEqual({
+      title: 'Ramen',
+      date: '2026-11',
+      note: '',
+      place: null,
+      people: [],
+      moods: ['happy'],
+      tags: [],
+    })
+    expect('highlight' in update).toBe(false)
+  })
+
+  it('sends the place by its trimmed name, and leaves the photos out', () => {
+    const update = draftToMomentUpdate({
+      ...blankDraft(TODAY),
+      title: 'x',
+      place: ' Kinton ',
+      photos: [saved('p1'), ready('p2')],
+    })
+    expect(update.place).toBe('Kinton')
+    expect('photos' in update).toBe(false)
+  })
+})
+
+describe('saved photos', () => {
+  it('are neither uploaded nor a problem, and savedPhotos finds them', () => {
+    const draft = { ...blankDraft(TODAY), title: 'x', photos: [saved('p1'), ready('p2')] }
+    expect(readyPhotos(draft).map((photo) => photo.id)).toEqual(['p2'])
+    expect(savedPhotos(draft).map((photo) => photo.id)).toEqual(['p1'])
+    expect(problemsWith(draft, TODAY)).toEqual([])
+  })
+
+  it('show in the demo moment with their id and picture', () => {
+    const moment = draftToDemoMoment(
+      { ...blankDraft(TODAY), title: 'x', photos: [saved('p1'), ready('p2')] },
+      { id: 'd', valenceOf: () => null },
+    )
+    expect(moment.photos).toEqual([
+      { id: 'p1', caption: 'p1 caption', url: '/api/attachments/p1' },
+      { caption: '', url: 'blob:p2' },
     ])
   })
 })
