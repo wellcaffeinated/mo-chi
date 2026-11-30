@@ -9,9 +9,9 @@ describe('readShopUrl', () => {
   })
 
   it('reads the view and both groupings', () => {
-    expect(readShopUrl(at('/?view=baskets&shelves=all&baskets=people'))).toEqual({
+    expect(readShopUrl(at('/?view=baskets&shelves=tags&baskets=people'))).toEqual({
       view: 'baskets',
-      shelves: 'all',
+      shelves: 'tags',
       baskets: 'people',
     })
   })

@@ -1,6 +1,6 @@
 // The shop's view and groupings live in the URL (the URL is the single source of truth, plan
 // section 8): `/?view=baskets&shelves=people&baskets=tags`. Only what differs from the defaults
-// is written, so the plain `/` is the journey with its shelves by tag.
+// is written, so the plain `/` is the journey with every mochi on the counter ("all").
 import {
   BASKETS_GROUPINGS,
   type BasketsGrouping,
@@ -18,7 +18,7 @@ export interface ShopUrlState {
   baskets: BasketsGrouping
 }
 
-export const SHOP_DEFAULTS: ShopUrlState = { view: 'journey', shelves: 'tags', baskets: 'moods' }
+export const SHOP_DEFAULTS: ShopUrlState = { view: 'journey', shelves: 'all', baskets: 'moods' }
 
 const PARAMS = { view: 'view', shelves: 'shelves', baskets: 'baskets' } as const satisfies Record<
   keyof ShopUrlState,
