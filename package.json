@@ -21,7 +21,8 @@
     "build:web": "vite build --config web/vite.config.ts",
     "preview": "pnpm build:web && wrangler dev --port 8787",
     "screenshot": "node scripts/screenshot.ts",
-    "smoke": "node scripts/smoke.ts"
+    "smoke": "node scripts/smoke.ts",
+    "contrast:audit": "node scripts/contrast-audit.ts"
   },
   "dependencies": {
     "@ark-ui/svelte": "5.25.2",
