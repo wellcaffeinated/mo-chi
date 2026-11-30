@@ -33,28 +33,34 @@
 </a>
 
 <style>
+  /* A card of ivory paper with a steel edge, like the other papers on the story page's wall. */
   .card {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-4);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    border-radius: var(--radius-photo);
+    background: var(--ivory);
+    box-shadow:
+      var(--shadow-soft),
+      inset 0 0 0 1px var(--details-edge);
+    color: var(--ivory-ink);
     text-decoration: none;
     min-width: 0;
   }
   h3 {
+    font-family: var(--font-plaque);
     font-size: 17px;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .star {
-    color: var(--color-sakura-deep);
+    color: var(--case-trim-dark);
   }
   .place {
     margin: 0;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
+    font-family: var(--font-hand);
     font-size: 14px;
   }
   .people {
@@ -67,7 +73,7 @@
   }
   .names {
     margin-left: var(--space-2);
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
     font-size: 13px;
     white-space: nowrap;
     overflow: hidden;
@@ -78,11 +84,15 @@
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: var(--radius-photo);
-    background: var(--color-kinako);
+    background: var(--ivory-light);
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
+  }
+  :focus-visible {
+    outline: 2px solid var(--case-trim-dark);
+    outline-offset: 2px;
   }
 </style>
