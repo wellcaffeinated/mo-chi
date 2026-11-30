@@ -287,7 +287,7 @@
               {#each others as record (recordKey(record))}
                 <li>
                   <button type="button" onclick={() => (mergeTarget = record)}>
-                    {#if record.emoji}<span aria-hidden="true">{record.emoji}</span>{/if}
+                    {#if record.emoji}<span class="emoji" aria-hidden="true">{record.emoji}</span>{/if}
                     <span class="name">{record.name}</span>
                     <span class="count">{record.momentCount}</span>
                   </button>
@@ -394,7 +394,8 @@
     border-bottom-color: var(--case-trim-dark);
     outline: none;
   }
-  .short {
+  /* input.short out-ranks the "text inputs inherit the ink font" rule above. */
+  input.short {
     max-width: 8em;
     font-family: var(--font-emoji);
   }
