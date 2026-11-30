@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { NewMomentInput } from '../../../../src/contracts.ts'
 import { blankDraft, type DraftPhoto } from '../../components/add-mochi/mochi-draft.ts'
-import type { FindMomentsInput, MomentView, Page } from '../../lib/api.ts'
+import type { FindMomentsInput, MomentView, Mood, Page, WithCount } from '../../lib/api.ts'
 import { DEMO_MOMENTS } from '../../lib/demo-life.ts'
 import {
   createApiSource,
@@ -50,6 +50,7 @@ function fakeApi(
     failCreate?: number
     failUploads?: Record<string, number>
     momentsById?: Record<string, MomentView>
+    moods?: WithCount<Mood>[]
   } = {},
 ) {
   const calls: string[] = []
@@ -89,6 +90,10 @@ function fakeApi(
       if (!moment) throw new Error('Gone.')
       return moment
     },
+    listMoods: async () => options.moods ?? [],
+    listPeople: async () => [],
+    listPlaces: async () => [],
+    listTags: async () => [],
   } satisfies ShopApi
   return { api, calls, finds, created }
 }
@@ -153,6 +158,32 @@ describe('createDemoSource', () => {
     const source = createDemoSource({ moments: [] })
     await source.add(blankDraft(TODAY))
     expect(await source.load()).toEqual([])
+  })
+})
+
+describe('suggestions', () => {
+  const mood = (name: string, valence: Mood['valence'], momentCount: number): WithCount<Mood> => ({
+    id: name,
+    name,
+    slug: name,
+    emoji: null,
+    valence,
+    createdAt: '2026-01-01T00:00:00Z',
+    momentCount,
+  })
+
+  it('offers every mood the api lists, even one no moment has yet, in its order', async () => {
+    const { api } = fakeApi({ moods: [mood('happy', 4, 3), mood('wistful', -1, 0)] })
+    const suggestions = await createApiSource({ api }).suggestions()
+    expect(suggestions.moods).toEqual([
+      { name: 'happy', valence: 4, emoji: null },
+      { name: 'wistful', valence: -1, emoji: null },
+    ])
+  })
+
+  it('offers the demo life its own moods', async () => {
+    const suggestions = await createDemoSource().suggestions()
+    expect(suggestions.moods.length).toBeGreaterThan(0)
   })
 })
 

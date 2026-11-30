@@ -7,7 +7,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import AddMochiForm from '../../components/add-mochi/add-mochi-form.svelte'
   import type { MochiDraft } from '../../components/add-mochi/mochi-draft.ts'
-  import { suggestionsFromMoments } from '../../components/add-mochi/suggestions.ts'
+  import { type Suggestions, suggestionsFromMoments } from '../../components/add-mochi/suggestions.ts'
   import DetailsSheet from '../../components/details-sheet/details-sheet.svelte'
   import WallControls from '../../components/wall-controls/wall-controls.svelte'
   import { createIdleScheduler } from '../../lib/idle-scheduler.ts'
@@ -33,7 +33,10 @@
   // The api never changes during the screen's life, so the source is made once, untracked.
   const source = untrack(() => createApiSource({ api }))
   let moments: readonly ShopMoment[] = $state([])
-  const suggestions = $derived(suggestionsFromMoments(moments))
+  // The slip offers every name the source lists; until those come (or if they never do), the
+  // names on the moments loaded so far.
+  let listed: Suggestions | null = $state(null)
+  const suggestions = $derived(listed ?? suggestionsFromMoments(moments))
   const today = new Date()
   const todayYear = decimalYearOf(today)
 
@@ -51,7 +54,16 @@
   // A short plain line over the views: photos that did not upload, a hand-in that failed.
   let notice = $state<string | null>(null)
 
+  async function listSuggestions() {
+    try {
+      listed = await source.suggestions()
+    } catch {
+      // The moments' own names stand in; the slip still works without the lists.
+    }
+  }
+
   async function openTheShop() {
+    listSuggestions()
     loading = true
     loadProblem = null
     try {
@@ -176,6 +188,8 @@
     // What the last hand-in said is over: this one made it.
     notice = null
     moments = [...moments, moment]
+    // The hand-in may have made new moods, people, places or tags.
+    listSuggestions()
     // The saved moment carries its photos' real URLs, so the slip's previews can go.
     for (const photo of draft.photos) {
       if (photo.status === 'ready') URL.revokeObjectURL(photo.previewUrl)

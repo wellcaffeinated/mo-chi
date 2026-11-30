@@ -5,8 +5,22 @@
 import type { NewMomentInput } from '../../../../src/contracts.ts'
 import { draftToDemoMoment, type MochiDraft } from '../../components/add-mochi/mochi-draft.ts'
 import { createMochiSaver, type FailedPhoto } from '../../components/add-mochi/save-mochi.ts'
-import { suggestionsFromMoments, valenceLookup } from '../../components/add-mochi/suggestions.ts'
-import { type FindMomentsInput, type MomentView, type Page, photoUrl } from '../../lib/api.ts'
+import {
+  type Suggestions,
+  suggestionsFromMoments,
+  valenceLookup,
+} from '../../components/add-mochi/suggestions.ts'
+import {
+  type FindMomentsInput,
+  type MomentView,
+  type Mood,
+  type Page,
+  type Person,
+  type Place,
+  photoUrl,
+  type Tag,
+  type WithCount,
+} from '../../lib/api.ts'
 import { DEMO_MOMENTS } from '../../lib/demo-life.ts'
 import type { ShopMoment } from './shop-moment.ts'
 
@@ -19,6 +33,8 @@ export interface ShopSource {
   load: () => Promise<readonly ShopMoment[]>
   /** Turns a handed-in slip into a moment of the shop. */
   add: (draft: MochiDraft) => Promise<ShopAddResult>
+  /** What the slip offers: every mood, person, place and tag there is, most used first. */
+  suggestions: () => Promise<Suggestions>
 }
 
 /** The parts of the api client the shop needs (`ApiClient` fits). */
@@ -27,6 +43,10 @@ export interface ShopApi {
   getMoment: (id: string) => Promise<MomentView>
   addMoment: (input: NewMomentInput) => Promise<{ moment: { id: string } }>
   uploadPhoto: (momentId: string, photo: { blob: Blob; filename: string }) => Promise<void>
+  listMoods: () => Promise<WithCount<Mood>[]>
+  listPeople: () => Promise<WithCount<Person>[]>
+  listPlaces: () => Promise<WithCount<Place>[]>
+  listTags: () => Promise<WithCount<Tag>[]>
 }
 
 const ADDED_ID_PREFIX = 'added-'
@@ -51,7 +71,11 @@ export function createDemoSource(options: { moments?: readonly ShopMoment[] } = 
     }
   }
 
-  return { load, add }
+  async function suggestions() {
+    return suggestionsFromMoments(moments)
+  }
+
+  return { load, add, suggestions }
 }
 
 /** A moment from the API as the shop shows it: names only, and photos by their URLs. */
@@ -115,7 +139,24 @@ export function createApiSource(options: { api: ShopApi }): ShopSource {
     }
   }
 
-  return { load, add }
+  // The lists come most used first (src/store), and hold the names no moment uses yet too:
+  // a mood made on the moods page is offered before it is ever felt.
+  async function suggestions(): Promise<Suggestions> {
+    const [moods, people, places, tags] = await Promise.all([
+      api.listMoods(),
+      api.listPeople(),
+      api.listPlaces(),
+      api.listTags(),
+    ])
+    return {
+      moods: moods.map(({ name, valence, emoji }) => ({ name, valence, emoji })),
+      people: people.map(({ name }) => name),
+      places: places.map(({ name }) => name),
+      tags: tags.map(({ name }) => name),
+    }
+  }
+
+  return { load, add, suggestions }
 }
 
 function messageOf(caught: unknown): string {
