@@ -98,7 +98,7 @@
         {#if moment.tags.length}
           <div class="chips">
             {#each moment.tags as tag (tag.name)}
-              <Chip href={storyPath('tag', tag.name)}>{tag.emoji ?? '#'}{tag.name}</Chip>
+              <Chip href={storyPath('tag', tag.name)}>{#if tag.emoji}<span class="emoji">{tag.emoji}</span>{:else}#{/if}{tag.name}</Chip>
             {/each}
           </div>
         {/if}
@@ -128,7 +128,7 @@
           {#if moment.moods.length}
             <div class="chips">
               {#each moment.moods as mood (mood.id)}
-                <Chip href={storyPath('mood', mood.slug)}>{mood.emoji ?? ''}{mood.emoji ? ' ' : ''}{mood.name}</Chip>
+                <Chip href={storyPath('mood', mood.slug)}>{#if mood.emoji}<span class="emoji">{mood.emoji}</span>{' '}{/if}{mood.name}</Chip>
               {/each}
             </div>
           {:else}

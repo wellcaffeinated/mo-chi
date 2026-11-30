@@ -42,7 +42,7 @@
     <div class="chips">
       {#each chips as mood (mood.id)}
         <button type="button" class="chip" aria-pressed={chosen.has(mood.name.toLowerCase())} onclick={() => toggle(mood)}>
-          {#if mood.emoji}{mood.emoji}{' '}{/if}{mood.name}
+          {#if mood.emoji}<span class="emoji">{mood.emoji}</span>{' '}{/if}{mood.name}
         </button>
       {/each}
     </div>

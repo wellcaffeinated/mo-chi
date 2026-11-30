@@ -22,6 +22,8 @@
 
   --font-heading: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif, "Noto Color Emoji";
+  /* Every emoji draws from one font (see the .emoji rule at the foot of this file). */
+  --font-emoji: "Noto Emoji", "Noto Color Emoji";
 
   --space-1: 4px;
   --space-2: 8px;
@@ -396,4 +398,12 @@ a {
 button {
   font: inherit;
   color: inherit;
+}
+
+/* Emojis draw from one font everywhere. Left to the stack, a system symbols font
+   takes some of the glyphs (monochrome, outline-drawn) while the rest fall through
+   to the colour emoji font — the same set looking two different ways, differently
+   again on each device. Noto Emoji is monochrome ink, matching the shop's papers. */
+.emoji {
+  font-family: var(--font-emoji);
 }

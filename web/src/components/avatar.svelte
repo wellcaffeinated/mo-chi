@@ -13,7 +13,7 @@
 </script>
 
 <span class="avatar" style:width="{size}px" style:height="{size}px" style:font-size="{size * 0.42}px" title={named.name}>
-  {named.emoji ?? initials}
+  {#if named.emoji}<span class="emoji">{named.emoji}</span>{:else}{initials}{/if}
 </span>
 
 <style>

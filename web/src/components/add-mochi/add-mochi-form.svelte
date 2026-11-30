@@ -322,7 +322,7 @@
                 onclick={() => toggleMood(mood.name)}
               >
                 <span class="swatch" aria-hidden="true"></span>
-                {#if mood.emoji}{mood.emoji}{' '}{/if}{mood.name}
+                {#if mood.emoji}<span class="emoji">{mood.emoji}</span>{' '}{/if}{mood.name}
               </button>
             {/each}
           </div>

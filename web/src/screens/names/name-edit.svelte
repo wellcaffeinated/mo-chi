@@ -396,6 +396,7 @@
   }
   .short {
     max-width: 8em;
+    font-family: var(--font-emoji);
   }
   .pair {
     display: grid;

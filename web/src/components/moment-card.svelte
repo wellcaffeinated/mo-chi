@@ -26,7 +26,7 @@
   {#if moment.tags.length}
     <div class="tags">
       {#each moment.tags as tag (tag.name)}
-        <Chip>{tag.emoji ?? '#'}{tag.name}</Chip>
+        <Chip>{#if tag.emoji}<span class="emoji">{tag.emoji}</span>{:else}#{/if}{tag.name}</Chip>
       {/each}
     </div>
   {/if}
