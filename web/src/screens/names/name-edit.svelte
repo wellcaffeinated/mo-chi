@@ -287,31 +287,60 @@
 {/if}
 
 <style>
-  /* The app's pink rather than the browser's own blue. */
-  input[type='range'] {
-    accent-color: var(--color-sakura-deep);
+  /* The edit page hangs on the shop's wall, and the form is the order slip's paper: labels
+     handwritten, things to write on as ruled lines, the buttons the slip's own. */
+  input[type='range'],
+  input[type='checkbox'] {
+    accent-color: var(--case-trim-dark);
   }
 
   main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+    min-height: calc(100dvh - var(--bar-height) - env(safe-area-inset-top, 0px));
+    padding-block: 0 calc(var(--space-5) + env(safe-area-inset-bottom));
+    padding-inline: max(var(--space-4), calc((100% - 640px) / 2));
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+    background:
+      var(--wallpaper-fibres) 0 0 / var(--wallpaper-tile),
+      var(--wallpaper);
+    color: var(--ivory-ink);
+    font-family: var(--details-font-body);
   }
   .status-page,
   .status {
     text-align: center;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
   }
-  form,
+  .status-page h1 {
+    font-family: var(--font-plaque);
+  }
+  .status-page a {
+    color: var(--case-trim-dark);
+    font-weight: 700;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    border: 1px solid var(--metal);
+    border-radius: var(--add-slip-radius);
+    background: var(--sign-paper);
+    box-shadow: var(--add-slip-shadow);
+  }
   .merge {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--metal);
+    border-radius: var(--add-slip-radius);
+    background: var(--ivory);
+    box-shadow: var(--shadow-soft);
   }
   h2 {
+    font-family: var(--font-plaque);
     font-size: 18px;
     margin: 0;
   }
@@ -325,18 +354,30 @@
     border: none;
   }
   .label {
-    font-weight: 700;
-    font-size: 14px;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    color: var(--details-ink-soft);
   }
+  /* Things to write on are ruled lines, not boxes, as on the add slip. */
   input[type='text'],
   input[type='search'],
   textarea {
     width: 100%;
-    padding: var(--space-3);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-photo);
-    background: var(--color-surface);
+    padding: 6px 0;
+    border: none;
+    border-bottom: 1.5px solid var(--add-slip-rule);
+    border-radius: 0;
+    background: none;
+    color: var(--ivory-ink);
     font: inherit;
+    /* 16 px, so a phone does not zoom in on it. */
+    font-size: 16px;
+  }
+  input[type='text']:focus,
+  input[type='search']:focus,
+  textarea:focus {
+    border-bottom-color: var(--case-trim-dark);
+    outline: none;
   }
   .short {
     max-width: 8em;
@@ -349,12 +390,13 @@
   .hint {
     margin: 0;
     font-size: 13px;
-    color: var(--color-ink-soft);
+    color: var(--details-ink-soft);
   }
   .problem {
     margin: 0;
-    font-size: 13px;
-    color: var(--color-sakura-deep);
+    font-family: var(--font-hand);
+    font-size: 14px;
+    color: var(--case-trim-dark);
   }
   .valence {
     display: flex;
@@ -385,6 +427,8 @@
     flex-direction: row;
     align-items: center;
     gap: var(--space-2);
+    font-family: var(--font-hand);
+    font-size: 15px;
   }
   .actions {
     display: flex;
@@ -395,9 +439,9 @@
   button {
     min-height: 44px;
     padding: var(--space-2) var(--space-4);
-    border: none;
+    border: 1px solid var(--metal);
     border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    background: var(--ivory-light);
     box-shadow: var(--shadow-soft);
     color: inherit;
     font: inherit;
@@ -408,13 +452,15 @@
     opacity: 0.5;
     cursor: default;
   }
+  /* The save and merge buttons are the slip's own: the case's pink with a deep edge. */
   .primary,
   .danger {
-    background: var(--color-sakura-deep);
-    color: var(--color-surface);
+    border-color: var(--case-trim-dark);
+    background: var(--case-trim);
+    box-shadow: 0 2px 0 var(--case-trim-dark);
   }
   a {
-    color: var(--color-sakura-deep);
+    color: var(--case-trim-dark);
     font-weight: 700;
   }
   .confirm {
@@ -422,9 +468,9 @@
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-4);
-    border: 1px solid var(--color-sakura-deep);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
+    border: 1px solid var(--case-trim-dark);
+    border-radius: var(--radius-photo);
+    background: var(--sign-paper);
   }
   .confirm p {
     margin: 0;
@@ -442,11 +488,15 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
     text-align: left;
+    border-radius: var(--radius-photo);
   }
   .name {
     flex: 1;
     min-width: 0;
+    font-family: var(--font-hand);
+    font-size: 17px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -454,11 +504,12 @@
   .count {
     padding: 2px 10px;
     border-radius: var(--radius-pill);
-    background: var(--color-kinako);
+    background: var(--ivory-light);
+    box-shadow: inset 0 0 0 1px var(--details-edge);
     font-size: 13px;
   }
   :focus-visible {
-    outline: 2px solid var(--color-sakura-deep);
+    outline: 2px solid var(--case-trim-dark);
     outline-offset: 2px;
   }
 </style>
