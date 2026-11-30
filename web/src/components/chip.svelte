@@ -17,8 +17,9 @@
     gap: var(--space-1);
     padding: 2px 10px;
     border-radius: var(--radius-pill);
-    background: var(--color-matcha);
-    color: var(--color-matcha-deep);
+    background: var(--ivory);
+    color: var(--ivory-ink);
+    box-shadow: inset 0 0 0 1px var(--details-edge);
     font-size: 13px;
     text-decoration: none;
     white-space: nowrap;

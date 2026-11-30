@@ -21,8 +21,9 @@
     display: inline-grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--color-kinako);
-    border: 2px solid var(--color-surface);
+    background: var(--ivory-light);
+    border: 2px solid var(--sign-paper);
+    color: var(--ivory-ink);
     font-weight: 700;
     flex: none;
   }
