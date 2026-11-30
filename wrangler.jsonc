@@ -1,58 +1,49 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "mo-chi",
-	"main": "src/worker.ts",
-	"compatibility_date": "2026-11-20",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
-	// Track D: the Worker serves the app, API, MCP endpoint and uploads on one
-	// hostname (plan section 4). A custom domain creates the DNS record itself.
-	"routes": [
-		{
-			"pattern": "mo-chi.wellcaffeinated.net",
-			"custom_domain": true
-		}
-	],
-	"assets": {
-		"directory": "./web/dist",
-		"not_found_handling": "single-page-application",
-		"run_worker_first": [
-			"/api/*",
-			"/mcp",
-			"/u/*",
-			"/healthz"
-		]
-	},
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "mo-chi",
-			"database_id": "bbddb7f4-ba92-4b02-8b54-f5903697e742",
-			"migrations_dir": "migrations"
-		}
-	],
-	// Daily at 03:00 UTC: deletes pending uploads that were never completed (plan section 5).
-	"triggers": {
-		"crons": [
-			"0 3 * * *"
-		]
-	},
-	"r2_buckets": [
-		{
-			"binding": "PHOTOS",
-			"bucket_name": "mo-chi-photos"
-		}
-	],
-	"vars": {
-		"ENVIRONMENT": "production",
-		"PUBLIC_URL": "https://mo-chi.wellcaffeinated.net",
-		// Same Zero Trust account as Satchel's Access application; the AUD tag is
-		// mo-chi's own (each Access application has its own).
-		"CF_ACCESS_TEAM_DOMAIN": "wellcaffeinated.cloudflareaccess.com",
-		"CF_ACCESS_AUD": "5b8e08233781f7526e32d77fe6651936cb4d5759430b665ca90a7f0a95cd09e3",
-		"TIMEZONE": "America/Toronto",
-		"MAX_UPLOAD_BYTES": "20971520",
-		"UPLOAD_TOKEN_TTL_SECONDS": "900"
-	}
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mo-chi",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  // Track D: the Worker serves the app, API, MCP endpoint and uploads on one
+  // hostname (plan section 4). A custom domain creates the DNS record itself.
+  "routes": [
+    {
+      "pattern": "mo-chi.wellcaffeinated.net",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/u/*", "/healthz"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mo-chi",
+      "database_id": "bbddb7f4-ba92-4b02-8b54-f5903697e742",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Daily at 03:00 UTC: deletes pending uploads that were never completed (plan section 5).
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "mo-chi-photos"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PUBLIC_URL": "https://mo-chi.wellcaffeinated.net",
+    // Same Zero Trust account as Satchel's Access application; the AUD tag is
+    // mo-chi's own (each Access application has its own).
+    "CF_ACCESS_TEAM_DOMAIN": "wellcaffeinated.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "5b8e08233781f7526e32d77fe6651936cb4d5759430b665ca90a7f0a95cd09e3",
+    "TIMEZONE": "America/Toronto",
+    "MAX_UPLOAD_BYTES": "20971520",
+    "UPLOAD_TOKEN_TTL_SECONDS": "900"
+  }
 }
