@@ -14,7 +14,6 @@
     { href: '/names/places', label: 'Places' },
     { href: '/names/tags', label: 'Tags' },
     { href: '/names/moods', label: 'Moods' },
-    { href: '/workbench', label: 'Workbench' },
   ] as const
 
   let panel: HTMLElement | undefined = $state()
